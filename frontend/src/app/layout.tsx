@@ -1,16 +1,7 @@
 import type { Metadata } from 'next';
-import { Arimo } from 'next/font/google';
 import './globals.css';
-import { Navbar } from '@/components/shared/Navbar';
-import { Footer } from '@/components/shared/Footer';
+import { AppShell } from '@/components/shared/AppShell';
 import { AuthProvider } from '@/context/AuthContext';
-
-const arimo = Arimo({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-arimo',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Bolsa de Trabajo | Universidad Tecnológica de Huejotzingo',
@@ -34,12 +25,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={arimo.variable}>
-      <body className="min-h-screen flex flex-col antialiased bg-canvas text-ink font-sans">
+    <html lang="es">
+      <body className="min-h-screen antialiased bg-canvas text-ink font-sans">
         <AuthProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <AppShell>{children}</AppShell>
         </AuthProvider>
       </body>
     </html>

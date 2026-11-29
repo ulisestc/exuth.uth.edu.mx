@@ -234,15 +234,15 @@ export function PageLoader({ label = 'Cargando…' }: { label?: string }) {
  * ──────────────────────────────────────────────────────────── */
 
 const toneClasses: Record<StatusTone, { pill: string; dot: string }> = {
-  success: { pill: 'bg-primary-tint text-primary', dot: 'bg-brand' },
-  brand: { pill: 'bg-primary text-white', dot: 'bg-white' },
-  warning: { pill: 'bg-warning-tint text-warning-ink', dot: 'bg-gold' },
-  warn: { pill: 'bg-warning-tint text-warning-ink', dot: 'bg-gold' },
-  info: { pill: 'bg-parchment text-ink', dot: 'bg-primary' },
-  wine: { pill: 'bg-wine/10 text-wine', dot: 'bg-wine' },
-  neutral: { pill: 'bg-parchment text-ink', dot: 'bg-ink-64' },
-  danger: { pill: 'bg-danger-tint text-danger', dot: 'bg-danger' },
-  muted: { pill: 'bg-divider text-ink-64', dot: 'bg-ink-48' },
+  success: { pill: 'bg-primary-tint text-primary ring-1 ring-inset ring-brand/35', dot: 'bg-brand' },
+  brand: { pill: 'bg-brand text-ink', dot: 'bg-ink' },
+  warning: { pill: 'bg-warning-tint text-warning-ink ring-1 ring-inset ring-gold', dot: 'bg-ink' },
+  warn: { pill: 'bg-warning-tint text-warning-ink ring-1 ring-inset ring-gold', dot: 'bg-ink' },
+  info: { pill: 'bg-surface-soft text-ink ring-1 ring-inset ring-hairline', dot: 'bg-primary' },
+  wine: { pill: 'bg-wine-tint text-wine ring-1 ring-inset ring-wine/25', dot: 'bg-wine' },
+  neutral: { pill: 'bg-surface-soft text-ink ring-1 ring-inset ring-hairline', dot: 'bg-ink-muted' },
+  danger: { pill: 'bg-danger-tint text-danger ring-1 ring-inset ring-danger/30', dot: 'bg-danger' },
+  muted: { pill: 'bg-divider text-ink-muted', dot: 'bg-ink-muted' },
 };
 
 export function StatusPill({

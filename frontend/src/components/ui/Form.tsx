@@ -77,10 +77,10 @@ function useFieldProps<T extends { id?: string; 'aria-describedby'?: string; 'ar
 }
 
 export const controlBase =
-  'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-ink/15 ' +
-  'transition-shadow outline-none placeholder:text-ink-64/80 ' +
-  'focus:ring-2 focus:ring-brand focus-visible:outline-none ' +
-  'aria-[invalid=true]:ring-danger disabled:bg-parchment disabled:text-ink-64 disabled:cursor-not-allowed';
+  'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-strong ' +
+  'transition-colors placeholder:text-ink-muted/85 ' +
+  'hover:ring-ink/50 focus-visible:ring-ink ' +
+  'aria-[invalid=true]:ring-danger disabled:bg-surface-soft disabled:text-ink-muted disabled:cursor-not-allowed';
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { leading?: React.ReactNode }>(
   function Input({ className, leading, ...props }, ref) {
@@ -151,10 +151,10 @@ export const SearchInput = React.forwardRef<
         value={value}
         {...props}
         className={cn(
-          'w-full rounded-full bg-canvas text-body text-ink ring-1 ring-inset ring-ink/12 outline-none',
-          'placeholder:text-ink-64/80 focus:ring-2 focus:ring-brand',
-          size === 'lg' ? 'h-14 pl-13 pr-5' : 'h-12 pl-11 pr-4',
-          onClear && value ? 'pr-16' : '',
+          'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-strong',
+          'placeholder:text-ink-muted/85 hover:ring-ink/50 focus-visible:ring-ink',
+          size === 'lg' ? 'h-12 pl-12 pr-5' : 'h-11 pl-10 pr-4',
+          onClear && value ? 'pr-20' : '',
           className,
         )}
       />
@@ -162,7 +162,8 @@ export const SearchInput = React.forwardRef<
         <button
           type="button"
           onClick={onClear}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-fine font-semibold text-ink-64 hover:text-ink cursor-pointer"
+          aria-label="Limpiar búsqueda"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-10 px-2.5 rounded-utility text-fine font-bold text-ink-muted hover:bg-surface-soft hover:text-ink cursor-pointer"
         >
           Limpiar
         </button>
@@ -211,10 +212,10 @@ export function Chip({
       type={type}
       aria-pressed={selected}
       className={cn(
-        'press inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-caption',
+        'press inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-field px-3.5 py-1.5 text-caption',
         selected
-          ? 'bg-primary-tint text-primary ring-2 ring-inset ring-brand font-semibold'
-          : 'bg-canvas text-ink-80 ring-1 ring-inset ring-hairline hover:ring-ink-48',
+          ? 'bg-primary-tint text-ink ring-2 ring-inset ring-brand font-bold'
+          : 'bg-canvas text-ink ring-1 ring-inset ring-border-strong hover:bg-surface-soft',
         className,
       )}
       {...rest}

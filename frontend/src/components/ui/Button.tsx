@@ -22,34 +22,34 @@ export type ButtonVariant =
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const base =
-  'press inline-flex items-center justify-center gap-2 whitespace-nowrap font-normal select-none cursor-pointer ' +
-  'disabled:opacity-40 disabled:pointer-events-none aria-disabled:opacity-40 aria-disabled:pointer-events-none';
+  'press inline-flex items-center justify-center gap-2 whitespace-nowrap select-none cursor-pointer ' +
+  'disabled:opacity-45 disabled:pointer-events-none aria-disabled:opacity-45 aria-disabled:pointer-events-none';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover rounded-full',
-  secondary: 'bg-transparent text-primary ring-1 ring-inset ring-primary hover:bg-primary-tint rounded-full',
-  ghost: 'bg-transparent text-primary hover:bg-primary-tint rounded-full',
-  utility: 'bg-ink text-white hover:bg-ink-80 rounded-utility',
-  dark: 'bg-ink text-white hover:bg-ink-80 rounded-full',
-  wine: 'bg-wine text-white hover:bg-[#521627] rounded-full',
-  pearl: 'bg-pearl text-ink-80 ring-1 ring-inset ring-hairline hover:bg-parchment rounded-field',
-  destructive: 'bg-danger text-white hover:bg-[#8e0f34] rounded-full',
-  danger: 'bg-danger text-white hover:bg-[#8e0f34] rounded-full',
-  'on-dark': 'bg-white text-ink hover:bg-cream rounded-full',
-  'secondary-on-dark': 'bg-transparent text-white ring-1 ring-inset ring-white/40 hover:bg-white/10 rounded-full',
+  primary: 'bg-brand text-ink font-bold hover:bg-brand-hover rounded-field',
+  secondary: 'bg-canvas text-ink font-bold ring-1 ring-inset ring-border-strong hover:bg-surface-soft rounded-field',
+  ghost: 'bg-transparent text-primary font-bold hover:bg-surface-soft rounded-field',
+  utility: 'bg-ink text-canvas font-bold hover:bg-tile-2 rounded-utility',
+  dark: 'bg-ink text-canvas font-bold hover:bg-tile-2 rounded-field',
+  wine: 'bg-wine text-canvas font-bold hover:bg-wine-hover rounded-field',
+  pearl: 'bg-pearl text-ink font-normal ring-1 ring-inset ring-hairline hover:bg-surface-soft rounded-field',
+  destructive: 'bg-danger text-canvas font-bold hover:bg-danger-hover rounded-field',
+  danger: 'bg-danger text-canvas font-bold hover:bg-danger-hover rounded-field',
+  'on-dark': 'bg-canvas text-ink font-bold hover:bg-cream rounded-field',
+  'secondary-on-dark': 'bg-transparent text-canvas font-bold ring-1 ring-inset ring-canvas/50 hover:bg-canvas/10 rounded-field',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-caption',
-  md: 'h-11 px-[22px] text-body',
-  lg: 'h-[52px] px-7 text-body',
+  sm: 'min-h-10 px-3.5 py-2 text-caption',
+  md: 'min-h-11 px-5 py-2.5 text-body',
+  lg: 'min-h-12 px-6 py-3 text-body',
 };
 
-// Los utilitarios usan su propia escala compacta (14 px, 8 px de radio).
+// Escala compacta respetando siempre área táctil ≥ 40px.
 const utilitySizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-caption',
-  md: 'h-9 px-[15px] text-caption',
-  lg: 'h-11 px-5 text-caption',
+  sm: 'min-h-10 px-3 py-2 text-caption',
+  md: 'min-h-10 px-4 py-2 text-caption',
+  lg: 'min-h-11 px-5 py-2.5 text-caption',
 };
 
 export function buttonClasses({
@@ -162,7 +162,7 @@ export function TextLink({
   );
 }
 
-/** Botón circular de icono, 44×44 (button-icon-circular). */
+/** Botón de icono accesible, mínimo 44×44px con tooltip y aria-label obligatorios. */
 export const IconButton = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string; tone?: 'chip' | 'plain' | 'on-dark' }
@@ -174,10 +174,10 @@ export const IconButton = React.forwardRef<
       aria-label={label}
       title={label}
       className={cn(
-        'press inline-flex size-11 shrink-0 items-center justify-center rounded-full',
+        'press inline-flex size-11 shrink-0 items-center justify-center rounded-field',
         tone === 'chip' && 'bg-cream/65 text-ink hover:bg-cream',
-        tone === 'plain' && 'text-ink-64 hover:bg-parchment hover:text-ink',
-        tone === 'on-dark' && 'text-white/80 hover:bg-white/10 hover:text-white',
+        tone === 'plain' && 'text-ink-muted hover:bg-surface-soft hover:text-ink',
+        tone === 'on-dark' && 'text-canvas hover:bg-canvas/15',
         className,
       )}
       {...rest}

@@ -1,130 +1,186 @@
 @import "tailwindcss";
 
 /*
- * Sistema de diseño Bolsa de Trabajo UTH — ver frontend/DESIGN.md
- * Identidad: Manual de Identidad Gráfica UTH (2021) · Gramática: principios Apple.
+ * ============================================================================
+ * TOKENS DE DISEÑO INSTITUCIONAL — BOLSA DE TRABAJO UTH (exuth.uth.edu.mx)
+ * Fuente de verdad: Manual de Identidad Gráfica Institucional UTH (Agosto 2021)
+ * ============================================================================
+ * Reglas inamovibles:
+ * 1. Paleta cerrada de 8 colores oficiales + blanco base (cada HEX se declara
+ *    una única vez en :root y el resto del sistema referencia var(--...)).
+ * 2. Única derivación fuera de la tabla: --color-uth-green-text, mismo matiz
+ *    del Pantone Green C oscurecido para cumplir WCAG AA (4.97:1 sobre blanco)
+ *    exclusivamente en texto pequeño y enlaces.
+ * 3. Matices porcentuales (Manual p. 12) generados con color-mix() solo para
+ *    fondos suaves y estados hover, sin introducir familias cromáticas ajenas.
+ * 4. Tipografía: Arial (normal, negrita, cursiva) en toda la UI; Times New Roman
+ *    exclusivamente para vistas o salidas tipo informe (Manual p. 10).
+ * ============================================================================
  */
 
 :root {
-  --background: #ffffff;
-  --foreground: #2d2926;
+  /* ── 1. Paleta cerrada oficial (Manual pp. 11–12) ────────────────────────── */
+  --color-uth-green: #00a887;       /* Pantone Green C   · RGB 0, 168, 135   */
+  --color-uth-black: #2d2926;       /* Pantone Black C   · RGB 45, 41, 38    */
+  --color-uth-wine: #691c32;        /* Pantone 7421      · RGB 105, 28, 50   */
+  --color-uth-red: #a8123e;         /* Pantone 7426      · RGB 168, 18, 62   */
+  --color-uth-sand: #c2ba98;        /* Pantone 453       · RGB 194, 186, 152 */
+  --color-uth-cream: #d6d1c4;       /* Pantone 7527      · RGB 214, 209, 196 */
+  --color-uth-border: #a7a8a9;      /* Cool Gray 6 C     · RGB 167, 168, 169 (SOLO bordes/separadores) */
+  --color-uth-gray: #636569;        /* Cool Gray 10 C    · RGB 99, 101, 105  (texto secundario AA) */
+  --color-uth-white: #ffffff;       /* Blanco base permitido */
+
+  /* ── 2. ÚNICA derivación fuera de la tabla (contraste WCAG AA en texto) ─── */
+  --color-uth-green-text: #007f66;  /* Mismo matiz H=168° de Pantone Green C · 4.97:1 sobre blanco (SOLO enlaces/texto) */
+
+  /* ── 3. Escala de espaciado (base 4/8 px) ────────────────────────────────── */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-section: 64px;
+
+  /* ── 4. Geometría de layout, logotipo (Manual pp. 4–5, 9) y accesibilidad ─ */
+  --logo-horizontal-min-width: 190px;   /* Mínimo 5 cm en pantalla */
+  --logo-horizontal-width: 200px;       /* Ancho fijo topbar; alto automático (18X × 4X) */
+  --logo-horizontal-clearspace: 12px;   /* Área de protección ≥ 1X (200 / 18 = 11.11px) */
+  --logo-vertical-min-width: 115px;     /* Mínimo 3 cm en portadas/acceso (17X × 11X) */
+
+  --layout-topbar-height: 64px;         /* Franja guinda sticky */
+  --layout-sidebar-width: 264px;        /* Sidebar fijo expandido (≥ 1024px) */
+  --layout-sidebar-collapsed-width: 72px; /* Sidebar colapsado solo íconos (≥ 1024px) */
+  --touch-target-min: 40px;             /* Área táctil mínima WCAG */
+
+  --background: var(--color-uth-white);
+  --foreground: var(--color-uth-black);
 }
 
 @theme inline {
-  --font-sans: var(--font-arimo), Arial, Helvetica, sans-serif;
+  /* Tipografía oficial (Manual p. 10) — sin fuentes web externas */
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-report: "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @theme {
-  /* ── Acento único: Verde UTH ─────────────────────────────── */
-  --color-primary: #007f66;        /* Verde Acción (AA con blanco) */
-  --color-primary-hover: #006b56;
-  --color-brand: #00a887;          /* Pantone Green C exacto */
-  --color-primary-tint: #e6f5f1;
+  /* ── Acento y acción primaria (Verde institucional con texto oscuro negrita) ─ */
+  --color-brand: var(--color-uth-green);
+  --color-brand-hover: color-mix(in srgb, var(--color-uth-green) 85%, var(--color-uth-white));
+  --color-primary: var(--color-uth-green-text); /* Enlaces y texto pequeño AA */
+  --color-primary-hover: color-mix(in srgb, var(--color-uth-green-text) 84%, var(--color-uth-black));
+  --color-primary-tint: color-mix(in srgb, var(--color-uth-green) 9%, var(--color-uth-white));
 
-  /* ── Tinta ───────────────────────────────────────────────── */
-  --color-ink: #2d2926;            /* Pantone Black C */
-  --color-ink-80: #4a4542;
-  --color-ink-64: #636569;         /* Pantone Gray 80% */
-  --color-ink-48: #a6a6a8;         /* Pantone Cool Gray */
-  --color-cream: #d6d1c4;          /* Pantone 7527 */
+  /* ── Texto (Tinta institucional) ────────────────────────────────────────── */
+  --color-ink: var(--color-uth-black);          /* 14.42:1 sobre blanco */
+  --color-ink-muted: var(--color-uth-gray);     /* 5.84:1 sobre blanco */
+  --color-ink-80: var(--color-uth-black);
+  --color-ink-64: var(--color-uth-gray);
+  --color-ink-48: var(--color-uth-border);      /* Solo iconografía decorativa / bordes */
+  --color-cream: var(--color-uth-cream);
 
-  /* ── Superficies ─────────────────────────────────────────── */
-  --color-canvas: #ffffff;
-  --color-parchment: #f5f4f1;
-  --color-pearl: #fafaf8;
-  --color-tile: #2d2926;
-  --color-tile-2: #332f2b;
-  --color-tile-3: #24211f;
-  --color-void: #1a1816;
+  /* ── Superficies y matices suaves (Pantone 7527) ────────────────────────── */
+  --color-white: var(--color-uth-white);
+  --color-canvas: var(--color-uth-white);
+  --color-surface-soft: color-mix(in srgb, var(--color-uth-cream) 28%, var(--color-uth-white));
+  --color-surface-hover: color-mix(in srgb, var(--color-uth-cream) 48%, var(--color-uth-white));
+  --color-parchment: var(--color-surface-soft);
+  --color-pearl: color-mix(in srgb, var(--color-uth-cream) 16%, var(--color-uth-white));
+  --color-tile: var(--color-uth-black);
+  --color-tile-2: color-mix(in srgb, var(--color-uth-black) 92%, var(--color-uth-white));
+  --color-tile-3: var(--color-uth-black);
+  --color-void: var(--color-uth-black);
 
-  /* ── Líneas ──────────────────────────────────────────────── */
-  --color-hairline: #e4e2dd;
-  --color-divider: #efede9;
+  /* ── Bordes y separadores (Cool Gray 6 C) ───────────────────────────────── */
+  --color-border-strong: var(--color-uth-border);
+  --color-hairline: color-mix(in srgb, var(--color-uth-border) 45%, var(--color-uth-white));
+  --color-divider: color-mix(in srgb, var(--color-uth-border) 30%, var(--color-uth-white));
 
-  /* ── Institucionales (no interactivos) ───────────────────── */
-  --color-wine: #691c32;           /* Pantone 7421 */
-  --color-gold: #c2ba98;           /* Pantone 453 */
+  /* ── Elementos fuertes de marca / Barra superior (Guinda Pantone 7421) ──── */
+  --color-wine: var(--color-uth-wine);
+  --color-wine-hover: color-mix(in srgb, var(--color-uth-wine) 86%, var(--color-uth-black));
+  --color-wine-tint: color-mix(in srgb, var(--color-uth-wine) 10%, var(--color-uth-white));
+  --color-gold: var(--color-uth-sand);
 
-  /* ── Semánticos ──────────────────────────────────────────── */
-  --color-danger: #a8123e;         /* Pantone 7426 */
-  --color-danger-tint: #fbecef;
-  --color-warning-ink: #6b5e2e;
-  --color-warning-tint: #f4f0e2;
+  /* ── Estados semánticos (Rojo Pantone 7426 y Pantone 453) ───────────────── */
+  --color-danger: var(--color-uth-red);
+  --color-danger-hover: color-mix(in srgb, var(--color-uth-red) 86%, var(--color-uth-black));
+  --color-danger-tint: color-mix(in srgb, var(--color-uth-red) 10%, var(--color-uth-white));
+  --color-warning-ink: var(--color-uth-black);
+  --color-warning-tint: color-mix(in srgb, var(--color-uth-sand) 32%, var(--color-uth-white));
 
-  /* ── Legado (compatibilidad temporal; no usar en código nuevo) ── */
-  --color-uth-green: #00a887;
-  --color-uth-green-hover: #007f66;
-  --color-uth-black: #2d2926;
-  --color-uth-wine: #691c32;
-  --color-uth-red: #a8123e;
-  --color-uth-gold: #c2ba98;
-  --color-uth-cream: #d6d1c4;
-  --color-uth-cool-gray: #a6a6a8;
-  --color-uth-gray: #636569;
+  /* ── Alias institucionales directos ─────────────────────────────────────── */
+  --color-uth-cool-gray: var(--color-uth-border);
+  --color-uth-green-hover: var(--color-uth-green-text);
+  --color-uth-gold: var(--color-uth-sand);
 
-  /* ── Tipografía (escala Apple adaptada) ──────────────────── */
-  --text-hero: 56px;
-  --text-hero--line-height: 1.07;
-  --text-hero--letter-spacing: -0.02em;
-  --text-hero--font-weight: 600;
+  /* ── Escala tipográfica Arial (solo normal 400 y negrita 700, sin tracking negativo) ── */
+  --text-hero: 36px;
+  --text-hero--line-height: 1.18;
+  --text-hero--font-weight: 700;
 
-  --text-display-lg: 40px;
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.015em;
-  --text-display-lg--font-weight: 600;
+  --text-display-lg: 28px;
+  --text-display-lg--line-height: 1.22;
+  --text-display-lg--font-weight: 700;
 
-  --text-display-md: 32px;
-  --text-display-md--line-height: 1.15;
-  --text-display-md--letter-spacing: -0.012em;
-  --text-display-md--font-weight: 600;
+  --text-display-md: 24px;
+  --text-display-md--line-height: 1.25;
+  --text-display-md--font-weight: 700;
 
-  --text-lead: 24px;
-  --text-lead--line-height: 1.25;
-  --text-lead--letter-spacing: -0.005em;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.5;
+  --text-lead--font-weight: 400;
 
-  --text-lead-airy: 21px;
-  --text-lead-airy--line-height: 1.45;
+  --text-lead-airy: 18px;
+  --text-lead-airy--line-height: 1.5;
+  --text-lead-airy--font-weight: 400;
 
-  --text-tagline: 21px;
-  --text-tagline--line-height: 1.19;
-  --text-tagline--letter-spacing: -0.005em;
-  --text-tagline--font-weight: 600;
+  --text-tagline: 18px;
+  --text-tagline--line-height: 1.35;
+  --text-tagline--font-weight: 700;
 
-  --text-body: 17px;
-  --text-body--line-height: 1.47;
-  --text-body--letter-spacing: -0.01em;
+  --text-body-strong: 16px;
+  --text-body-strong--line-height: 1.45;
+  --text-body-strong--font-weight: 700;
+
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
 
   --text-caption: 14px;
-  --text-caption--line-height: 1.43;
-  --text-caption--letter-spacing: -0.005em;
+  --text-caption--line-height: 1.45;
+  --text-caption--font-weight: 400;
 
   --text-fine: 12px;
-  --text-fine--line-height: 1.33;
+  --text-fine--line-height: 1.4;
+  --text-fine--font-weight: 400;
 
-  /* ── Formas ──────────────────────────────────────────────── */
-  --radius-card: 18px;
-  --radius-field: 12px;
-  --radius-utility: 8px;
+  /* ── Curvas suaves y estilo plano (Manual pp. 19–20) ────────────────────── */
+  --radius-card: 10px;
+  --radius-field: 8px;
+  --radius-utility: 6px;
 
-  /* ── Elevación ───────────────────────────────────────────── */
-  --shadow-photo: 3px 5px 30px 0 rgba(45, 41, 38, 0.22);
-  --shadow-sheet: 0 24px 60px -12px rgba(45, 41, 38, 0.18);
+  /* ── Elevación contenida (solo para capas superpuestas: modal/drawer/menú) ─ */
+  --shadow-overlay: 0 12px 28px -8px color-mix(in srgb, var(--color-uth-black) 22%, transparent);
+  --shadow-sheet: var(--shadow-overlay);
+  --shadow-photo: none;
 
-  /* ── Movimiento ──────────────────────────────────────────── */
-  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  /* ── Transiciones discretas ─────────────────────────────────────────────── */
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 
-  --animate-fade-up: fade-up 0.6s var(--ease-apple) both;
-  --animate-sheet-in: sheet-in 0.32s var(--ease-apple) both;
-  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-fade-up: fade-up 0.24s var(--ease-ui) both;
+  --animate-sheet-in: sheet-in 0.2s var(--ease-ui) both;
+  --animate-fade-in: fade-in 0.16s ease-out both;
 
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes sheet-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -135,27 +191,37 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 8rem;
+    scroll-padding-top: calc(var(--layout-topbar-height) + var(--space-md));
   }
 
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.47;
-    letter-spacing: -0.01em;
+    font-size: var(--text-body);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-ink);
+    font-weight: 700;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-brand) 24%, transparent);
+    background: color-mix(in srgb, var(--color-uth-green) 22%, var(--color-uth-white));
+    color: var(--color-uth-black);
   }
 
+  /* Foco visible por teclado obligatorio: anillo Pantone Black C de 2px con offset */
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-uth-black);
     outline-offset: 2px;
   }
 
@@ -166,38 +232,36 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-ink-64);
-    opacity: 0.8;
+    color: var(--color-ink-muted);
+    opacity: 0.85;
   }
 }
 
-/* Superficie esmerilada (nav global, sub-nav, barra flotante) */
+/* Utilidad para vistas o bloques de informe normativo (Manual p. 10) */
+@utility font-report {
+  font-family: var(--font-report);
+}
+
+/* Compatibilidad temporal mientras se retira en Fase 3; estilo plano sin blur */
 @utility frosted {
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background-color: var(--color-canvas);
 }
 
 @utility press {
-  transition-property: transform, background-color, color, border-color, opacity;
+  transition-property: background-color, color, border-color, opacity;
   transition-duration: 150ms;
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .frosted {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }

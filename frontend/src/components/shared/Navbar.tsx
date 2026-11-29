@@ -1,336 +1,322 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { UthLogo } from '../brand/UthLogo';
-import { useAuth } from '@/context/AuthContext';
-import { getRoleRedirectPath, getRoleDisplayName } from '@/lib/auth';
-import { ButtonLink, Pleca, Dropdown, MenuItem } from '@/components/ui';
 import {
-  Building2,
-  GraduationCap,
-  ShieldCheck,
-  LogOut,
   Menu,
-  X,
   ChevronDown,
-  User,
-  Briefcase,
-  Calendar,
+  ChevronRight,
+  LogOut,
+  LayoutDashboard,
+  ShieldCheck,
 } from 'lucide-react';
+import { UthLogo } from '../brand/UthLogo';
+import type { AuthUser } from '@/lib/auth';
+import { getRoleRedirectPath, getRoleDisplayName } from '@/lib/auth';
+import { ButtonLink, Dropdown, MenuItem } from '@/components/ui';
+import type { OrientationMeta } from './navigation';
 
-export const Navbar = () => {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { user, isAuthenticated, logout } = useAuth();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export interface TopbarProps {
+  user: AuthUser | null;
+  isAuthenticated: boolean;
+  showSidebar: boolean;
+  drawerOpen: boolean;
+  onOpenDrawer: () => void;
+  onLogout: () => void;
+}
 
-  const handleLogout = () => {
-    logout();
-    setMobileMenuOpen(false);
-    router.push('/login');
+/**
+ * Barra superior institucional UTH:
+ * - Franja guinda de 64px como ÚNICO elemento sticky.
+ * - Opción (a) del Manual p. 19 (Señalética): el recuadro blanco del logotipo
+ *   va a ras del borde superior e inferior de la franja guinda, con área de
+ *   protección libre ≥ 1X (12px) y ancho fijo de 200px (alto automático).
+ * - En pantallas < 640px (320px / 360px), el botón "Menú" y el bloque de usuario
+ *   pasan a una segunda fila que hace scroll con el contenido, evitando cualquier
+ *   desborde horizontal sin reducir el tamaño mínimo del logotipo.
+ */
+export const Topbar: React.FC<TopbarProps> = ({
+  user,
+  isAuthenticated,
+  showSidebar,
+  drawerOpen,
+  onOpenDrawer,
+  onLogout,
+}) => {
+  const fullName = user
+    ? `${user.nombres} ${user.apellido_paterno}`.trim()
+    : '';
+  const roleLabel = user ? getRoleDisplayName(user.rol) : '';
+  const portalHref = user ? getRoleRedirectPath(user.rol) : '/login';
+
+  const renderUserMenuContent = (close: () => void) => {
+    if (!user) return null;
+    return (
+      <>
+        <div className="border-b border-divider px-3 py-2.5">
+          <p className="truncate text-caption font-bold text-ink">{fullName}</p>
+          <p className="truncate text-fine text-ink-muted">{user.email}</p>
+          <span className="mt-1.5 inline-block rounded-utility bg-primary-tint px-2 py-0.5 text-fine font-bold text-primary">
+            {roleLabel}
+          </span>
+        </div>
+
+        <div className="py-1">
+          <MenuItem href={portalHref} icon={LayoutDashboard} onClick={close}>
+            Ir a mi portal
+          </MenuItem>
+          <MenuItem href="/aviso-privacidad" icon={ShieldCheck} onClick={close}>
+            Aviso de privacidad
+          </MenuItem>
+        </div>
+
+        <div className="border-t border-divider pt-1">
+          <MenuItem
+            tone="danger"
+            icon={LogOut}
+            onClick={() => {
+              close();
+              onLogout();
+            }}
+          >
+            Cerrar sesión
+          </MenuItem>
+        </div>
+      </>
+    );
   };
-
-  const getPortalLink = () => {
-    if (!user) return '/login';
-    return getRoleRedirectPath(user.rol);
-  };
-
-  const panelConfig = user
-    ? (() => {
-        switch (user.rol) {
-          case 'egresado':
-            return {
-              label: 'Portal de Egresado',
-              shortLabel: 'Mi Portal',
-              icon: GraduationCap,
-            };
-          case 'empresa':
-            return {
-              label: 'Portal de Empresa',
-              shortLabel: 'Empresa',
-              icon: Building2,
-            };
-          case 'admin_uth':
-            return {
-              label: 'Vinculación UTH',
-              shortLabel: 'Vinculación',
-              icon: ShieldCheck,
-            };
-          case 'soporte_ti':
-            return {
-              label: 'Consola TI',
-              shortLabel: 'Consola',
-              icon: ShieldCheck,
-            };
-          default:
-            return {
-              label: 'Mi Portal',
-              shortLabel: 'Portal',
-              icon: GraduationCap,
-            };
-        }
-      })()
-    : null;
-
-  const PanelIcon = panelConfig?.icon;
-
-  // Los catalogos de vacantes, empresas y eventos solo son visibles con sesion activa.
-  const navLinks = isAuthenticated
-    ? [
-        { href: '/', label: 'Inicio' },
-        { href: '/vacantes', label: 'Vacantes' },
-        { href: '/empresas', label: 'Empresas' },
-        { href: '/eventos', label: 'Eventos' },
-      ]
-    : [{ href: '/', label: 'Inicio' }];
 
   return (
-    <header className="sticky top-0 z-50 bg-canvas/85 frosted border-b border-hairline transition-colors">
-      {/* Pleca Institucional Superior Oficial */}
-      <Pleca />
+    <>
+      {/* ── FILA 1: FRANJA GUINDA STICKY (64px) ───────────────────────────── */}
+      <header className="sticky top-0 z-50 bg-wine text-canvas border-b border-wine-hover">
+        <div className="flex min-h-[var(--layout-topbar-height)] w-full items-center justify-between gap-3 pr-3 sm:pr-6 lg:pr-8">
+          <div className="flex min-w-0 items-center self-stretch">
+            {/* Recuadro blanco a ras superior/inferior (Manual p. 19) · 224px totales */}
+            <Link
+              href="/"
+              aria-label="Ir al inicio — Bolsa de Trabajo UTH"
+              className="flex shrink-0 items-center self-stretch bg-canvas px-[var(--logo-horizontal-clearspace)] py-[var(--logo-horizontal-clearspace)] focus-visible:-outline-offset-2"
+            >
+              <UthLogo variant="horizontal" />
+            </Link>
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logotipo UTH Horizontal */}
-          <Link
-            href="/"
-            className="flex items-center hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md p-1"
-            aria-label="Inicio Bolsa de Trabajo UTH"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <UthLogo variant="horizontal" imgClassName="h-9 sm:h-10 w-auto" />
-          </Link>
+            {/* Botón Menú en tablet (640px – 1023px) */}
+            {showSidebar && (
+              <button
+                type="button"
+                onClick={onOpenDrawer}
+                aria-expanded={drawerOpen}
+                aria-controls="sidebar-navegacion"
+                className="press ml-3 hidden min-h-11 shrink-0 items-center gap-2 rounded-field bg-wine-hover/70 px-3.5 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:inline-flex lg:hidden"
+              >
+                <Menu className="size-4 shrink-0" aria-hidden />
+                <span>Menú</span>
+              </button>
+            )}
 
-          {/* Navegación de Escritorio */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-7" aria-label="Navegación principal">
-            {navLinks.map((link) => {
-              const isActive =
-                link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`text-caption transition-colors ${
-                    isActive
-                      ? 'text-ink font-semibold'
-                      : 'text-ink-64 hover:text-ink'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+            {/* Leyenda oficial en pantallas amplias */}
+            <span className="ml-4 hidden truncate border-l border-canvas/25 pl-4 text-fine text-cream xl:inline-block">
+              Bolsa de Trabajo · Organismo Público Descentralizado del Gobierno de Puebla
+            </span>
+          </div>
 
-          {/* Acciones de Sesión */}
-          <div className="hidden lg:flex items-center gap-2.5 xl:gap-3">
-            {isAuthenticated && user && panelConfig && PanelIcon ? (
-              <div className="flex items-center gap-2">
-                <ButtonLink
-                  href={getPortalLink()}
-                  variant="primary"
-                  size="sm"
-                  icon={<PanelIcon className="size-4" />}
-                >
-                  <span className="hidden xl:inline">{panelConfig.label}</span>
-                  <span className="xl:hidden">{panelConfig.shortLabel}</span>
-                </ButtonLink>
-
-                <Dropdown
-                  align="right"
-                  trigger={({ toggle, open }) => (
-                    <button
-                      type="button"
-                      onClick={toggle}
-                      aria-expanded={open}
-                      className="press flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-full ring-1 ring-hairline hover:bg-parchment transition-colors"
-                      title={`${user.nombres} (${getRoleDisplayName(user.rol)})`}
-                    >
-                      <div className="size-7 rounded-full bg-primary text-white flex items-center justify-center text-fine font-semibold">
-                        {user.nombres.charAt(0).toUpperCase()}
-                      </div>
-                      <span className="text-caption font-medium text-ink max-w-[80px] xl:max-w-[120px] truncate">
-                        {user.nombres.split(' ')[0]}
+          {/* Sesión de usuario / Acceso en ≥ 640px */}
+          <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
+            {isAuthenticated && user ? (
+              <Dropdown
+                align="right"
+                trigger={({ toggle, open }) => (
+                  <button
+                    type="button"
+                    onClick={toggle}
+                    aria-expanded={open}
+                    aria-haspopup="menu"
+                    className="press flex min-h-11 items-center gap-2.5 rounded-field bg-wine-hover/70 px-3 py-1.5 text-left ring-1 ring-inset ring-canvas/30 hover:bg-wine-hover"
+                  >
+                    <div className="min-w-0">
+                      <span className="block max-w-[180px] truncate text-caption font-bold leading-tight text-canvas md:max-w-[220px]">
+                        {fullName}
                       </span>
-                      <ChevronDown className={`size-3.5 text-ink-64 transition-transform ${open ? 'rotate-180' : ''}`} />
-                    </button>
-                  )}
-                >
-                  {(close) => (
-                    <>
-                      <div className="px-3 py-2 border-b border-divider">
-                        <p className="text-caption font-semibold text-ink truncate">
-                          {user.nombres} {user.apellido_paterno}
-                        </p>
-                        <p className="text-fine text-ink-64 truncate">{user.email}</p>
-                        <span className="inline-block mt-1 text-[11px] font-medium text-primary bg-primary-tint px-2 py-0.5 rounded-full">
-                          {getRoleDisplayName(user.rol)}
-                        </span>
-                      </div>
-
-                      <div className="py-1">
-                        <MenuItem
-                          href={getPortalLink()}
-                          icon={PanelIcon}
-                          onClick={close}
-                        >
-                          {panelConfig.label}
-                        </MenuItem>
-                        <MenuItem
-                          href="/vacantes"
-                          icon={Briefcase}
-                          onClick={close}
-                        >
-                          Catálogo de Vacantes
-                        </MenuItem>
-                        <MenuItem
-                          href="/eventos"
-                          icon={Calendar}
-                          onClick={close}
-                        >
-                          Eventos y Ferias
-                        </MenuItem>
-                      </div>
-
-                      <div className="pt-1 border-t border-divider">
-                        <MenuItem
-                          tone="danger"
-                          icon={LogOut}
-                          onClick={() => {
-                            close();
-                            handleLogout();
-                          }}
-                        >
-                          Cerrar sesión
-                        </MenuItem>
-                      </div>
-                    </>
-                  )}
-                </Dropdown>
-              </div>
+                      <span className="block truncate text-fine leading-tight text-cream">
+                        {roleLabel}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`size-4 shrink-0 text-cream transition-transform ${
+                        open ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
+                )}
+              >
+                {renderUserMenuContent}
+              </Dropdown>
             ) : (
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-3 py-2 text-caption font-medium text-ink-64 hover:text-ink transition-colors"
+                  className="press inline-flex min-h-10 items-center rounded-field px-3.5 py-2 text-caption font-bold text-canvas hover:bg-wine-hover"
                 >
                   Iniciar sesión
                 </Link>
                 <ButtonLink href="/registro" variant="primary" size="sm">
-                  Registrarse
+                  Crear cuenta
                 </ButtonLink>
               </div>
             )}
           </div>
+        </div>
+      </header>
 
-          {/* Botón de Menú Móvil */}
-          <div className="flex lg:hidden items-center gap-2">
-            {isAuthenticated && user && panelConfig && PanelIcon && (
-              <ButtonLink
-                href={getPortalLink()}
-                variant="primary"
-                size="sm"
-                icon={<PanelIcon className="size-3.5" />}
-              >
-                <span>{panelConfig.shortLabel}</span>
-              </ButtonLink>
-            )}
+      {/* ── FILA 2 EN MÓVIL (< 640px): MENÚ + USUARIO SIN DESBORDE A 320px ── */}
+      <div className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-hairline bg-surface-soft px-3 py-1.5 sm:hidden">
+        {showSidebar && (
+          <button
+            type="button"
+            onClick={onOpenDrawer}
+            aria-expanded={drawerOpen}
+            aria-controls="sidebar-navegacion"
+            className="press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-field bg-canvas px-3 py-2 text-caption font-bold text-ink ring-1 ring-inset ring-border-strong hover:bg-surface-hover"
+          >
+            <Menu className="size-4 shrink-0" aria-hidden />
+            <span>Menú</span>
+          </button>
+        )}
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="press p-2 rounded-full text-ink-64 hover:text-ink hover:bg-parchment transition-colors"
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-              aria-expanded={mobileMenuOpen}
+        <div className="ml-auto flex min-w-0 items-center justify-end gap-2">
+          {isAuthenticated && user ? (
+            <Dropdown
+              align="right"
+              className="max-w-[calc(100vw-24px)]"
+              trigger={({ toggle, open }) => (
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-expanded={open}
+                  aria-haspopup="menu"
+                  className="press flex min-h-10 max-w-[204px] items-center gap-2 rounded-field bg-canvas px-2.5 py-1 text-left ring-1 ring-inset ring-border-strong hover:bg-surface-hover"
+                >
+                  <div className="min-w-0">
+                    <span className="block truncate text-fine font-bold leading-tight text-ink">
+                      {fullName}
+                    </span>
+                    <span className="block truncate text-fine leading-tight text-ink-muted">
+                      {roleLabel}
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`size-3.5 shrink-0 text-ink-muted transition-transform ${
+                      open ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden
+                  />
+                </button>
+              )}
             >
-              {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
+              {renderUserMenuContent}
+            </Dropdown>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="press inline-flex min-h-10 items-center rounded-field px-3 py-2 text-caption font-bold text-ink hover:bg-surface-hover"
+              >
+                Iniciar sesión
+              </Link>
+              <ButtonLink href="/registro" variant="primary" size="sm">
+                Crear cuenta
+              </ButtonLink>
+            </>
+          )}
         </div>
       </div>
-
-      {/* Menú Desplegable Móvil */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-hairline bg-canvas animate-fade-in">
-          <div className="px-5 py-5 space-y-4">
-            <nav className="flex flex-col space-y-2">
-              {navLinks.map((link) => {
-                const isActive =
-                  link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3 py-2 rounded-field text-body ${
-                      isActive
-                        ? 'bg-parchment font-semibold text-ink'
-                        : 'text-ink-64 hover:bg-pearl hover:text-ink'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="pt-4 border-t border-divider">
-              {isAuthenticated && user ? (
-                <div className="space-y-3">
-                  <div className="px-3">
-                    <p className="text-body font-semibold text-ink">
-                      {user.nombres} {user.apellido_paterno}
-                    </p>
-                    <p className="text-caption text-ink-64">{user.email}</p>
-                    <p className="text-fine text-primary font-medium mt-0.5">
-                      {getRoleDisplayName(user.rol)}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2 pt-2">
-                    <ButtonLink
-                      href={getPortalLink()}
-                      variant="primary"
-                      fullWidth
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Ir a mi Panel
-                    </ButtonLink>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="press flex items-center justify-center gap-2 w-full py-2.5 text-caption font-semibold text-danger hover:bg-danger-tint rounded-full transition-colors"
-                    >
-                      <LogOut className="size-4" />
-                      <span>Cerrar sesión</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2.5">
-                  <ButtonLink
-                    href="/login"
-                    variant="secondary"
-                    fullWidth
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Iniciar sesión
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/registro"
-                    variant="primary"
-                    fullWidth
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Crear cuenta
-                  </ButtonLink>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
+    </>
   );
 };
+
+/**
+ * Banda de orientación contextual (hace scroll con el contenido; NO es sticky):
+ * - Breadcrumbs cuando existe jerarquía.
+ * - Título de la página actual en tinta principal institucional.
+ * - Descripción de una sola línea ("qué puedes hacer aquí").
+ * - Acción primaria única (solo navegación o creación).
+ */
+export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) => {
+  const ActionIcon = meta.primaryAction?.icon;
+
+  const notifyUrlSync = () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('uth-url-sync'));
+    });
+    setTimeout(() => {
+      window.dispatchEvent(new Event('uth-url-sync'));
+    }, 50);
+  };
+
+  return (
+    <div
+      role="region"
+      aria-label="Orientación de la vista actual"
+      className="border-b border-hairline bg-canvas"
+    >
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="min-w-0 flex-1">
+          {meta.breadcrumbs && meta.breadcrumbs.length > 0 && (
+            <nav aria-label="Ruta de navegación" className="mb-1">
+              <ol className="flex flex-wrap items-center gap-1 text-fine text-ink-muted">
+                {meta.breadcrumbs.map((crumb, idx) => {
+                  const isLast = idx === meta.breadcrumbs!.length - 1;
+                  return (
+                    <li key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1">
+                      {idx > 0 && <ChevronRight className="size-3.5 shrink-0 text-ink-muted" aria-hidden />}
+                      {crumb.href && !isLast ? (
+                        <Link
+                          href={crumb.href}
+                          onClick={notifyUrlSync}
+                          className="font-bold text-primary hover:underline"
+                        >
+                          {crumb.label}
+                        </Link>
+                      ) : (
+                        <span
+                          aria-current={isLast ? 'page' : undefined}
+                          className={isLast ? 'font-bold text-ink' : ''}
+                        >
+                          {crumb.label}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
+
+          <p className="truncate text-tagline font-bold text-ink">{meta.title}</p>
+          <p className="mt-0.5 truncate text-caption text-ink-muted" title={meta.description}>
+            {meta.description}
+          </p>
+        </div>
+
+        {meta.primaryAction && (
+          <div className="shrink-0">
+            <ButtonLink
+              href={meta.primaryAction.href}
+              variant="primary"
+              size="sm"
+              onClick={notifyUrlSync}
+              icon={ActionIcon ? <ActionIcon className="size-4" /> : undefined}
+            >
+              {meta.primaryAction.label}
+            </ButtonLink>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Exportación de compatibilidad con nombre Navbar
+export const Navbar = Topbar;

@@ -98,8 +98,9 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Cerrar"
-                className="press -mr-2 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-parchment text-ink-64 hover:bg-divider hover:text-ink cursor-pointer"
+                aria-label="Cerrar ventana"
+                title="Cerrar ventana"
+                className="press -mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-field bg-surface-soft text-ink-muted hover:bg-surface-hover hover:text-ink cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -151,7 +152,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-parchment p-1', className)}
+      className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-field bg-surface-soft p-1 ring-1 ring-inset ring-hairline', className)}
     >
       {items.map((it) => {
         const itemKey = (it.id ?? it.value) as T;
@@ -164,9 +165,9 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(itemKey)}
             className={cn(
-              'press inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full cursor-pointer',
-              size === 'sm' ? 'h-8 px-3 text-caption' : 'h-9 px-4 text-caption',
-              active ? 'bg-canvas font-semibold text-ink ring-1 ring-hairline' : 'text-ink-64 hover:text-ink',
+              'press inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-utility cursor-pointer min-h-10',
+              size === 'sm' ? 'px-3 text-caption' : 'px-4 text-caption',
+              active ? 'bg-canvas font-bold text-ink ring-1 ring-inset ring-border-strong' : 'text-ink-muted hover:text-ink',
             )}
           >
             {it.icon && <it.icon className="size-4" />}
@@ -174,8 +175,8 @@ export function SegmentedTabs<T extends string>({
             {typeof it.count === 'number' && it.count > 0 && (
               <span
                 className={cn(
-                  'ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-fine font-semibold',
-                  active ? 'bg-primary text-white' : 'bg-divider text-ink-80',
+                  'ml-0.5 inline-flex min-w-5 items-center justify-center rounded-utility px-1.5 py-0.5 text-fine font-bold',
+                  active ? 'bg-brand text-ink' : 'bg-divider text-ink',
                 )}
               >
                 {it.count}
@@ -233,8 +234,8 @@ export function SubNav<T extends string>({
   };
 
   return (
-    <div className="frosted sticky top-16 z-40 border-b border-hairline bg-parchment/80">
-      <div className="mx-auto flex h-[52px] w-full max-w-[1280px] items-center gap-3 sm:gap-4 xl:gap-6 px-3 sm:px-6 lg:px-8">
+    <div className="border-b border-hairline bg-surface-soft">
+      <div className="mx-auto flex min-h-[52px] w-full max-w-[1280px] items-center gap-3 sm:gap-4 xl:gap-6 px-3 sm:px-6 lg:px-8">
         <span className="hidden shrink-0 text-tagline text-ink xl:block">{title}</span>
         
         <div className="relative flex min-w-0 flex-1 items-center h-full">
@@ -331,7 +332,11 @@ export function useTabParam<T extends string>(allowed: readonly T[], fallback: T
     };
     read();
     window.addEventListener('popstate', read);
-    return () => window.removeEventListener('popstate', read);
+    window.addEventListener('uth-url-sync', read);
+    return () => {
+      window.removeEventListener('popstate', read);
+      window.removeEventListener('uth-url-sync', read);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -342,6 +347,7 @@ export function useTabParam<T extends string>(allowed: readonly T[], fallback: T
       if (t === fallback) url.searchParams.delete('tab');
       else url.searchParams.set('tab', t);
       window.history.pushState(null, '', url.toString());
+      window.dispatchEvent(new Event('uth-url-sync'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [fallback],
@@ -415,8 +421,8 @@ export function MenuItem({
   tone?: 'default' | 'danger';
 }) {
   const cls = cn(
-    'flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-caption transition-colors',
-    tone === 'danger' ? 'text-danger hover:bg-danger-tint' : 'text-ink hover:bg-parchment',
+    'flex min-h-10 w-full items-center gap-3 rounded-field px-3 py-2 text-left text-caption transition-colors',
+    tone === 'danger' ? 'text-danger font-bold hover:bg-danger-tint' : 'text-ink hover:bg-surface-soft',
   );
   const content = (
     <>

@@ -5,7 +5,6 @@ export interface UthLogoProps {
   className?: string;
   imgClassName?: string;
   width?: number;
-  height?: number;
   alt?: string;
 }
 
@@ -14,33 +13,37 @@ export const UthLogo: React.FC<UthLogoProps> = ({
   className = '',
   imgClassName = '',
   width,
-  height,
   alt = 'Universidad Tecnológica de Huejotzingo',
 }) => {
   const isHorizontal = variant === 'horizontal';
-  const logoSrc = isHorizontal 
-    ? '/logos/Logo_UTH_Horizontal.svg' 
+  const logoSrc = isHorizontal
+    ? '/logos/Logo_UTH_Horizontal.svg'
     : '/logos/Logo_UTH_Cuadrado.svg';
 
-  // Proporciones nativas de los SVGs oficiales:
-  // Horizontal: 997x201 (aprox. 5:1)
-  // Cuadrado/Vertical: 961x637 (aprox. 3:2)
-  const defaultWidth = isHorizontal ? (width || 240) : (width || 180);
-  const defaultHeight = isHorizontal ? (height || 48) : (height || 120);
+  // Regla del Manual (pp. 4, 8, 9): fijar únicamente el ancho y dejar el alto
+  // automático para preservar sin deformación la retícula 18X×4X o 17X×11X.
+  const resolvedWidth = width
+    ? `${width}px`
+    : isHorizontal
+      ? 'var(--logo-horizontal-width)'
+      : '160px';
 
-  const defaultImgClasses = isHorizontal
-    ? 'h-11 sm:h-12 w-auto object-contain'
-    : 'h-24 sm:h-28 w-auto object-contain';
+  const minWidthVar = isHorizontal
+    ? 'var(--logo-horizontal-min-width)'
+    : 'var(--logo-vertical-min-width)';
 
   return (
-    <div className={`inline-flex items-center justify-center select-none ${className}`}>
+    <div className={`inline-flex shrink-0 items-center justify-center select-none ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoSrc}
         alt={alt}
-        width={defaultWidth}
-        height={defaultHeight}
-        className={`${defaultImgClasses} ${imgClassName}`}
+        style={
+          imgClassName
+            ? { minWidth: minWidthVar, height: 'auto' }
+            : { width: resolvedWidth, minWidth: minWidthVar, height: 'auto' }
+        }
+        className={`block h-auto max-w-none shrink-0 object-contain ${imgClassName}`.trim()}
         loading="eager"
       />
     </div>
