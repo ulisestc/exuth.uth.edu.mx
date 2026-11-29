@@ -76,12 +76,15 @@ export const Navbar = () => {
 
   const PanelIcon = panelConfig?.icon;
 
-  const navLinks = [
-    { href: '/', label: 'Inicio' },
-    { href: '/vacantes', label: 'Vacantes' },
-    { href: '/empresas', label: 'Empresas' },
-    { href: '/eventos', label: 'Eventos' },
-  ];
+  // Los catalogos de vacantes, empresas y eventos solo son visibles con sesion activa.
+  const navLinks = isAuthenticated
+    ? [
+        { href: '/', label: 'Inicio' },
+        { href: '/vacantes', label: 'Vacantes' },
+        { href: '/empresas', label: 'Empresas' },
+        { href: '/eventos', label: 'Eventos' },
+      ]
+    : [{ href: '/', label: 'Inicio' }];
 
   return (
     <header className="sticky top-0 z-50 bg-canvas/85 frosted border-b border-hairline transition-colors">

@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { fetchVacantes, fetchAreasEstudio, VacanteFilters } from '@/lib/api';
+import { requireServerAccessToken } from '@/lib/server-auth';
 import { JobCard } from '@/components/vacantes/JobCard';
 import { JobFilters } from '@/components/vacantes/JobFilters';
 import {
@@ -31,6 +32,7 @@ export const metadata = {
 };
 
 export default async function VacantesPage({ searchParams }: VacantesPageProps) {
+  const token = await requireServerAccessToken('/vacantes');
   const resolvedParams = await searchParams;
 
   const filters: VacanteFilters = {
@@ -43,7 +45,7 @@ export default async function VacantesPage({ searchParams }: VacantesPageProps) 
   };
 
   const [vacantes, areas] = await Promise.all([
-    fetchVacantes(filters).catch(() => []),
+    fetchVacantes(filters, token).catch(() => []),
     fetchAreasEstudio().catch(() => []),
   ]);
 

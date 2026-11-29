@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { UthLogo } from '@/components/brand/UthLogo';
 import { fetchVacantes } from '@/lib/api';
+import { getValidServerAccessToken } from '@/lib/server-auth';
 import {
   Section,
   Container,
@@ -26,7 +27,9 @@ import { JobCard } from '@/components/vacantes/JobCard';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const todasVacantes = await fetchVacantes().catch(() => []);
+  const accessToken = await getValidServerAccessToken();
+  const isAuthenticated = Boolean(accessToken);
+  const todasVacantes = accessToken ? await fetchVacantes({}, accessToken).catch(() => []) : [];
   const vacantesDestacadas = todasVacantes.slice(0, 4);
 
   return (
@@ -61,48 +64,68 @@ export default async function HomePage() {
               para profesionistas técnicos, ingenieros y licenciados en la región.
             </p>
 
-            {/* Buscador Integrado Estilo Apple Pill */}
-            <div className="pt-4 max-w-2xl mx-auto">
-              <form
-                action="/vacantes"
-                method="GET"
-                className="bg-canvas p-2 rounded-full ring-1 ring-hairline hover:ring-ink-48 focus-within:ring-2 focus-within:ring-brand shadow-sm flex flex-col sm:flex-row items-center gap-2 transition-all"
-              >
-                <div className="flex items-center gap-2.5 px-4 py-2 w-full sm:w-1/2">
-                  <Search className="size-4 text-ink-64 shrink-0" />
-                  <input
-                    type="text"
-                    name="search"
-                    placeholder="Puesto, programa o habilidad…"
-                    className="w-full text-body text-ink placeholder:text-ink-64/80 bg-transparent outline-none"
-                  />
-                </div>
-
-                <div className="hidden sm:block w-px h-6 bg-divider" />
-
-                <div className="flex items-center gap-2.5 px-3 py-2 w-full sm:w-1/3">
-                  <MapPin className="size-4 text-ink-64 shrink-0" />
-                  <select
-                    name="modalidad"
-                    aria-label="Modalidad"
-                    className="w-full text-caption text-ink-64 bg-transparent outline-none cursor-pointer"
-                  >
-                    <option value="">Cualquier modalidad</option>
-                    <option value="presencial">Presencial</option>
-                    <option value="hibrido">Híbrido</option>
-                    <option value="home_office">Remoto</option>
-                  </select>
-                </div>
-
-                <button
-                  type="submit"
-                  className="press w-full sm:w-auto px-6 h-11 bg-primary hover:bg-primary-hover text-white text-body font-medium rounded-full flex items-center justify-center gap-2 transition-colors shrink-0"
+            {/* Buscador restringido a usuarios autenticados; visitantes ven acceso institucional */}
+            {isAuthenticated ? (
+              <div className="pt-4 max-w-2xl mx-auto">
+                <form
+                  action="/vacantes"
+                  method="GET"
+                  className="bg-canvas p-2 rounded-full ring-1 ring-hairline hover:ring-ink-48 focus-within:ring-2 focus-within:ring-brand shadow-sm flex flex-col sm:flex-row items-center gap-2 transition-all"
                 >
-                  <span>Buscar</span>
-                  <ArrowRight className="size-4" />
-                </button>
-              </form>
-            </div>
+                  <div className="flex items-center gap-2.5 px-4 py-2 w-full sm:w-1/2">
+                    <Search className="size-4 text-ink-64 shrink-0" />
+                    <input
+                      type="text"
+                      name="search"
+                      placeholder="Puesto, programa o habilidad…"
+                      className="w-full text-body text-ink placeholder:text-ink-64/80 bg-transparent outline-none"
+                    />
+                  </div>
+
+                  <div className="hidden sm:block w-px h-6 bg-divider" />
+
+                  <div className="flex items-center gap-2.5 px-3 py-2 w-full sm:w-1/3">
+                    <MapPin className="size-4 text-ink-64 shrink-0" />
+                    <select
+                      name="modalidad"
+                      aria-label="Modalidad"
+                      className="w-full text-caption text-ink-64 bg-transparent outline-none cursor-pointer"
+                    >
+                      <option value="">Cualquier modalidad</option>
+                      <option value="presencial">Presencial</option>
+                      <option value="hibrido">Híbrido</option>
+                      <option value="home_office">Remoto</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="press w-full sm:w-auto px-6 h-11 bg-primary hover:bg-primary-hover text-white text-body font-medium rounded-full flex items-center justify-center gap-2 transition-colors shrink-0"
+                  >
+                    <span>Buscar</span>
+                    <ArrowRight className="size-4" />
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="pt-4 flex flex-col items-center gap-3">
+                <div className="flex flex-wrap justify-center gap-3">
+                  <ButtonLink href="/login" variant="primary" size="lg">
+                    <span>Iniciar sesión</span>
+                    <ArrowRight className="size-4" />
+                  </ButtonLink>
+                  <ButtonLink href="/registro" variant="secondary" size="lg">
+                    <span>Crear cuenta institucional</span>
+                  </ButtonLink>
+                </div>
+                <p className="text-caption text-ink-64">
+                  El acceso a vacantes, empresas y eventos requiere cuenta registrada.{' '}
+                  <Link href="/aviso-privacidad" className="text-primary font-medium hover:underline">
+                    Aviso de privacidad
+                  </Link>
+                </p>
+              </div>
+            )}
 
             {/* Métricas Institucionales */}
             <div className="pt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto border-t border-divider text-left">
@@ -252,44 +275,46 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* ── 3. VACANTES DESTACADAS (Lienzo Blanco) ──────────────── */}
-      <Section tone="light">
-        <Container size="content">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-            <div>
-              <p className="text-caption font-semibold text-primary mb-1 uppercase tracking-wider">
-                Oportunidades Recientes
-              </p>
-              <h2 className="text-display-md text-ink">Convocatorias para Egresados</h2>
+      {/* ── 3. VACANTES DESTACADAS (Solo usuarios autenticados) ─── */}
+      {isAuthenticated && (
+        <Section tone="light">
+          <Container size="content">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+              <div>
+                <p className="text-caption font-semibold text-primary mb-1 uppercase tracking-wider">
+                  Oportunidades Recientes
+                </p>
+                <h2 className="text-display-md text-ink">Convocatorias para Egresados</h2>
+              </div>
+              <Link
+                href="/vacantes"
+                className="inline-flex items-center gap-1.5 text-caption font-semibold text-primary hover:underline"
+              >
+                <span>Ver todas las vacantes ({todasVacantes.length})</span>
+                <ArrowRight className="size-4" />
+              </Link>
             </div>
-            <Link
-              href="/vacantes"
-              className="inline-flex items-center gap-1.5 text-caption font-semibold text-primary hover:underline"
-            >
-              <span>Ver todas las vacantes ({todasVacantes.length})</span>
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
 
-          {vacantesDestacadas.length === 0 ? (
-            <Card className="text-center py-12 space-y-2" padded>
-              <Briefcase className="size-8 text-ink-48 mx-auto" />
-              <p className="text-body font-semibold text-ink">
-                No hay vacantes públicas en este momento
-              </p>
-              <p className="text-caption text-ink-64">
-                Pronto se publicarán nuevas convocatorias auditadas por Vinculación UTH.
-              </p>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {vacantesDestacadas.map((vacante) => (
-                <JobCard key={vacante.id} vacante={vacante} />
-              ))}
-            </div>
-          )}
-        </Container>
-      </Section>
+            {vacantesDestacadas.length === 0 ? (
+              <Card className="text-center py-12 space-y-2" padded>
+                <Briefcase className="size-8 text-ink-48 mx-auto" />
+                <p className="text-body font-semibold text-ink">
+                  No hay vacantes activas en este momento
+                </p>
+                <p className="text-caption text-ink-64">
+                  Pronto se publicarán nuevas convocatorias auditadas por Vinculación UTH.
+                </p>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {vacantesDestacadas.map((vacante) => (
+                  <JobCard key={vacante.id} vacante={vacante} />
+                ))}
+              </div>
+            )}
+          </Container>
+        </Section>
+      )}
 
       {/* ── 4. TESELA OSCURA DE IDENTIDAD UTH (Apple Tile 1) ────── */}
       <Section tone="dark" className="py-20 sm:py-28">
@@ -309,9 +334,15 @@ export default async function HomePage() {
               <ButtonLink href="/registro?tipo=egresado" variant="on-dark">
                 Registrarme como Egresado
               </ButtonLink>
-              <ButtonLink href="/empresas" variant="secondary-on-dark">
-                Directorio de Empresas Aliadas
-              </ButtonLink>
+              {isAuthenticated ? (
+                <ButtonLink href="/empresas" variant="secondary-on-dark">
+                  Directorio de Empresas Aliadas
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/login" variant="secondary-on-dark">
+                  Iniciar sesión
+                </ButtonLink>
+              )}
             </div>
           </div>
         </Container>

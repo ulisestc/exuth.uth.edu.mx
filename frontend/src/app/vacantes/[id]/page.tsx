@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchVacanteById } from '@/lib/api';
+import { getValidServerAccessToken, requireServerAccessToken } from '@/lib/server-auth';
 import {
   Building2,
   MapPin,
@@ -37,7 +38,10 @@ interface VacanteDetailPageProps {
 
 export async function generateMetadata({ params }: VacanteDetailPageProps) {
   const { id } = await params;
-  const vacante = await fetchVacanteById(id);
+  const token = await getValidServerAccessToken();
+  if (!token) return { title: 'Vacante | Bolsa de Trabajo UTH' };
+
+  const vacante = await fetchVacanteById(id, token);
   if (!vacante) return { title: 'Vacante no encontrada | UTH' };
 
   return {
@@ -48,7 +52,8 @@ export async function generateMetadata({ params }: VacanteDetailPageProps) {
 
 export default async function VacanteDetailPage({ params }: VacanteDetailPageProps) {
   const { id } = await params;
-  const vacante = await fetchVacanteById(id);
+  const token = await requireServerAccessToken(`/vacantes/${id}`);
+  const vacante = await fetchVacanteById(id, token);
 
   if (!vacante) {
     notFound();

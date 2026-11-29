@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { fetchPublicEmpresas, fetchGiros, fetchSectores } from '@/lib/api';
+import { requireServerAccessToken } from '@/lib/server-auth';
 import {
   Building2,
   ArrowLeft,
@@ -40,13 +41,14 @@ export const metadata = {
 };
 
 export default async function EmpresasPage({ searchParams }: EmpresasPageProps) {
+  const token = await requireServerAccessToken('/empresas');
   const resolvedParams = await searchParams;
   const search = resolvedParams.search || '';
   const giro = resolvedParams.giro || '';
   const sector = resolvedParams.sector || '';
 
   const [empresas, giros, sectores] = await Promise.all([
-    fetchPublicEmpresas(search, giro, sector).catch(() => []),
+    fetchPublicEmpresas(search, giro, sector, token).catch(() => []),
     fetchGiros().catch(() => []),
     fetchSectores().catch(() => []),
   ]);

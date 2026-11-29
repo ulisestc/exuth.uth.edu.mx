@@ -12,7 +12,8 @@ from django.db.models import Count, Q
 class VacanteViewSet(viewsets.ModelViewSet):
     queryset = Vacante.objects.all()
     serializer_class = VacanteSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsEmpresaAuthorOrReadOnly]
+    # Acceso estrictamente autenticado; la autoria de escritura se valida por objeto.
+    permission_classes = [permissions.IsAuthenticated, IsEmpresaAuthorOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchEmpresaById, fetchVacantesPorEmpresa } from '@/lib/api';
+import { getValidServerAccessToken, requireServerAccessToken } from '@/lib/server-auth';
 import {
   Building2,
   MapPin,
@@ -33,10 +34,13 @@ interface EmpresaDetailPageProps {
 
 export async function generateMetadata({ params }: EmpresaDetailPageProps) {
   const { id } = await params;
+  const token = await getValidServerAccessToken();
+  if (!token) return { title: 'Directorio de Empresas | UTH' };
+
   const empresaId = parseInt(id, 10);
   if (isNaN(empresaId)) return { title: 'Empresa no encontrada | UTH' };
 
-  const empresa = await fetchEmpresaById(empresaId);
+  const empresa = await fetchEmpresaById(empresaId, token);
   if (!empresa) return { title: 'Empresa no encontrada | UTH' };
 
   return {
@@ -47,12 +51,13 @@ export async function generateMetadata({ params }: EmpresaDetailPageProps) {
 
 export default async function EmpresaDetailPage({ params }: EmpresaDetailPageProps) {
   const { id } = await params;
+  const token = await requireServerAccessToken(`/empresas/${id}`);
   const empresaId = parseInt(id, 10);
   if (isNaN(empresaId)) notFound();
 
   const [empresa, vacantes] = await Promise.all([
-    fetchEmpresaById(empresaId),
-    fetchVacantesPorEmpresa(empresaId),
+    fetchEmpresaById(empresaId, token),
+    fetchVacantesPorEmpresa(empresaId, token),
   ]);
 
   if (!empresa) notFound();

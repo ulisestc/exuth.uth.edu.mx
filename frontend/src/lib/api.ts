@@ -87,7 +87,7 @@ export interface VacanteFilters {
   ordering?: string;
 }
 
-export async function fetchVacantes(filters: VacanteFilters = {}): Promise<Vacante[]> {
+export async function fetchVacantes(filters: VacanteFilters = {}, token?: string): Promise<Vacante[]> {
   try {
     const params = new URLSearchParams();
     if (filters.search) params.append('search', filters.search);
@@ -100,11 +100,16 @@ export async function fetchVacantes(filters: VacanteFilters = {}): Promise<Vacan
     const queryString = params.toString();
     const url = `${API_BASE_URL}/vacantes/${queryString ? `?${queryString}` : ''}`;
 
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(url, {
       cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     if (!res.ok) {
@@ -120,13 +125,18 @@ export async function fetchVacantes(filters: VacanteFilters = {}): Promise<Vacan
   }
 }
 
-export async function fetchVacanteById(id: string | number): Promise<Vacante | null> {
+export async function fetchVacanteById(id: string | number, token?: string): Promise<Vacante | null> {
   try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(`${API_BASE_URL}/vacantes/${id}/`, {
       cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
     if (!res.ok) return null;
     return await res.json();
@@ -1519,7 +1529,7 @@ export interface EventoItem {
   is_active: boolean;
 }
 
-export async function fetchEventos(tipo?: string): Promise<EventoItem[]> {
+export async function fetchEventos(tipo?: string, token?: string): Promise<EventoItem[]> {
   try {
     const params = new URLSearchParams();
     params.append('is_active', 'true');
@@ -1529,9 +1539,14 @@ export async function fetchEventos(tipo?: string): Promise<EventoItem[]> {
     const queryString = params.toString();
     const url = `${API_BASE_URL}/events/${queryString ? `?${queryString}` : ''}`;
 
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(url, {
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
     });
 
     if (!res.ok) {
@@ -1547,7 +1562,12 @@ export async function fetchEventos(tipo?: string): Promise<EventoItem[]> {
   }
 }
 
-export async function fetchPublicEmpresas(search?: string, giroId?: string, sectorId?: string): Promise<EmpresaListItem[]> {
+export async function fetchPublicEmpresas(
+  search?: string,
+  giroId?: string,
+  sectorId?: string,
+  token?: string
+): Promise<EmpresaListItem[]> {
   try {
     const params = new URLSearchParams();
     if (search) params.append('search', search);
@@ -1557,9 +1577,14 @@ export async function fetchPublicEmpresas(search?: string, giroId?: string, sect
     const queryString = params.toString();
     const url = `${API_BASE_URL}/profiles/empresas/${queryString ? `?${queryString}` : ''}`;
 
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(url, {
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
     });
 
     if (!res.ok) {
@@ -1599,11 +1624,16 @@ export async function fetchEmpresaById(id: number, token?: string): Promise<Empr
   }
 }
 
-export async function fetchVacantesPorEmpresa(empresaId: number): Promise<Vacante[]> {
+export async function fetchVacantesPorEmpresa(empresaId: number, token?: string): Promise<Vacante[]> {
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(`${API_BASE_URL}/vacantes/?empresa=${empresaId}&status=aprobada`, {
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
     });
 
     if (!res.ok) {

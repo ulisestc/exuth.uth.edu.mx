@@ -305,16 +305,25 @@ class VacantesUnitTestSuite(APITestCase):
             'empresa_contacto_nombre', 'empresa_contacto_cargo', 'persona_contacto', 'entrevistador',
         ]
 
-        # Anónimo y egresado solo reciben ciudad, estado, nombre y giro
-        for cliente in (client_anon, self.client_egresado):
-            res = cliente.get(f'/api/v1/vacantes/{vacante.id}/')
-            self.assertEqual(res.status_code, status.HTTP_200_OK)
-            self.assertEqual(res.data['empresa_nombre'], self.empresa.nombre)
-            self.assertEqual(res.data['empresa_ciudad'], 'Huejotzingo')
-            self.assertEqual(res.data['empresa_estado'], 'Puebla')
-            self.assertEqual(res.data['empresa_giro'], self.giro.nombre)
-            for campo in campos_privados:
-                self.assertNotIn(campo, res.data)
+        # Visitante anonimo no puede consultar vacantes (Req. #20)
+        self.assertEqual(
+            client_anon.get('/api/v1/vacantes/').status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.assertEqual(
+            client_anon.get(f'/api/v1/vacantes/{vacante.id}/').status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        # Egresado autenticado solo recibe ciudad, estado, nombre y giro (Req. #10)
+        res = self.client_egresado.get(f'/api/v1/vacantes/{vacante.id}/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['empresa_nombre'], self.empresa.nombre)
+        self.assertEqual(res.data['empresa_ciudad'], 'Huejotzingo')
+        self.assertEqual(res.data['empresa_estado'], 'Puebla')
+        self.assertEqual(res.data['empresa_giro'], self.giro.nombre)
+        for campo in campos_privados:
+            self.assertNotIn(campo, res.data)
 
         # Admin UTH y la empresa propietaria mantienen acceso total
         for cliente in (self.client_admin, self.client_empresa):

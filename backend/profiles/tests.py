@@ -283,16 +283,25 @@ class ProfilesE2ETests(APITestCase):
             'telefono_celular', 'nombre_contacto', 'cargo_contacto',
         ]
 
-        # Anónimo y egresado NO deben recibir campos privados
-        for cliente in (self.client_anon, self.client_e1):
-            res = cliente.get(f'/api/v1/profiles/empresas/{empresa.id}/')
-            self.assertEqual(res.status_code, status.HTTP_200_OK)
-            self.assertEqual(res.data['nombre'], empresa.nombre)
-            self.assertEqual(res.data['ciudad'], 'San Mateo Cuanalá')
-            self.assertEqual(res.data['estado'], 'Puebla')
-            self.assertEqual(res.data['giro'], self.giro.nombre)
-            for campo in campos_privados:
-                self.assertNotIn(campo, res.data)
+        # Visitante anonimo no tiene acceso al directorio ni al detalle de empresas (Req. #20)
+        self.assertEqual(
+            self.client_anon.get('/api/v1/profiles/empresas/').status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.assertEqual(
+            self.client_anon.get(f'/api/v1/profiles/empresas/{empresa.id}/').status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        # Egresado autenticado solo recibe nombre, ciudad, estado y giro (Req. #10)
+        res = self.client_e1.get(f'/api/v1/profiles/empresas/{empresa.id}/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['nombre'], empresa.nombre)
+        self.assertEqual(res.data['ciudad'], 'San Mateo Cuanalá')
+        self.assertEqual(res.data['estado'], 'Puebla')
+        self.assertEqual(res.data['giro'], self.giro.nombre)
+        for campo in campos_privados:
+            self.assertNotIn(campo, res.data)
 
         # Admin UTH y la propia empresa SÍ deben recibir todos los datos completos
         for cliente in (client_admin, self.client_emp):

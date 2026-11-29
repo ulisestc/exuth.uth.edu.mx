@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { fetchEventos, EventoItem } from '@/lib/api';
+import { requireServerAccessToken } from '@/lib/server-auth';
 import {
   Calendar,
   ArrowLeft,
@@ -33,10 +34,11 @@ export const metadata = {
 };
 
 export default async function EventosPage({ searchParams }: EventosPageProps) {
+  const token = await requireServerAccessToken('/eventos');
   const resolvedParams = await searchParams;
   const tipo = resolvedParams.tipo || 'todos';
 
-  const eventos: EventoItem[] = await fetchEventos(tipo).catch(() => []);
+  const eventos: EventoItem[] = await fetchEventos(tipo, token).catch(() => []);
 
   const getTipoLabel = (tipoKey: string) => {
     switch (tipoKey) {

@@ -84,3 +84,23 @@ class EventsUnitTestSuite(APITestCase):
 
         response = self.client_egresado.post('/api/v1/events/', payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_sad_path_anonimo_no_puede_consultar_eventos(self):
+        """Requerimiento #20: toda consulta anonima a eventos debe devolver 401 Unauthorized."""
+        inicio = timezone.now() + timedelta(days=3)
+        evento = Evento.objects.create(
+            nombre="Feria Privada UTH",
+            tipo_evento="feria_empleo",
+            fecha_inicio=inicio,
+            fecha_fin=inicio + timedelta(hours=3),
+            lugar="Auditorio UTH",
+            descripcion="Evento exclusivo para comunidad registrada.",
+            is_active=True,
+        )
+        client_anon = APIClient()
+
+        res_list = client_anon.get('/api/v1/events/')
+        res_detail = client_anon.get(f'/api/v1/events/{evento.id}/')
+
+        self.assertEqual(res_list.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res_detail.status_code, status.HTTP_401_UNAUTHORIZED)

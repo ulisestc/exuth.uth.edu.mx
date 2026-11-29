@@ -1,6 +1,6 @@
 import os
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated
 from django.http import FileResponse
 from .models import Egresado, DocumentoEgresado, Empresa, PadronEgresado
 from .serializers import (
@@ -379,7 +379,8 @@ class EgresadoViewSet(viewsets.ModelViewSet):
 
 class EmpresaViewSet(viewsets.ModelViewSet):
     serializer_class = EmpresaSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+    # Acceso estrictamente autenticado para lectura y escritura de organizaciones.
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
 
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     
