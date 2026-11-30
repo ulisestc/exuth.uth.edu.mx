@@ -288,7 +288,7 @@ function RegistroForm() {
               </p>
             </div>
 
-            <Card className="p-0 overflow-hidden bg-canvas shadow-subtle border border-divider">
+            <Card className="p-0 overflow-hidden bg-canvas border border-divider">
               <Pleca />
 
               <div className="p-6 sm:p-8 space-y-6 text-center">
@@ -303,19 +303,19 @@ function RegistroForm() {
                   <p className="text-caption text-ink-64 leading-relaxed">
                     Hemos enviado un enlace de activación institucional a tu correo electrónico:
                   </p>
-                  <p className="text-body-strong text-ink font-mono bg-canvas-subtle py-2 px-3 rounded-lg border border-divider break-all">
+                  <p className="text-body-strong text-ink font-mono bg-surface-soft py-2 px-3 rounded-lg border border-divider break-all">
                     {registeredEmail}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-canvas-subtle border border-divider text-left space-y-2 text-caption text-ink-64">
+                <div className="p-4 rounded-xl bg-surface-soft border border-divider text-left space-y-2 text-caption text-ink-64">
                   <div className="flex items-start gap-2">
                     <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
                     <span>
                       Por seguridad institucional, pulsa en el botón <strong>Activar Mi Cuenta Institucional</strong> que te enviamos para comenzar a utilizar la plataforma.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 text-xs text-ink-48 pl-6">
+                  <div className="flex items-start gap-2 text-fine text-ink-muted pl-6">
                     • Si no lo ves en tu bandeja principal, revisa la carpeta de <strong>Correo no deseado (Spam)</strong>.
                   </div>
                 </div>

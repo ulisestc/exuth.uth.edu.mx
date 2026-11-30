@@ -105,7 +105,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
   if (!stats) {
     return (
       <Card padding="lg" className="py-16 text-center space-y-4">
-        <p className="text-body-sm font-semibold text-ink">
+        <p className="text-caption font-semibold text-ink">
           No se pudieron cargar las métricas institucionales.
         </p>
         <div>
@@ -131,7 +131,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
             <Tag tone="wine">Acreditación CACEI / CONAIC / ISO 9001:2015</Tag>
             <span className="text-caption text-ink-muted">· Desempeño de Egresados UTH</span>
           </div>
-          <h2 className="text-card-title text-ink">
+          <h2 className="text-tagline text-ink">
             Tablero de Inteligencia e Indicadores de Empleabilidad
           </h2>
           <p className="text-caption text-ink-muted">
@@ -211,51 +211,51 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div className="p-4 rounded-xl bg-warn-bg border border-warn-border space-y-1">
-            <span className="text-micro font-semibold text-warn uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-warning-tint border border-gold space-y-1">
+            <span className="text-fine font-semibold text-warning-ink uppercase tracking-wider block">
               1. En Filtro UTH
             </span>
-            <div className="text-subhead font-semibold text-ink tabular-nums">
+            <div className="text-lead font-semibold text-ink tabular-nums">
               {stats.postulaciones.en_revision_uth}
             </div>
             <p className="text-caption text-ink-muted">Por turnar</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-info-bg border border-info-border space-y-1">
-            <span className="text-micro font-semibold text-info uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-surface-soft border border-hairline space-y-1">
+            <span className="text-fine font-semibold text-ink uppercase tracking-wider block">
               2. Turnadas
             </span>
-            <div className="text-subhead font-semibold text-ink tabular-nums">
+            <div className="text-lead font-semibold text-ink tabular-nums">
               {stats.postulaciones.enviadas_empresa}
             </div>
             <p className="text-caption text-ink-muted">Con el empleador</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-success-bg border border-success-border space-y-1">
-            <span className="text-micro font-semibold text-success uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-primary-tint border border-brand/35 space-y-1">
+            <span className="text-fine font-semibold text-primary uppercase tracking-wider block">
               3. Colocados
             </span>
-            <div className="text-subhead font-semibold text-ink tabular-nums">
+            <div className="text-lead font-semibold text-ink tabular-nums">
               {stats.postulaciones.aceptadas}
             </div>
             <p className="text-caption text-ink-muted">Contratados</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-danger-bg border border-danger-border space-y-1">
-            <span className="text-micro font-semibold text-danger uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-danger-tint border border-danger/30 space-y-1">
+            <span className="text-fine font-semibold text-danger uppercase tracking-wider block">
               Descarte UTH
             </span>
-            <div className="text-subhead font-semibold text-ink tabular-nums">
+            <div className="text-lead font-semibold text-ink tabular-nums">
               {stats.postulaciones.rechazadas_uth}
             </div>
             <p className="text-caption text-ink-muted">Sin afinidad</p>
           </div>
 
           <div className="p-4 rounded-xl bg-parchment border border-hairline space-y-1">
-            <span className="text-micro font-semibold text-ink-muted uppercase tracking-wider block">
+            <span className="text-fine font-semibold text-ink-muted uppercase tracking-wider block">
               Descarte Empresa
             </span>
-            <div className="text-subhead font-semibold text-ink tabular-nums">
+            <div className="text-lead font-semibold text-ink tabular-nums">
               {stats.postulaciones.rechazadas_empresa}
             </div>
             <p className="text-caption text-ink-muted">Proceso cerrado</p>
@@ -268,7 +268,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
         {/* Colocaciones por Carrera */}
         <Card padding="md" className="space-y-4">
           <div className="flex items-center justify-between border-b border-divider pb-3">
-            <h3 className="text-body-sm font-semibold text-ink">
+            <h3 className="text-caption font-semibold text-ink">
               Colocaciones por Programa Educativo (Top Carreras)
             </h3>
             <Tag tone="neutral">Criterio CACEI</Tag>
@@ -307,7 +307,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
         {/* Colocaciones por Nivel de Estudios */}
         <Card padding="md" className="space-y-4">
           <div className="flex items-center justify-between border-b border-divider pb-3">
-            <h3 className="text-body-sm font-semibold text-ink">
+            <h3 className="text-caption font-semibold text-ink">
               Inserción por Grado Académico
             </h3>
             <Tag tone="neutral">TSU vs Ingeniería</Tag>
@@ -325,12 +325,12 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
                   className="p-4 rounded-xl bg-parchment border border-hairline flex items-center justify-between gap-4"
                 >
                   <div className="space-y-0.5">
-                    <span className="text-body-sm font-semibold text-ink block">
+                    <span className="text-caption font-semibold text-ink block">
                       {getNivelDisplay(n.egresado__nivel_estudios)}
                     </span>
                     <p className="text-caption text-ink-muted">Egresados titulados colocados</p>
                   </div>
-                  <span className="text-subhead font-semibold text-wine font-mono tabular-nums">
+                  <span className="text-lead font-semibold text-wine font-mono tabular-nums">
                     {n.total}
                   </span>
                 </div>
@@ -384,7 +384,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
               className="p-4 rounded-xl border border-hairline bg-parchment/50 hover:bg-canvas transition-colors flex flex-col justify-between space-y-4"
             >
               <div className="space-y-1">
-                <h4 className="text-body-sm font-semibold text-ink">{rep.title}</h4>
+                <h4 className="text-caption font-semibold text-ink">{rep.title}</h4>
                 <p className="text-caption text-ink-muted leading-relaxed">{rep.desc}</p>
               </div>
 

@@ -279,13 +279,13 @@ export function CandidatosManager({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Code>{p.vacante_clave || `VAC-${p.vacante}`}</Code>
-                    <span className="text-caption font-medium text-ink-secondary">
+                    <span className="text-caption font-medium text-ink-muted">
                       Postuló a: <strong className="text-ink">{p.vacante_titulo || 'Vacante'}</strong>
                     </span>
                     {getEstadoBadge(p.estado)}
                   </div>
 
-                  <h3 className="text-card-title text-ink">
+                  <h3 className="text-tagline text-ink">
                     {p.candidato_nombre || 'Egresado UTH'}
                   </h3>
 
@@ -297,7 +297,7 @@ export function CandidatosManager({
                     {p.candidato_matricula && (
                       <>
                         <span className="hidden sm:inline">·</span>
-                        <span className="font-mono text-ink-secondary">
+                        <span className="font-mono text-ink-muted">
                           Matrícula: {p.candidato_matricula}
                         </span>
                       </>
@@ -366,7 +366,7 @@ export function CandidatosManager({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Contacto */}
                 <div className="p-4 rounded-xl bg-parchment border border-hairline space-y-2">
-                  <div className="text-micro font-semibold text-ink-muted uppercase tracking-wider">
+                  <div className="text-fine font-semibold text-ink-muted uppercase tracking-wider">
                     Datos de Contacto Directo
                   </div>
                   <div className="space-y-1.5 text-caption">
@@ -378,7 +378,7 @@ export function CandidatosManager({
                           href={`https://wa.me/52${p.candidato_telefono.replace(/\D/g, '')}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-1 text-micro font-semibold text-success bg-success-bg hover:opacity-85 border border-success-border px-2 py-0.5 rounded-full transition-opacity"
+                          className="ml-1 text-fine font-semibold text-primary bg-primary-tint hover:opacity-85 border border-brand/35 px-2 py-0.5 rounded-full transition-opacity"
                         >
                           Enviar WhatsApp
                         </a>
@@ -403,10 +403,10 @@ export function CandidatosManager({
 
                 {/* Competencias y Habilidades */}
                 <div className="p-4 rounded-xl bg-parchment border border-hairline space-y-2">
-                  <div className="text-micro font-semibold text-ink-muted uppercase tracking-wider">
+                  <div className="text-fine font-semibold text-ink-muted uppercase tracking-wider">
                     Habilidades y Competencias Reportadas
                   </div>
-                  <p className="text-caption text-ink-secondary leading-relaxed">
+                  <p className="text-caption text-ink-muted leading-relaxed">
                     {p.candidato_habilidades ||
                       'El egresado no especificó competencias adicionales en su registro inicial.'}
                   </p>
@@ -429,7 +429,7 @@ export function CandidatosManager({
                         onClick={() => setConfirmEval({ postulacion: p, nuevoEstado: 'Rechazada' })}
                         disabled={evaluandoId === p.id}
                         leftIcon={<XCircle className="w-3.5 h-3.5" />}
-                        className="text-danger hover:bg-danger-bg"
+                        className="text-danger hover:bg-danger-tint"
                       >
                         Descartar
                       </Button>
@@ -508,7 +508,7 @@ export function CandidatosManager({
             Esta acción registrará formalmente la Colocación Universitaria del egresado ante el Departamento de Vinculación de la UTH.
           </Alert>
         ) : (
-          <p className="text-caption text-ink-secondary">
+          <p className="text-caption text-ink-muted">
             El candidato será notificado de que el proceso de selección para esta vacante ha concluido.
           </p>
         )}

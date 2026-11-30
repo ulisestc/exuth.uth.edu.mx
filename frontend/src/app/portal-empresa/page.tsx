@@ -175,7 +175,7 @@ export default function PortalEmpresaPage() {
 
   return (
     <div className="min-h-[85vh] min-w-0 bg-canvas flex flex-col">
-      <main className="min-w-0 w-full py-8 sm:py-10 flex-1">
+      <div className="min-w-0 w-full py-8 sm:py-10 flex-1">
         <Container size="console" className="space-y-8">
           {/* Banner Institucional de la Organización */}
           <Card tone="parchment" padded className="space-y-4">
@@ -549,7 +549,7 @@ export default function PortalEmpresaPage() {
             </div>
           )}
         </Container>
-      </main>
+      </div>
 
       {/* Modal de Confirmación de Cierre de Vacante */}
       <Modal

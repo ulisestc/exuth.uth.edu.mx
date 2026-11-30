@@ -596,7 +596,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                                   Verificado en Padrón
                                 </span>
                               ) : (
-                                <span className="text-fine text-warning font-medium block">
+                                <span className="text-fine text-warning-ink font-medium block">
                                   Pendiente en Padrón
                                 </span>
                               )}

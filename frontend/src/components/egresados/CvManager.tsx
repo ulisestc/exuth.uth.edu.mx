@@ -318,11 +318,11 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
       {/* Encabezado de la sección */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-divider pb-5">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-micro font-semibold text-primary uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 text-fine font-semibold text-primary uppercase tracking-wider">
             <FileText className="w-3.5 h-3.5" />
             Expediente Digital Profesional
           </div>
-          <h2 className="text-card-title text-ink">
+          <h2 className="text-tagline text-ink">
             Currículum Vitae y Documentos Pre-cargados para el Empleo
           </h2>
           <p className="text-caption text-ink-muted">
@@ -400,19 +400,19 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
 
       {/* 1. Estado: CV */}
       {hasCv ? (
-        <div className="p-5 rounded-xl border border-success-border bg-success-bg/50 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="p-5 rounded-xl border border-brand/35 bg-primary-tint flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-canvas border border-hairline flex items-center justify-center text-primary shrink-0">
               <FileCheck className="w-6 h-6" />
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-body-sm font-semibold text-ink break-all">
+                <span className="text-caption font-semibold text-ink break-all">
                   {getFileDisplayName(profile?.cv, 'Curriculum_UTH.pdf')}
                 </span>
                 <StatusPill tone="success">CV OFICIAL PRE-CARGADO</StatusPill>
               </div>
-              <p className="text-caption text-ink-secondary flex items-center gap-1.5">
+              <p className="text-caption text-ink-muted flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
                 Currículum Vitae protegido y listo para postularse a cualquier vacante.
               </p>
@@ -460,7 +460,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
               onClick={() => setConfirmDelete({ kind: 'cv' })}
               loading={isDeleting}
               leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-              className="text-danger hover:bg-danger-bg"
+              className="text-danger hover:bg-danger-tint"
             >
               Eliminar
             </Button>
@@ -475,7 +475,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center transition-colors cursor-pointer flex flex-col items-center justify-center space-y-4 ${
             isDragging
-              ? 'border-primary bg-success-bg/40'
+              ? 'border-primary bg-primary-tint'
               : 'border-hairline hover:border-primary bg-parchment/50 hover:bg-parchment'
           }`}
         >
@@ -492,7 +492,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
           </div>
 
           <div className="space-y-1 max-w-md">
-            <p className="text-body-sm font-semibold text-ink">
+            <p className="text-caption font-semibold text-ink">
               {isUploading
                 ? 'Subiendo y verificando documento...'
                 : 'Arrastra y suelta tu Currículum Vitae (CV) aquí o haz clic para examinar'}
@@ -581,7 +581,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
                   key={doc.id}
                   className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
                     isNewlyUploaded
-                      ? 'bg-success-bg/50 border-success-border'
+                      ? 'bg-primary-tint border-brand/35'
                       : 'bg-canvas border-hairline hover:bg-parchment/30'
                   }`}
                 >
@@ -601,7 +601,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
                     </div>
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-body-sm font-semibold text-ink">{doc.nombre}</span>
+                        <span className="text-caption font-semibold text-ink">{doc.nombre}</span>
                         {isNewlyUploaded ? (
                           <StatusPill tone="success" dot>
                             RECIÉN SUBIDO
@@ -654,7 +654,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
                       }
                       loading={deletingDocId === doc.id}
                       leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                      className="text-danger hover:bg-danger-bg"
+                      className="text-danger hover:bg-danger-tint"
                     >
                       Eliminar
                     </Button>
@@ -710,7 +710,7 @@ export function CvManager({ profile, token, onProfileUpdated, onOpenEditProfile 
           </>
         }
       >
-        <p className="text-caption text-ink-secondary">
+        <p className="text-caption text-ink-muted">
           Esta acción removerá el archivo PDF de tu expediente digital en el portal UTH.
         </p>
       </Modal>

@@ -250,19 +250,19 @@ export default function EditarPerfilEgresadoModal({
         {!canEditAcademicFields && profile && (
           <div className="p-4 rounded-xl bg-parchment border border-hairline grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <span className="text-micro uppercase font-semibold text-ink-muted block mb-0.5">
+              <span className="text-fine uppercase font-semibold text-ink-muted block mb-0.5">
                 Matrícula (Verificada)
               </span>
               <Code>{profile.matricula}</Code>
             </div>
             <div>
-              <span className="text-micro uppercase font-semibold text-ink-muted block mb-0.5">
+              <span className="text-fine uppercase font-semibold text-ink-muted block mb-0.5">
                 CURP
               </span>
               <Code>{profile.curp}</Code>
             </div>
             <div className="col-span-2">
-              <span className="text-micro uppercase font-semibold text-ink-muted block">
+              <span className="text-fine uppercase font-semibold text-ink-muted block">
                 Programa UTH
               </span>
               <span className="text-caption font-semibold text-primary truncate block">
@@ -290,7 +290,7 @@ export default function EditarPerfilEgresadoModal({
             <div className="p-4 rounded-xl bg-parchment/60 border border-hairline space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-fine font-semibold uppercase tracking-wider text-ink-64 flex items-center gap-1.5">
-                  <ShieldAlert className="size-3.5 text-warning" />
+                  <ShieldAlert className="size-3.5 text-warning-ink" />
                   Datos Escolares para Validación en Padrón
                 </span>
                 <StatusPill tone="warning">Validación Pendiente</StatusPill>

@@ -182,13 +182,13 @@ export default function EditarPerfilEmpresaModal({
         {/* Ficha institucional de solo lectura */}
         <div className="p-4 rounded-xl bg-parchment border border-hairline flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="text-micro uppercase font-semibold text-ink-muted block">
+            <span className="text-fine uppercase font-semibold text-ink-muted block">
               Razón Social
             </span>
-            <span className="text-body-sm font-semibold text-ink">{empresa.nombre}</span>
+            <span className="text-caption font-semibold text-ink">{empresa.nombre}</span>
           </div>
           <div>
-            <span className="text-micro uppercase font-semibold text-ink-muted block">
+            <span className="text-fine uppercase font-semibold text-ink-muted block">
               Giro y Sector
             </span>
             <span className="text-caption font-medium text-primary">
@@ -196,7 +196,7 @@ export default function EditarPerfilEmpresaModal({
             </span>
           </div>
           <div>
-            <span className="text-micro uppercase font-semibold text-ink-muted block mb-0.5">
+            <span className="text-fine uppercase font-semibold text-ink-muted block mb-0.5">
               Convenio UTH
             </span>
             <StatusPill tone="success" icon={<ShieldCheck className="w-3 h-3" />}>
@@ -236,7 +236,7 @@ export default function EditarPerfilEmpresaModal({
                 ) : (
                   <div className="text-center p-2 text-ink-muted">
                     <Building2 className="w-6 h-6 mx-auto mb-1" />
-                    <span className="text-micro block">Sin logo</span>
+                    <span className="text-fine block">Sin logo</span>
                   </div>
                 )}
               </div>
@@ -259,7 +259,7 @@ export default function EditarPerfilEmpresaModal({
                 >
                   {logoFile ? 'Cambiar archivo seleccionado' : 'Subir Logotipo Corporativo'}
                 </Button>
-                <p className="text-micro text-ink-muted">
+                <p className="text-fine text-ink-muted">
                   Formatos recomendados: PNG o JPG con fondo transparente o blanco. Máx 5 MB. Se mostrará en tus vacantes públicas.
                 </p>
                 {logoFile && (
