@@ -89,7 +89,7 @@ export const Topbar: React.FC<TopbarProps> = ({
     <>
       {/* ── FILA 1: FRANJA GUINDA STICKY (64px) ───────────────────────────── */}
       <header className="sticky top-0 z-50 border-b border-wine-hover bg-wine text-canvas">
-        <div className="flex min-h-[var(--layout-topbar-height)] w-full items-center justify-between gap-1.5 pr-1.5 sm:gap-3 sm:pr-6 lg:pr-8">
+        <div className="flex min-h-[var(--layout-topbar-height)] w-full items-center justify-between gap-1 pr-1 sm:gap-3 sm:pr-6 lg:pr-8">
           <div className="flex min-w-0 items-center self-stretch">
             {/* Recuadro blanco a ras superior/inferior (Manual p. 19) · 222px en móvil / 224px en ≥640px */}
             <Link
@@ -108,7 +108,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                 onClick={onToggleMenu}
                 aria-expanded={menuExpanded}
                 aria-controls="sidebar-principal"
-                className="press ml-1 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-field bg-wine-hover/70 px-2 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:ml-3 sm:min-h-11 sm:gap-2 sm:px-3.5"
+                className="press ml-1 inline-flex min-h-10 shrink-0 items-center gap-1 rounded-field bg-wine-hover/70 px-1.5 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:ml-3 sm:min-h-11 sm:gap-2 sm:px-3.5"
               >
                 <Menu className="size-4 shrink-0" aria-hidden />
                 <span>Menú</span>

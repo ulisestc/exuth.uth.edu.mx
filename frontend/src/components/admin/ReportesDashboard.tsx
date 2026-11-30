@@ -388,7 +388,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
                 <p className="text-caption text-ink-muted leading-relaxed">{rep.desc}</p>
               </div>
 
-              <div className="flex items-center gap-2 pt-3 border-t border-divider">
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-divider">
                 <Button
                   variant="secondary"
                   size="sm"
