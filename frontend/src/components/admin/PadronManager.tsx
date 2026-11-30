@@ -45,6 +45,7 @@ import {
   SegmentedTabs,
   Modal,
   Tag,
+  ScrollTable,
 } from '@/components/ui';
 import { getNivelLabel, formatDate } from '@/lib/status';
 
@@ -459,8 +460,8 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
             </Alert>
           )}
 
-          <Card className="p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <Card className="min-w-0 p-6 sm:p-8 space-y-6">
+            <div className="flex min-w-0 flex-col 2xl:flex-row 2xl:items-center justify-between gap-4">
               <SegmentedTabs
                 ariaLabel="Filtrar cuentas de egresados"
                 value={cuentasFilter}
@@ -473,8 +474,8 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                 ]}
               />
 
-              <div className="flex items-center gap-2.5 w-full xl:w-auto">
-                <div className="flex-1 sm:w-80">
+              <div className="flex min-w-0 items-center gap-2.5 w-full 2xl:w-auto">
+                <div className="min-w-0 flex-1 2xl:w-80">
                   <SearchInput
                     placeholder="Buscar folio, nombre, matrícula, correo o CURP…"
                     value={cuentasSearch}
@@ -525,10 +526,10 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                 }
               />
             ) : (
-              <div className="overflow-x-auto rounded-card ring-1 ring-hairline">
-                <table className="w-full text-left text-caption">
+              <ScrollTable ariaLabel="Tabla de cuentas de egresados y vigencia en plataforma">
+                <table className="w-full min-w-[1060px] text-left text-caption">
                   <thead>
-                    <tr className="bg-parchment border-b border-hairline text-ink-64 font-semibold uppercase tracking-wider text-fine">
+                    <tr className="bg-parchment border-b border-hairline text-ink-64 font-semibold uppercase tracking-wider text-fine whitespace-nowrap">
                       <th className="py-3.5 px-4">Folio / Matrícula</th>
                       <th className="py-3.5 px-4">Egresado y Cuenta</th>
                       <th className="py-3.5 px-4">Programa / Nivel</th>
@@ -543,7 +544,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                       const activa = esCuentaActiva(eg);
                       return (
                         <tr key={eg.id} className="hover:bg-pearl transition-colors">
-                          <td className="py-4 px-4 align-top space-y-1">
+                          <td className="py-4 px-4 align-top space-y-1 whitespace-nowrap">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {eg.folio_bolsa && (
                                 <Tag>Folio #{eg.folio_bolsa}</Tag>
@@ -577,7 +578,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                             <Tag className="mt-1">{getNivelLabel(eg.nivel_estudios)}</Tag>
                           </td>
 
-                          <td className="py-4 px-4 align-top space-y-1.5">
+                          <td className="py-4 px-4 align-top space-y-1.5 whitespace-nowrap">
                             {eg.telefono_celular ? (
                               <div className="flex items-center gap-1.5 text-fine text-ink">
                                 <Phone className="size-3.5 text-primary shrink-0" />
@@ -601,7 +602,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                             )}
                           </td>
 
-                          <td className="py-4 px-4 align-top space-y-1.5">
+                          <td className="py-4 px-4 align-top space-y-1.5 whitespace-nowrap">
                             <div className="flex flex-wrap gap-1.5">
                               {activa ? (
                                 <StatusPill tone="success">Activa en Bolsa</StatusPill>
@@ -631,8 +632,8 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                             </div>
                           </td>
 
-                          <td className="py-4 px-4 align-top text-right">
-                            <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                          <td className="py-4 px-4 align-top text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-2">
                               {!activa ? (
                                 <Button
                                   type="button"
@@ -705,7 +706,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ScrollTable>
             )}
           </Card>
         </div>
@@ -938,11 +939,11 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                 }
               />
             ) : (
-              <div className="space-y-4">
-                <div className="overflow-x-auto rounded-card ring-1 ring-hairline">
-                  <table className="w-full text-left text-caption">
+              <div className="min-w-0 space-y-4">
+                <ScrollTable ariaLabel="Tabla del padrón oficial de Servicios Escolares">
+                  <table className="w-full min-w-[960px] text-left text-caption">
                     <thead>
-                      <tr className="bg-parchment border-b border-hairline text-ink-64 font-semibold uppercase tracking-wider text-fine">
+                      <tr className="bg-parchment border-b border-hairline text-ink-64 font-semibold uppercase tracking-wider text-fine whitespace-nowrap">
                         <th className="py-3.5 px-4">Matrícula</th>
                         <th className="py-3.5 px-4">Nombre Completo</th>
                         <th className="py-3.5 px-4">Carrera / Nivel</th>
@@ -954,7 +955,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                     <tbody className="divide-y divide-hairline bg-canvas">
                       {padronList.map((item) => (
                         <tr key={item.id} className="hover:bg-pearl transition-colors">
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <Code>{item.matricula}</Code>
                           </td>
                           <td className="py-3.5 px-4 font-semibold text-ink">
@@ -971,7 +972,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                               {item.nivel || 'TSU / ING'}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <span className="block text-ink">{item.periodo || 'N/A'}</span>
                             {item.anio_egreso && (
                               <span className="text-fine font-semibold text-wine">
@@ -979,7 +980,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <StatusPill
                               tone={item.estatus_titulacion === 'Titulado' ? 'success' : 'warning'}
                             >
@@ -988,7 +989,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                           </td>
                           <td className="py-3.5 px-4 text-ink-64">
                             {(item.correo_personal || item.correo_escolares) && (
-                              <div className="flex items-center gap-1.5 text-fine truncate max-w-[200px]">
+                              <div className="flex items-center gap-1.5 text-fine truncate max-w-[220px]">
                                 <Mail className="size-3.5 text-ink-48 shrink-0" />
                                 <span className="truncate">{item.correo_personal || item.correo_escolares}</span>
                               </div>
@@ -1004,7 +1005,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollTable>
 
                 {/* Controles de Paginación */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-caption text-ink-64">

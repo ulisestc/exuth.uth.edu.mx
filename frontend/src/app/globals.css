@@ -252,6 +252,33 @@
   transition-duration: 150ms;
 }
 
+/* Barra de desplazamiento horizontal siempre visible y accesible para tablas anchas */
+@utility uth-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-uth-gray) var(--color-surface-soft);
+}
+
+.uth-scroll-x::-webkit-scrollbar {
+  height: 10px;
+}
+
+.uth-scroll-x::-webkit-scrollbar-track {
+  background: var(--color-surface-soft);
+  border-top: 1px solid var(--color-divider);
+}
+
+.uth-scroll-x::-webkit-scrollbar-thumb {
+  background: var(--color-uth-gray);
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface-soft);
+}
+
+.uth-scroll-x::-webkit-scrollbar-thumb:hover {
+  background: var(--color-uth-black);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

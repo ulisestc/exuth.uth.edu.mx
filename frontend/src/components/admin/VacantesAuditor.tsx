@@ -241,9 +241,9 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
               : 'No especificado';
 
             return (
-              <Card key={v.id} padded={false} className="overflow-hidden">
+              <Card key={v.id} padded={false} className="min-w-0">
                 {/* Header de la tarjeta */}
-                <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
                   <div className="space-y-2.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Code>{v.clave_vacante || `UTH-VAC-${v.id}`}</Code>

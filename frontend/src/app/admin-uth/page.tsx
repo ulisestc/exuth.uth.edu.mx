@@ -312,7 +312,7 @@ export default function AdminUthPage() {
           </div>
 
           {/* Contenido Dinámico de la Pestaña Activa */}
-          <div className="animate-fade-in">
+          <div className="min-w-0 animate-fade-in">
             {tab === 'vacantes' && (
               <VacantesAuditor token={accessToken} onStatsChange={loadStats} />
             )}

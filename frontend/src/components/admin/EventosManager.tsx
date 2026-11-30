@@ -315,7 +315,7 @@ export default function EventosManager({ token }: EventosManagerProps) {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
           {filteredEventos.map((ev) => {
             const startDate = new Date(ev.fecha_inicio);
             const endDate = new Date(ev.fecha_fin);
@@ -323,12 +323,12 @@ export default function EventosManager({ token }: EventosManagerProps) {
             return (
               <Card
                 key={ev.id}
-                className={`p-6 flex flex-col justify-between space-y-5 ${
+                className={`min-w-0 p-6 flex flex-col justify-between space-y-5 ${
                   ev.is_active ? 'bg-canvas' : 'bg-parchment/60 opacity-80'
                 }`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <Tag>{TIPOS_EVENTO_LABEL[ev.tipo_evento] || ev.tipo_evento}</Tag>
 
                     <button
@@ -371,7 +371,7 @@ export default function EventosManager({ token }: EventosManagerProps) {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                       <MapPin className="size-3.5 text-primary shrink-0" />
                       <span className="truncate">{ev.lugar}</span>
                     </div>

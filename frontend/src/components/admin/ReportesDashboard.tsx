@@ -210,7 +210,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
           <Code>{stats.postulaciones.total} postulaciones totales</Code>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
           <div className="p-4 rounded-xl bg-warning-tint border border-gold space-y-1">
             <span className="text-fine font-semibold text-warning-ink uppercase tracking-wider block">
               1. En Filtro UTH
@@ -264,9 +264,9 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
       </Card>
 
       {/* Desglose por Carrera y por Nivel */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Colocaciones por Carrera */}
-        <Card padding="md" className="space-y-4">
+        <Card padding="md" className="min-w-0 space-y-4">
           <div className="flex items-center justify-between border-b border-divider pb-3">
             <h3 className="text-caption font-semibold text-ink">
               Colocaciones por Programa Educativo (Top Carreras)
@@ -305,7 +305,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
         </Card>
 
         {/* Colocaciones por Nivel de Estudios */}
-        <Card padding="md" className="space-y-4">
+        <Card padding="md" className="min-w-0 space-y-4">
           <div className="flex items-center justify-between border-b border-divider pb-3">
             <h3 className="text-caption font-semibold text-ink">
               Inserción por Grado Académico
@@ -351,7 +351,7 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[
             {
               id: 'colocaciones' as const,
