@@ -180,9 +180,9 @@ export default function AdminUthPage() {
   }
 
   return (
-    <div className="min-h-[85vh] min-w-0 bg-canvas flex flex-col">
-      <div className="min-w-0 w-full py-8 sm:py-10 flex-1">
-        <Container size="console" className="space-y-6">
+    <div className="min-h-[85vh] min-w-0 bg-surface-page flex flex-col">
+      <div className="min-w-0 w-full py-6 sm:py-8 flex-1">
+        <Container size="console" className="space-y-6 sm:space-y-8">
           {/* Franja compacta de sesión operativa y sincronización de métricas */}
           <Card tone="parchment" padding="sm">
             <div className="flex flex-wrap items-center justify-between gap-3">

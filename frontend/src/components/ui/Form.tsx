@@ -101,9 +101,9 @@ function useFieldProps<
 }
 
 export const controlBase =
-  'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-strong ' +
+  'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-control ' +
   'transition-colors placeholder:text-ink-muted/85 ' +
-  'hover:ring-ink/50 focus-visible:ring-ink ' +
+  'hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink ' +
   'aria-[invalid=true]:ring-danger disabled:bg-surface-soft disabled:text-ink-muted disabled:cursor-not-allowed';
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { leading?: React.ReactNode }>(
@@ -175,8 +175,8 @@ export const SearchInput = React.forwardRef<
         value={value}
         {...props}
         className={cn(
-          'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-strong',
-          'placeholder:text-ink-muted/85 hover:ring-ink/50 focus-visible:ring-ink',
+          'w-full rounded-field bg-canvas text-body text-ink ring-1 ring-inset ring-border-control',
+          'placeholder:text-ink-muted/85 hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink',
           size === 'lg' ? 'h-12 pl-12 pr-5' : 'h-11 pl-10 pr-4',
           onClear && value ? 'pr-20' : '',
           className,
@@ -213,7 +213,7 @@ export function Checkbox({
         id={props.id ?? id}
         type="checkbox"
         {...props}
-        className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[5px] accent-primary"
+        className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[5px] border border-border-control accent-primary"
       />
       <span className="text-caption text-ink">
         {label}
@@ -239,7 +239,7 @@ export function Chip({
         'press inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-field px-3.5 py-1.5 text-caption',
         selected
           ? 'bg-primary-tint text-ink ring-2 ring-inset ring-brand font-bold'
-          : 'bg-canvas text-ink ring-1 ring-inset ring-border-strong hover:bg-surface-soft',
+          : 'bg-canvas text-ink ring-1 ring-inset ring-border-control hover:bg-surface-soft',
         className,
       )}
       {...rest}
@@ -285,7 +285,7 @@ export function FileDrop({
       }}
       className={cn(
         'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 text-center transition-colors',
-        drag ? 'border-brand bg-primary-tint' : 'border-hairline bg-pearl hover:border-ink-48',
+        drag ? 'border-brand bg-primary-tint' : 'border-border-control bg-canvas hover:border-ink',
         disabled && 'pointer-events-none opacity-50',
         className,
       )}

@@ -253,7 +253,7 @@ export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) =
     <div
       role="region"
       aria-label="Orientación de la vista actual"
-      className="border-b border-hairline bg-canvas"
+      className="border-b border-border-card bg-canvas"
     >
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="min-w-0 flex-1">

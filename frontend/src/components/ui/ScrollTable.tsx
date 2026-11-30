@@ -65,7 +65,7 @@ export const ScrollTable: React.FC<ScrollTableProps> = ({
         </div>
       )}
 
-      <div className="relative min-w-0 w-full overflow-hidden rounded-card bg-canvas ring-1 ring-inset ring-hairline">
+      <div className="relative min-w-0 w-full overflow-hidden rounded-card bg-canvas ring-1 ring-inset ring-border-card">
         {/* Indicador visual en borde izquierdo cortado */}
         {canScrollLeft && (
           <div

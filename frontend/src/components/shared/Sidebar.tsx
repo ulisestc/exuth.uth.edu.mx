@@ -389,7 +389,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         aria-label="Menú lateral del sistema"
         className={cn(
-          'hidden lg:sticky lg:top-[var(--layout-topbar-height)] lg:flex lg:h-[calc(100vh-var(--layout-topbar-height))] lg:shrink-0 lg:flex-col border-r border-hairline bg-surface-soft transition-[width] duration-200',
+          'hidden lg:sticky lg:top-[var(--layout-topbar-height)] lg:flex lg:h-[calc(100vh-var(--layout-topbar-height))] lg:shrink-0 lg:flex-col border-r border-border-card bg-canvas transition-[width] duration-200',
           sidebarCollapsed
             ? 'lg:w-[var(--layout-sidebar-collapsed-width)]'
             : 'lg:w-[var(--layout-sidebar-width)]',
@@ -408,7 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Pie fijo siempre visible sin scroll: Contraer / Expandir menú */}
-        <div className="shrink-0 border-t border-hairline bg-surface-soft p-2">
+        <div className="shrink-0 border-t border-border-card bg-canvas p-2">
           <button
             type="button"
             onClick={() => {

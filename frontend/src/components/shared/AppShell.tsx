@@ -132,7 +132,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col bg-surface-page text-ink">
       {/* Skip link obligatorio para navegación por teclado */}
       <a
         href="#contenido-principal"

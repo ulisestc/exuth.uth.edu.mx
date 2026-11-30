@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen antialiased bg-canvas text-ink font-sans">
+      <body className="min-h-screen antialiased bg-surface-page text-ink font-sans">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>

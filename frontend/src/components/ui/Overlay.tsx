@@ -152,7 +152,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-field bg-surface-soft p-1 ring-1 ring-inset ring-hairline', className)}
+      className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-field bg-surface-soft p-1 ring-1 ring-inset ring-border-card', className)}
     >
       {items.map((it) => {
         const itemKey = (it.id ?? it.value) as T;
@@ -167,7 +167,7 @@ export function SegmentedTabs<T extends string>({
             className={cn(
               'press inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-utility cursor-pointer min-h-10',
               size === 'sm' ? 'px-3 text-caption' : 'px-4 text-caption',
-              active ? 'bg-canvas font-bold text-ink ring-1 ring-inset ring-border-strong' : 'text-ink-muted hover:text-ink',
+              active ? 'bg-canvas font-bold text-ink ring-1 ring-inset ring-border-control' : 'text-ink-muted hover:text-ink',
             )}
           >
             {it.icon && <it.icon className="size-4" />}

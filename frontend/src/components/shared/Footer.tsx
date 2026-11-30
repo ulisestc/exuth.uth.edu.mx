@@ -5,7 +5,7 @@ import { UthLogo } from '../brand/UthLogo';
 
 export const Footer = () => {
   return (
-    <footer className="mt-auto border-t border-hairline bg-surface-soft text-ink">
+    <footer className="mt-auto border-t border-border-card bg-canvas text-ink">
       <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-5">
           {/* Identidad Institucional */}

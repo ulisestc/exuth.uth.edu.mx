@@ -54,7 +54,12 @@
   --layout-sidebar-collapsed-width: 72px; /* Sidebar lateral colapsado solo íconos (≥ 1024px) */
   --touch-target-min: 40px;               /* Área táctil mínima WCAG */
 
-  --background: var(--color-uth-white);
+  /* ── 5. Delimitadores visuales y superficies (Manual pp. 11–12, WCAG 1.4.11) ─ */
+  --surface-page: color-mix(in srgb, var(--color-uth-cream) 30%, var(--color-uth-white));
+  --border-card: var(--color-uth-border); /* #A7A8A9 al 100% */
+  --border-control: color-mix(in srgb, var(--color-uth-gray) 75%, var(--color-uth-white)); /* 3.37:1 ≥ 3:1 sobre blanco */
+
+  --background: var(--surface-page);
   --foreground: var(--color-uth-black);
 }
 
@@ -84,6 +89,7 @@
   /* ── Superficies y matices suaves (Pantone 7527) ────────────────────────── */
   --color-white: var(--color-uth-white);
   --color-canvas: var(--color-uth-white);
+  --color-surface-page: var(--surface-page);
   --color-surface-soft: color-mix(in srgb, var(--color-uth-cream) 28%, var(--color-uth-white));
   --color-surface-hover: color-mix(in srgb, var(--color-uth-cream) 48%, var(--color-uth-white));
   --color-parchment: var(--color-surface-soft);
@@ -93,10 +99,12 @@
   --color-tile-3: var(--color-uth-black);
   --color-void: var(--color-uth-black);
 
-  /* ── Bordes y separadores (Cool Gray 6 C) ───────────────────────────────── */
+  /* ── Bordes y separadores (Cool Gray 6 C y Cool Gray 10 C para controles) ─ */
+  --color-border-card: var(--border-card);
+  --color-border-control: var(--border-control);
   --color-border-strong: var(--color-uth-border);
-  --color-hairline: color-mix(in srgb, var(--color-uth-border) 45%, var(--color-uth-white));
-  --color-divider: color-mix(in srgb, var(--color-uth-border) 30%, var(--color-uth-white));
+  --color-hairline: color-mix(in srgb, var(--color-uth-border) 65%, var(--color-uth-white));
+  --color-divider: color-mix(in srgb, var(--color-uth-border) 50%, var(--color-uth-white));
 
   /* ── Elementos fuertes de marca / Barra superior (Guinda Pantone 7421) ──── */
   --color-wine: var(--color-uth-wine);
@@ -235,6 +243,37 @@
     color: var(--color-ink-muted);
     opacity: 0.85;
   }
+}
+
+/* Encabezados de tabla con fondo crema institucional y separadores de fila (#A7A8A9 100%) */
+table thead,
+table thead tr {
+  background-color: color-mix(in srgb, var(--color-uth-cream) 55%, var(--color-uth-white));
+}
+
+table thead th {
+  border-bottom: 1px solid var(--border-card);
+  color: var(--color-uth-black);
+  font-weight: 700;
+}
+
+table tbody tr + tr > td,
+table tbody tr + tr > th {
+  border-top: 1px solid var(--border-card);
+}
+
+/* Máximo 2 niveles de anidación visual: aplana cualquier Card dentro de otra Card */
+[data-slot="card"] [data-slot="card"] {
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: var(--space-md) 0 0 0;
+  border-top: 1px solid var(--border-card);
+}
+
+[data-slot="card"] [data-slot="card"]:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* Utilidad para vistas o bloques de informe normativo (Manual p. 10) */

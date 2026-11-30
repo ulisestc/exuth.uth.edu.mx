@@ -323,7 +323,7 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
 
                 {/* Ficha Técnica Completa Desplegable */}
                 {isExpanded && (
-                  <div className="px-5 sm:px-6 pb-6 pt-5 border-t border-hairline bg-parchment space-y-4">
+                  <div className="px-5 sm:px-6 pb-6 pt-5 border-t border-border-card bg-canvas space-y-6 rounded-b-card">
                     {/* Bloque 1: Datos de la Organización Empleadora */}
                     <Card className="p-5 space-y-4 bg-canvas">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">

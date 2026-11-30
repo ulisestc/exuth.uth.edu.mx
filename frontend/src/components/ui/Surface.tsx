@@ -24,12 +24,12 @@ export function Container({
 
 type SectionTone = 'light' | 'parchment' | 'dark';
 const sectionTones: Record<SectionTone, string> = {
-  light: 'bg-canvas text-ink',
-  parchment: 'bg-parchment text-ink',
+  light: 'bg-surface-page text-ink',
+  parchment: 'bg-canvas border-y border-border-card text-ink',
   dark: 'bg-tile text-white',
 };
 
-/** Tesela a sangre completa. El cambio de superficie es el divisor. */
+/** Sección de contenido con espaciado consistente de 24–32px entre bloques. */
 export function Section({
   tone = 'light',
   compact,
@@ -38,13 +38,13 @@ export function Section({
 }: React.HTMLAttributes<HTMLElement> & { tone?: SectionTone; compact?: boolean }) {
   return (
     <section
-      className={cn(sectionTones[tone], compact ? 'py-10 sm:py-14' : 'py-14 sm:py-20', className)}
+      className={cn(sectionTones[tone], compact ? 'py-6 sm:py-8' : 'py-8 sm:py-12', className)}
       {...rest}
     />
   );
 }
 
-/** Tarjeta utilitaria: blanca, hairline, 18 px, sin sombra. */
+/** Tarjeta institucional: blanca (#FFFFFF) sobre --surface-page con borde #A7A8A9 al 100%. */
 export function Card({
   tone = 'canvas',
   padded = true,
@@ -72,13 +72,14 @@ export function Card({
       : '';
   return (
     <div
+      data-slot="card"
       className={cn(
         'rounded-card',
-        tone === 'canvas' && 'bg-canvas ring-1 ring-inset ring-hairline',
-        tone === 'parchment' && 'bg-parchment',
-        tone === 'dark' && 'bg-tile text-white',
+        tone === 'canvas' && 'bg-canvas ring-1 ring-inset ring-border-card',
+        tone === 'parchment' && 'bg-canvas ring-1 ring-inset ring-border-card',
+        tone === 'dark' && 'bg-tile text-white ring-1 ring-inset ring-ink',
         padClass,
-        interactive && 'transition-colors hover:ring-ink-48',
+        interactive && 'transition-colors hover:ring-ink',
         className,
       )}
       {...rest}
@@ -157,11 +158,12 @@ export function StatTile({
   const sub = hint ?? helper;
   return (
     <div
+      data-slot="stat-tile"
       className={cn(
         'rounded-card p-6',
-        tone === 'parchment' && 'bg-parchment',
-        tone === 'canvas' && 'bg-canvas ring-1 ring-inset ring-hairline',
-        tone === 'dark' && 'bg-tile-2 text-white',
+        tone === 'parchment' && 'bg-canvas ring-1 ring-inset ring-border-card',
+        tone === 'canvas' && 'bg-canvas ring-1 ring-inset ring-border-card',
+        tone === 'dark' && 'bg-tile-2 text-white ring-1 ring-inset ring-ink',
         className,
       )}
     >
@@ -334,11 +336,11 @@ export function Code({ className, children }: { className?: string; children: Re
  * ──────────────────────────────────────────────────────────── */
 
 const alertTones = {
-  info: { cls: 'bg-parchment text-ink', Icon: Info, icon: 'text-ink-64' },
-  success: { cls: 'bg-primary-tint text-ink', Icon: CheckCircle2, icon: 'text-primary' },
-  warning: { cls: 'bg-warning-tint text-ink', Icon: TriangleAlert, icon: 'text-warning-ink' },
-  warn: { cls: 'bg-warning-tint text-ink', Icon: TriangleAlert, icon: 'text-warning-ink' },
-  danger: { cls: 'bg-danger-tint text-ink', Icon: AlertCircle, icon: 'text-danger' },
+  info: { cls: 'bg-canvas text-ink ring-1 ring-inset ring-border-card', Icon: Info, icon: 'text-ink-64' },
+  success: { cls: 'bg-primary-tint text-ink ring-1 ring-inset ring-brand/45', Icon: CheckCircle2, icon: 'text-primary' },
+  warning: { cls: 'bg-warning-tint text-ink ring-1 ring-inset ring-gold', Icon: TriangleAlert, icon: 'text-warning-ink' },
+  warn: { cls: 'bg-warning-tint text-ink ring-1 ring-inset ring-gold', Icon: TriangleAlert, icon: 'text-warning-ink' },
+  danger: { cls: 'bg-danger-tint text-ink ring-1 ring-inset ring-danger/40', Icon: AlertCircle, icon: 'text-danger' },
 } as const;
 
 export function Alert({
