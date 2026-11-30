@@ -18,7 +18,6 @@ import {
   Card,
   Field,
   Input,
-  Checkbox,
   Button,
   Modal,
   Alert,
@@ -35,7 +34,6 @@ function LoginFormContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [loginNotice, setLoginNotice] = useState<{
     message: string;
     titulo?: string;
@@ -249,14 +247,6 @@ function LoginFormContent() {
                   </button>
                 </div>
               </Field>
-
-              <div className="pt-1">
-                <Checkbox
-                  label="Recordar mi sesión en este dispositivo"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-              </div>
 
               <div className="pt-2">
                 <Button

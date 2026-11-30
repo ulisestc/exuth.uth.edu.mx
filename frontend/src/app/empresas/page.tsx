@@ -19,6 +19,9 @@ import {
   Container,
   PageHeader,
   Card,
+  Field,
+  Input,
+  Select,
   Button,
   ButtonLink,
   Tag,
@@ -93,26 +96,54 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
           }
         />
 
-        {/* Buscador de Empresas */}
+        {/* Buscador y Filtros de Giro y Sector */}
         <Card padded className="mt-8 bg-canvas">
-          <form method="GET" action="/empresas" className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="relative flex-1 w-full">
-              <Search className="size-4 text-ink-64 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                name="search"
-                defaultValue={search}
-                placeholder="Buscar empresa por nombre, ciudad o estado…"
-                className="w-full h-11 pl-10 pr-4 rounded-field bg-canvas text-caption text-ink ring-1 ring-inset ring-ink/15 outline-none placeholder:text-ink-64/80 focus:ring-2 focus:ring-brand"
-              />
+          <form method="GET" action="/empresas" className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Field label="Buscar organización o localidad" id="empresas-search">
+                <Input
+                  id="empresas-search"
+                  type="search"
+                  name="search"
+                  defaultValue={search}
+                  placeholder="Nombre comercial, ciudad o estado…"
+                  leading={<Search className="size-4" />}
+                />
+              </Field>
+
+              <Field label="Giro empresarial" id="empresas-giro">
+                <Select id="empresas-giro" name="giro" defaultValue={giro}>
+                  <option value="">Todos los giros</option>
+                  {giros.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.nombre}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label="Sector productivo" id="empresas-sector">
+                <Select id="empresas-sector" name="sector" defaultValue={sector}>
+                  <option value="">Todos los sectores</option>
+                  {sectores.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nombre}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
             </div>
 
-            <button
-              type="submit"
-              className="press w-full sm:w-auto h-11 px-6 rounded-full bg-primary hover:bg-primary-hover text-white text-caption font-semibold transition-colors shrink-0"
-            >
-              Buscar
-            </button>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              {(search || giro || sector) && (
+                <ButtonLink href="/empresas" variant="secondary" size="sm">
+                  Limpiar filtros
+                </ButtonLink>
+              )}
+              <Button type="submit" variant="primary" size="sm">
+                Aplicar filtros
+              </Button>
+            </div>
           </form>
         </Card>
 
@@ -142,8 +173,10 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
 
                     <div>
                       <h3 className="text-body-strong text-ink">{emp.nombre}</h3>
-                      {emp.giro && (
-                        <p className="text-caption text-ink-64 mt-0.5">{emp.giro}</p>
+                      {(emp.giro || emp.sector) && (
+                        <p className="text-caption text-ink-64 mt-0.5">
+                          {[emp.giro, emp.sector].filter(Boolean).join(' · ')}
+                        </p>
                       )}
                     </div>
 
