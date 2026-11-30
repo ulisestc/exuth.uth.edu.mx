@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   FileSpreadsheet,
   UploadCloud,
@@ -99,17 +99,6 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
     getPadronModeSnapshot,
     () => 'cuentas',
   );
-
-  const setViewMode = useCallback((nextMode: PadronViewMode) => {
-    const url = new URL(window.location.href);
-    if (nextMode === 'cuentas') {
-      url.searchParams.delete('modo');
-    } else {
-      url.searchParams.set('modo', nextMode);
-    }
-    window.history.pushState(null, '', url.toString());
-    window.dispatchEvent(new Event('uth-url-sync'));
-  }, []);
 
   // --- Estado: Cuentas de Egresados en Plataforma (Validación Manual y Control Activo/Inactivo) ---
   const [egresadosList, setEgresadosList] = useState<EgresadoProfile[]>([]);
@@ -380,43 +369,13 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
   });
 
   return (
-    <div className="space-y-8">
-      {/* Selector superior de modo: Cuentas en Plataforma vs Sábana Oficial Excel */}
-      <Card padded className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-canvas">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-tagline text-ink font-semibold">
-              Padrón Escolar, Vigencia y Control de Cuentas de Egresados
-            </h2>
-            {countPendientes > 0 && (
-              <StatusPill tone="warning">
-                {countPendientes} pendiente{countPendientes === 1 ? '' : 's'} de validar
-              </StatusPill>
-            )}
-          </div>
-          <p className="text-caption text-ink-64">
-            Gestiona estatus Activo/Inactivo, reactiva vigencias de 6 meses, valida matrículas o importa la sábana oficial de Servicios Escolares (.xlsx).
-          </p>
-        </div>
-
-        <SegmentedTabs
-          ariaLabel="Modo de gestión de padrón"
-          value={viewMode}
-          onChange={setViewMode}
-          items={[
-            {
-              id: 'cuentas',
-              label: 'Cuentas en Plataforma (Control y Vigencia)',
-              count: egresadosList.length,
-            },
-            {
-              id: 'excel',
-              label: 'Sábana Oficial Excel (.xlsx)',
-              count: totalCount,
-            },
-          ]}
-        />
-      </Card>
+    <div className="space-y-6">
+      {/* Insignia compacta de pendientes de validar (la conmutación de vista vive en el sidebar) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusPill tone={countPendientes > 0 ? 'warning' : 'success'}>
+          {countPendientes} pendiente{countPendientes === 1 ? '' : 's'} de validar
+        </StatusPill>
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
           MODO 1: CUENTAS DE EGRESADOS EN PLATAFORMA (VALIDACIÓN Y ACTIVO/INACTIVO)
