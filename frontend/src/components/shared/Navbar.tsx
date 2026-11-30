@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Menu,
@@ -13,7 +13,7 @@ import {
 import { UthLogo } from '../brand/UthLogo';
 import type { AuthUser } from '@/lib/auth';
 import { getRoleRedirectPath, getRoleDisplayName } from '@/lib/auth';
-import { ButtonLink, Dropdown, MenuItem } from '@/components/ui';
+import { Button, ButtonLink, Dropdown, MenuItem } from '@/components/ui';
 import type { OrientationMeta } from './navigation';
 
 export interface TopbarProps {
@@ -227,6 +227,17 @@ export const Topbar: React.FC<TopbarProps> = ({
  */
 export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) => {
   const ActionIcon = meta.primaryAction?.icon;
+  const [busyEvent, setBusyEvent] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onBusy = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ eventName?: string; busy?: boolean }>).detail;
+      if (!detail?.eventName) return;
+      setBusyEvent(detail.busy ? detail.eventName : null);
+    };
+    window.addEventListener('uth-action-busy', onBusy);
+    return () => window.removeEventListener('uth-action-busy', onBusy);
+  }, []);
 
   const notifyUrlSync = () => {
     requestAnimationFrame(() => {
@@ -284,17 +295,32 @@ export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) =
           </p>
         </div>
 
-        {meta.primaryAction && meta.primaryAction.href && (
+        {meta.primaryAction && (
           <div className="shrink-0">
-            <ButtonLink
-              href={meta.primaryAction.href}
-              variant="primary"
-              size="sm"
-              onClick={notifyUrlSync}
-              icon={ActionIcon ? <ActionIcon className="size-4" /> : undefined}
-            >
-              {meta.primaryAction.label}
-            </ButtonLink>
+            {meta.primaryAction.href ? (
+              <ButtonLink
+                href={meta.primaryAction.href}
+                variant="primary"
+                size="sm"
+                onClick={notifyUrlSync}
+                icon={ActionIcon ? <ActionIcon className="size-4" /> : undefined}
+              >
+                {meta.primaryAction.label}
+              </ButtonLink>
+            ) : meta.primaryAction.eventName ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                loading={busyEvent === meta.primaryAction.eventName}
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent(meta.primaryAction!.eventName!))
+                }
+                icon={ActionIcon ? <ActionIcon className="size-4" /> : undefined}
+              >
+                {meta.primaryAction.label}
+              </Button>
+            ) : null}
           </div>
         )}
       </div>

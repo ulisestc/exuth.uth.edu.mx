@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Calendar,
   Plus,
@@ -99,7 +99,7 @@ export default function EventosManager({ token }: EventosManagerProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openCreateModal = () => {
+  const openCreateModal = useCallback(() => {
     setEditingEvento(null);
     const now = new Date();
     const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 16);
@@ -114,7 +114,13 @@ export default function EventosManager({ token }: EventosManagerProps) {
       is_active: true,
     });
     setIsModalOpen(true);
-  };
+  }, []);
+
+  useEffect(() => {
+    const onNewEvent = () => openCreateModal();
+    window.addEventListener('uth-nuevo-evento', onNewEvent);
+    return () => window.removeEventListener('uth-nuevo-evento', onNewEvent);
+  }, [openCreateModal]);
 
   const openEditModal = (ev: EventoItem) => {
     setEditingEvento(ev);

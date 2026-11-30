@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -10,17 +10,10 @@ import {
   ExternalLink,
   FileCode,
   Users,
-  Briefcase,
-  Building2,
   Database,
   RefreshCw,
-  FileSpreadsheet,
-  Download,
   Terminal,
-  Calendar,
-  BarChart3,
   Clock,
-  Send,
   Award,
 } from 'lucide-react';
 import VacantesAuditor from '@/components/admin/VacantesAuditor';
@@ -42,7 +35,6 @@ import {
   Card,
   StatTile,
   Button,
-  SubNav,
   useTabParam,
   StatusPill,
   PageLoader,
@@ -72,7 +64,6 @@ export default function AdminUthPage() {
     egresadosPorValidar: 0,
   });
   const [loadingStats, setLoadingStats] = useState<boolean>(true);
-  const [exportandoExcel, setExportandoExcel] = useState<boolean>(false);
   const [notificacionExport, setNotificacionExport] = useState<{
     tipo: 'success' | 'danger';
     mensaje: string;
@@ -80,7 +71,11 @@ export default function AdminUthPage() {
 
   const handleExportarExcel = async () => {
     if (!accessToken) return;
-    setExportandoExcel(true);
+    window.dispatchEvent(
+      new CustomEvent('uth-action-busy', {
+        detail: { eventName: 'uth-exportar-cacei', busy: true },
+      }),
+    );
     setNotificacionExport(null);
     try {
       const res = await descargarReporteColocacionExcel(accessToken);
@@ -104,9 +99,27 @@ export default function AdminUthPage() {
         mensaje: err.message || 'Error de conexión al generar el reporte.',
       });
     } finally {
-      setExportandoExcel(false);
+      window.dispatchEvent(
+        new CustomEvent('uth-action-busy', {
+          detail: { eventName: 'uth-exportar-cacei', busy: false },
+        }),
+      );
     }
   };
+
+  const exportHandlerRef = useRef(handleExportarExcel);
+
+  useEffect(() => {
+    exportHandlerRef.current = handleExportarExcel;
+  });
+
+  useEffect(() => {
+    const onExport = () => {
+      exportHandlerRef.current();
+    };
+    window.addEventListener('uth-exportar-cacei', onExport);
+    return () => window.removeEventListener('uth-exportar-cacei', onExport);
+  }, []);
 
   const loadStats = async () => {
     if (!accessToken) return;
@@ -180,92 +193,20 @@ export default function AdminUthPage() {
     return null;
   }
 
-  const tabItems = [
-    {
-      id: 'vacantes' as const,
-      label: 'Auditoría de Vacantes',
-      icon: Briefcase,
-      count: stats.vacantesPendientes,
-    },
-    {
-      id: 'postulaciones' as const,
-      label: 'Filtro de Candidatos',
-      icon: Send,
-      count: stats.postulacionesPendientes,
-    },
-    {
-      id: 'empresas' as const,
-      label: 'Directorio Empresas',
-      icon: Building2,
-    },
-    {
-      id: 'padron' as const,
-      label: 'Padrón y Validación',
-      icon: FileSpreadsheet,
-      count: stats.egresadosPorValidar,
-    },
-    {
-      id: 'eventos' as const,
-      label: 'Eventos y Ferias',
-      icon: Calendar,
-    },
-    {
-      id: 'reportes' as const,
-      label: 'Indicadores CACEI / ISO',
-      icon: BarChart3,
-    },
-  ];
-
   return (
     <div className="min-h-[85vh] bg-canvas flex flex-col">
-      {/* Sub-Navegación Esmerilada Fija (Apple Sub-nav) */}
-      <SubNav
-        title={user.rol === 'soporte_ti' ? 'Consola TI' : 'Consola Vinculación'}
-        items={tabItems}
-        value={tab}
-        onChange={setTab}
-        action={
-          <Button
-            variant="utility"
-            size="sm"
-            loading={exportandoExcel}
-            icon={<Download className="size-4" />}
-            onClick={handleExportarExcel}
-          >
-            <span className="hidden sm:inline">Exportar CACEI</span>
-            <span className="hidden xl:inline"> (.xlsx)</span>
-            <span className="sm:hidden">Excel</span>
-          </Button>
-        }
-      />
-
       <main className="py-8 sm:py-10 flex-1">
-        <Container size="console" className="space-y-8">
-          {/* Banner Institucional Sobrio */}
-          <Card tone="parchment" padded className="space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusPill tone="brand">
-                    {user.rol === 'soporte_ti'
-                      ? 'Soporte TI & Infraestructura'
-                      : 'Dirección de Vinculación y Extensión'}
-                  </StatusPill>
-                  <span className="text-caption text-ink-64">
-                    {user.email}
-                  </span>
-                </div>
-
-                <h1 className="text-display-md text-ink font-semibold">
-                  {user.rol === 'soporte_ti' ? 'Consola de Sistemas' : 'Consola Institucional'} ·{' '}
-                  {user.nombres} {user.apellido_paterno}
-                </h1>
-
-                <p className="text-caption text-ink-64 max-w-2xl leading-relaxed">
+        <Container size="console" className="space-y-6">
+          {/* Franja compacta de sesión operativa y sincronización de métricas */}
+          <Card tone="parchment" padding="sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <StatusPill tone="brand">
                   {user.rol === 'soporte_ti'
-                    ? 'Supervisión técnica de la plataforma, auditoría de ofertas, base de datos y catálogos normativos.'
-                    : 'Auditoría de convocatorias laborales, filtro de pertinencia de candidatos egresados y convenios empresariales.'}
-                </p>
+                    ? 'Soporte TI e Infraestructura'
+                    : 'Dirección de Vinculación y Extensión'}
+                </StatusPill>
+                <span className="truncate text-caption text-ink-muted">{user.email}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -275,7 +216,7 @@ export default function AdminUthPage() {
                   icon={<RefreshCw className={`size-3.5 ${loadingStats ? 'animate-spin' : ''}`} />}
                   onClick={loadStats}
                 >
-                  Actualizar Métricas
+                  Actualizar métricas
                 </Button>
 
                 {user.rol === 'soporte_ti' && (
@@ -284,24 +225,24 @@ export default function AdminUthPage() {
                       href="http://localhost:8080/admin/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-field text-caption font-semibold bg-canvas ring-1 ring-hairline text-ink hover:bg-pearl"
+                      className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
                       title="Abrir Django Admin"
                     >
                       <Database className="size-3.5 text-primary" />
                       <span>Django Admin</span>
-                      <ExternalLink className="size-3 text-ink-48" />
+                      <ExternalLink className="size-3 text-ink-muted" />
                     </a>
 
                     <a
                       href="http://localhost:8080/api/v1/docs"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-field text-caption font-semibold bg-canvas ring-1 ring-hairline text-ink hover:bg-pearl"
+                      className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
                       title="Abrir Swagger OpenAPI"
                     >
                       <FileCode className="size-3.5 text-primary" />
                       <span>API Docs</span>
-                      <ExternalLink className="size-3 text-ink-48" />
+                      <ExternalLink className="size-3 text-ink-muted" />
                     </a>
                   </>
                 )}

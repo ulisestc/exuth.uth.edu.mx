@@ -15,7 +15,6 @@ import { CvManager } from '@/components/egresados/CvManager';
 import {
   GraduationCap,
   Briefcase,
-  FileText,
   UserCheck,
   ArrowRight,
   Clock,
@@ -28,7 +27,6 @@ import {
   Wrench,
   BookOpen,
   Award,
-  Layers,
   Send,
   AlertCircle,
   CheckCircle2,
@@ -41,7 +39,6 @@ import {
   StatTile,
   Button,
   ButtonLink,
-  SubNav,
   useTabParam,
   StatusPill,
   EmptyState,
@@ -126,33 +123,8 @@ export default function PortalEgresadoPage() {
     return p.estado === filtroEstado;
   });
 
-  const tabItems = [
-    { id: 'resumen' as const, label: 'Resumen', icon: Layers },
-    {
-      id: 'postulaciones' as const,
-      label: 'Mis Postulaciones',
-      icon: Briefcase,
-      count: postulaciones.length,
-    },
-    { id: 'expediente' as const, label: 'CV y Documentos', icon: FileText },
-    { id: 'perfil' as const, label: 'Datos y Contacto', icon: UserCog },
-  ];
-
   return (
     <div className="min-h-[85vh] bg-canvas flex flex-col">
-      {/* Sub-Navegación Esmerilada Fija (Apple Sub-nav) */}
-      <SubNav
-        title="Portal de Egresados"
-        items={tabItems}
-        value={tab}
-        onChange={setTab}
-        action={
-          <ButtonLink href="/vacantes" variant="primary" size="sm" icon={<Briefcase className="size-4" />}>
-            Explorar vacantes
-          </ButtonLink>
-        }
-      />
-
       <main className="py-8 sm:py-10 flex-1">
         <Container size="console" className="space-y-8">
           {/* Banner de Bienvenida Institucional */}

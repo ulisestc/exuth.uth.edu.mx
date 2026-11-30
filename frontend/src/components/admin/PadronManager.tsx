@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
 import {
   FileSpreadsheet,
   UploadCloud,
@@ -77,8 +77,37 @@ const getMotivoInactividadLabel = (eg: EgresadoProfile): string => {
   }
 };
 
+function subscribePadronMode(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  window.addEventListener('uth-url-sync', callback);
+  return () => {
+    window.removeEventListener('popstate', callback);
+    window.removeEventListener('uth-url-sync', callback);
+  };
+}
+
+function getPadronModeSnapshot(): PadronViewMode {
+  const modo = new URLSearchParams(window.location.search).get('modo');
+  return modo === 'excel' ? 'excel' : 'cuentas';
+}
+
 export default function PadronManager({ token, onStatsChange }: PadronManagerProps) {
-  const [viewMode, setViewMode] = useState<PadronViewMode>('cuentas');
+  const viewMode = useSyncExternalStore<PadronViewMode>(
+    subscribePadronMode,
+    getPadronModeSnapshot,
+    () => 'cuentas',
+  );
+
+  const setViewMode = useCallback((nextMode: PadronViewMode) => {
+    const url = new URL(window.location.href);
+    if (nextMode === 'cuentas') {
+      url.searchParams.delete('modo');
+    } else {
+      url.searchParams.set('modo', nextMode);
+    }
+    window.history.pushState(null, '', url.toString());
+    window.dispatchEvent(new Event('uth-url-sync'));
+  }, []);
 
   // --- Estado: Cuentas de Egresados en Plataforma (Validación Manual y Control Activo/Inactivo) ---
   const [egresadosList, setEgresadosList] = useState<EgresadoProfile[]>([]);

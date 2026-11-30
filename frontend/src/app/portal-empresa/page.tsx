@@ -34,7 +34,6 @@ import {
   Mail,
   MapPin,
   Edit3,
-  Layers,
   Phone,
 } from 'lucide-react';
 import EditarPerfilEmpresaModal from '@/components/empresas/EditarPerfilEmpresaModal';
@@ -44,7 +43,6 @@ import {
   StatTile,
   Button,
   ButtonLink,
-  SubNav,
   useTabParam,
   StatusPill,
   EmptyState,
@@ -163,49 +161,20 @@ export default function PortalEmpresaPage() {
   const totalCandidatos = postulaciones.length;
   const vacantesAprobadas = vacantes.filter((v) => v.status === 'aprobada').length;
 
+  useEffect(() => {
+    const onOpenModal = () => setModalAbierto(true);
+    window.addEventListener('uth-nueva-vacante', onOpenModal);
+    return () => window.removeEventListener('uth-nueva-vacante', onOpenModal);
+  }, []);
+
   if (authLoading || (loadingData && !empresa)) {
     return <PageLoader label="Iniciando portal de empresa…" />;
   }
 
   if (!user || (user.rol !== 'empresa' && user.rol !== 'soporte_ti')) return null;
 
-  const tabItems = [
-    { id: 'resumen' as const, label: 'Resumen', icon: Layers },
-    {
-      id: 'vacantes' as const,
-      label: 'Mis Vacantes',
-      icon: Briefcase,
-      count: vacantes.length,
-    },
-    {
-      id: 'candidatos' as const,
-      label: 'Candidatos',
-      icon: Users,
-      count: totalCandidatos,
-    },
-    { id: 'perfil' as const, label: 'Perfil y Convenio', icon: Building2 },
-  ];
-
   return (
     <div className="min-h-[85vh] bg-canvas flex flex-col">
-      {/* Sub-Navegación Esmerilada Fija (Apple Sub-nav) */}
-      <SubNav
-        title="Portal de Empresa"
-        items={tabItems}
-        value={tab}
-        onChange={setTab}
-        action={
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<PlusCircle className="size-4" />}
-            onClick={() => setModalAbierto(true)}
-          >
-            Publicar Vacante
-          </Button>
-        }
-      />
-
       <main className="py-8 sm:py-10 flex-1">
         <Container size="console" className="space-y-8">
           {/* Banner Institucional de la Organización */}

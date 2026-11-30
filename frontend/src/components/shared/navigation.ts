@@ -16,6 +16,7 @@ import {
   GraduationCap,
   BarChart3,
   PlusCircle,
+  Download,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/auth';
 import { getRoleRedirectPath } from '@/lib/auth';
@@ -53,7 +54,8 @@ export interface OrientationMeta {
   description: string;
   primaryAction?: {
     label: string;
-    href: string;
+    href?: string;
+    eventName?: string;
     icon?: React.ComponentType<{ className?: string }>;
   };
 }
@@ -490,7 +492,7 @@ export function getOrientationMeta(
           description: 'Administra tus convocatorias abiertas, cerradas o en validación universitaria.',
           primaryAction: {
             label: 'Publicar nueva vacante',
-            href: '/portal-empresa?tab=vacantes&nueva=1',
+            eventName: 'uth-nueva-vacante',
             icon: PlusCircle,
           },
         };
@@ -504,7 +506,7 @@ export function getOrientationMeta(
           description: 'Revisa los perfiles aprobados por Vinculación y registra tu decisión de selección.',
           primaryAction: {
             label: 'Publicar nueva vacante',
-            href: '/portal-empresa?tab=vacantes&nueva=1',
+            eventName: 'uth-nueva-vacante',
             icon: PlusCircle,
           },
         };
@@ -524,7 +526,7 @@ export function getOrientationMeta(
           description: 'Supervisa tus ofertas activas, estatus de convenio y candidatos recibidos.',
           primaryAction: {
             label: 'Publicar nueva vacante',
-            href: '/portal-empresa?tab=vacantes&nueva=1',
+            eventName: 'uth-nueva-vacante',
             icon: PlusCircle,
           },
         };
@@ -578,7 +580,7 @@ export function getOrientationMeta(
           description: 'Crea, edita y publica ferias de empleo, reclutamientos y talleres en campus.',
           primaryAction: {
             label: 'Publicar nuevo evento',
-            href: '/admin-uth?tab=eventos&nuevo=1',
+            eventName: 'uth-nuevo-evento',
             icon: PlusCircle,
           },
         };
@@ -590,6 +592,11 @@ export function getOrientationMeta(
           ],
           title: 'Indicadores y reportes CACEI / ISO',
           description: 'Consulta tasas de colocación laboral y descarga reportes oficiales de auditoría.',
+          primaryAction: {
+            label: 'Exportar CACEI (.xlsx)',
+            eventName: 'uth-exportar-cacei',
+            icon: Download,
+          },
         };
       default:
         return {
