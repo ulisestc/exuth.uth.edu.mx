@@ -20,28 +20,26 @@ export interface TopbarProps {
   user: AuthUser | null;
   isAuthenticated: boolean;
   showSidebar: boolean;
-  menuExpanded: boolean;
+  drawerOpen: boolean;
   menuButtonRef?: React.RefObject<HTMLButtonElement | null>;
-  onToggleMenu: () => void;
+  onToggleDrawer: () => void;
   onLogout: () => void;
 }
 
 /**
  * Barra superior institucional UTH:
  * - Franja guinda de 64px como ÚNICO elemento sticky.
- * - Un único botón [☰ Menú] junto al recuadro blanco del logo en TODOS los tamaños:
- *   en ≥ 1024px muestra/oculta el sidebar fijo; en < 1024px abre/cierra el drawer.
- * - A 320px: recuadro blanco (11 + 200 + 11 = 222px) + margen (4px) + botón Menú (~74px)
- *   + margen derecho (6px) = ~306px, sin scroll horizontal.
+ * - Botón [☰ Menú] exclusivo para < 1024px (lg:hidden) junto al recuadro blanco del logo;
+ *   en ≥ 1024px no se muestra (el sidebar fijo tiene su propio control inferior 264px ↔ 72px).
  * - En < 640px el menú de usuario queda en la fila 2 (hace scroll con el contenido).
  */
 export const Topbar: React.FC<TopbarProps> = ({
   user,
   isAuthenticated,
   showSidebar,
-  menuExpanded,
+  drawerOpen,
   menuButtonRef,
-  onToggleMenu,
+  onToggleDrawer,
   onLogout,
 }) => {
   const fullName = user ? `${user.nombres} ${user.apellido_paterno}`.trim() : '';
@@ -100,15 +98,15 @@ export const Topbar: React.FC<TopbarProps> = ({
               <UthLogo variant="horizontal" />
             </Link>
 
-            {/* Único botón unificado [☰ Menú] en TODOS los tamaños */}
+            {/* Botón [☰ Menú] exclusivo para < 1024px (abre el drawer móvil) */}
             {showSidebar && (
               <button
                 ref={menuButtonRef}
                 type="button"
-                onClick={onToggleMenu}
-                aria-expanded={menuExpanded}
+                onClick={onToggleDrawer}
+                aria-expanded={drawerOpen}
                 aria-controls="sidebar-principal"
-                className="press ml-1 inline-flex min-h-10 shrink-0 items-center gap-1 rounded-field bg-wine-hover/70 px-1.5 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:ml-3 sm:min-h-11 sm:gap-2 sm:px-3.5"
+                className="press ml-1 inline-flex min-h-10 shrink-0 items-center gap-1 rounded-field bg-wine-hover/70 px-1.5 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:ml-3 sm:min-h-11 sm:gap-2 sm:px-3.5 lg:hidden"
               >
                 <Menu className="size-4 shrink-0" aria-hidden />
                 <span>Menú</span>

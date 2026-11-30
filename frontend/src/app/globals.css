@@ -49,9 +49,10 @@
   --logo-horizontal-clearspace: 12px;   /* Área de protección ≥ 1X (200 / 18 = 11.11px) */
   --logo-vertical-min-width: 115px;     /* Mínimo 3 cm en portadas/acceso (17X × 11X) */
 
-  --layout-topbar-height: 64px;         /* Franja guinda sticky */
-  --layout-sidebar-width: 264px;        /* Sidebar lateral en escritorio (≥ 1024px) */
-  --touch-target-min: 40px;             /* Área táctil mínima WCAG */
+  --layout-topbar-height: 64px;           /* Franja guinda sticky */
+  --layout-sidebar-width: 264px;          /* Sidebar lateral expandido (≥ 1024px) */
+  --layout-sidebar-collapsed-width: 72px; /* Sidebar lateral colapsado solo íconos (≥ 1024px) */
+  --touch-target-min: 40px;               /* Área táctil mínima WCAG */
 
   --background: var(--color-uth-white);
   --foreground: var(--color-uth-black);
