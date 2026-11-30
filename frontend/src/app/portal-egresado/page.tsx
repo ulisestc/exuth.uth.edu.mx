@@ -124,8 +124,8 @@ export default function PortalEgresadoPage() {
   });
 
   return (
-    <div className="min-h-[85vh] bg-canvas flex flex-col">
-      <main className="py-8 sm:py-10 flex-1">
+    <div className="min-h-[85vh] min-w-0 bg-canvas flex flex-col">
+      <main className="min-w-0 w-full py-8 sm:py-10 flex-1">
         <Container size="console" className="space-y-8">
           {/* Banner de Bienvenida Institucional */}
           <Card tone="parchment" padded className="space-y-4">

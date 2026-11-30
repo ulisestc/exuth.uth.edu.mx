@@ -19,7 +19,7 @@ export function Container({
   className,
   ...rest
 }: React.HTMLAttributes<HTMLDivElement> & { size?: ContainerSize }) {
-  return <div className={cn('mx-auto w-full px-5 sm:px-6 lg:px-8', containerSizes[size], className)} {...rest} />;
+  return <div className={cn('mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8', containerSizes[size], className)} {...rest} />;
 }
 
 type SectionTone = 'light' | 'parchment' | 'dark';
@@ -267,13 +267,17 @@ export function StatusPill({
     <span
       title={title ?? status?.hint}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold',
+        'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-caption font-semibold',
         t.pill,
         className,
       )}
     >
-      {icon ? icon : dot ? <span aria-hidden className={cn('size-1.5 rounded-full', t.dot)} /> : null}
-      {children ?? status?.label}
+      {icon ? (
+        <span className="shrink-0">{icon}</span>
+      ) : dot ? (
+        <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', t.dot)} />
+      ) : null}
+      <span className="truncate">{children ?? status?.label}</span>
     </span>
   );
 }
@@ -305,13 +309,13 @@ export function Tag({
   return (
     <span
       className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-caption',
+        'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-caption',
         toneCls,
         className,
       )}
     >
-      {Icon && <Icon className="size-3.5 text-ink-64" />}
-      {children}
+      {Icon && <Icon className="size-3.5 shrink-0 text-ink-64" />}
+      <span className="truncate">{children}</span>
     </span>
   );
 }

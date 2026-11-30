@@ -56,6 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const params = new URLSearchParams(searchStr);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const drawerPanelRef = useRef<HTMLDivElement>(null);
+  const drawerNavRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onCloseDrawer);
 
   useEffect(() => {
@@ -77,7 +78,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const prevBodyOverflow = document.body.style.overflow;
     const prevBodyPaddingRight = document.body.style.paddingRight;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevFocus = document.activeElement as HTMLElement | null;
     const menuTriggerEl = menuButtonRef?.current ?? prevFocus;
 
@@ -85,8 +85,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
+    // Bloquear únicamente body para que CSS 2.1 propague overflow:hidden al viewport real
     document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
 
     requestAnimationFrame(() => {
       closeBtnRef.current?.focus();
@@ -98,6 +98,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
       return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
       );
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const nav = drawerNavRef.current;
+      const target = e.target as Node | null;
+      if (!nav || !target || !nav.contains(target)) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = nav.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom =
+        Math.ceil(nav.scrollTop + nav.clientHeight) >= nav.scrollHeight && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const nav = drawerNavRef.current;
+      const target = e.target as Node | null;
+      if (!nav || !target || !nav.contains(target)) {
+        e.preventDefault();
+      }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -133,11 +156,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
 
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('wheel', onWheel, { passive: false });
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
     return () => {
       document.body.style.overflow = prevBodyOverflow;
       document.body.style.paddingRight = prevBodyPaddingRight;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('wheel', onWheel);
+      document.removeEventListener('touchmove', onTouchMove);
 
       if (menuTriggerEl?.isConnected) {
         menuTriggerEl.focus();
@@ -317,6 +343,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               <nav
+                ref={drawerNavRef}
                 id="sidebar-principal"
                 aria-label="Navegación móvil"
                 className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-4"
