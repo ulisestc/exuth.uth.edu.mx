@@ -9,10 +9,16 @@ import { cn } from '@/lib/cn';
  * Label arriba · control · ayuda · error debajo. Nunca placeholder como label.
  * ──────────────────────────────────────────────────────────── */
 
-const FieldContext = React.createContext<{ id?: string; describedBy?: string; invalid?: boolean }>({});
+const FieldContext = React.createContext<{
+  id?: string;
+  describedBy?: string;
+  invalid?: boolean;
+  required?: boolean;
+}>({});
 
 export function Field({
   label,
+  labelAction,
   hint,
   error,
   required,
@@ -22,6 +28,7 @@ export function Field({
   id: idProp,
 }: {
   label?: React.ReactNode;
+  labelAction?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
   required?: boolean;
@@ -37,22 +44,30 @@ export function Field({
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <FieldContext.Provider value={{ id, describedBy, invalid: !!error }}>
+    <FieldContext.Provider value={{ id, describedBy, invalid: !!error, required }}>
       <div className={cn('flex flex-col gap-2', className)}>
-        {label && (
-          <label htmlFor={id} className="text-caption font-semibold text-ink">
-            {label}
-            {required && (
-              <span className="ml-0.5 text-danger" aria-hidden>
-                *
-              </span>
+        {(label || labelAction) && (
+          <div className="flex items-baseline justify-between gap-2">
+            {label && (
+              <label
+                htmlFor={id}
+                className="inline-flex flex-wrap items-baseline text-caption font-bold text-ink"
+              >
+                <span>{label}</span>
+                {required && (
+                  <span className="ml-0.5 text-danger" aria-hidden>
+                    *
+                  </span>
+                )}
+                {optional && <span className="ml-1.5 font-normal text-ink-muted">(opcional)</span>}
+              </label>
             )}
-            {optional && <span className="ml-1.5 font-normal text-ink-64">(opcional)</span>}
-          </label>
+            {labelAction && <div className="shrink-0">{labelAction}</div>}
+          </div>
         )}
         {children}
         {hint && !error && (
-          <p id={hintId} className="text-caption text-ink-64">
+          <p id={hintId} className="text-caption text-ink-muted">
             {hint}
           </p>
         )}
@@ -67,12 +82,21 @@ export function Field({
   );
 }
 
-function useFieldProps<T extends { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: unknown }>(props: T) {
+function useFieldProps<
+  T extends {
+    id?: string;
+    'aria-describedby'?: string;
+    'aria-invalid'?: unknown;
+    'aria-required'?: unknown;
+  },
+>(props: T) {
   const ctx = React.useContext(FieldContext);
   return {
     id: props.id ?? ctx.id,
     'aria-describedby': props['aria-describedby'] ?? ctx.describedBy,
     'aria-invalid': (props['aria-invalid'] as boolean | undefined) ?? (ctx.invalid || undefined),
+    'aria-required':
+      (props['aria-required'] as boolean | undefined) ?? (ctx.required || undefined),
   };
 }
 

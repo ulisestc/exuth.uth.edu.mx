@@ -100,7 +100,15 @@ function LoginFormContent() {
       await solicitarResetPassword(resetEmail.trim());
       setResetSuccess(true);
     } catch (err: unknown) {
-      setResetError(err instanceof Error ? err.message : 'No fue posible procesar la solicitud.');
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'message' in err &&
+        typeof (err as { message?: unknown }).message === 'string' &&
+        (err as { message: string }).message
+          ? (err as { message: string }).message
+          : 'No fue posible procesar la solicitud.';
+      setResetError(message);
     } finally {
       setIsResetting(false);
     }
@@ -179,27 +187,21 @@ function LoginFormContent() {
               </Field>
 
               <Field
-                label={
-                  <span className="flex items-center justify-between gap-2 w-full">
-                    <span>
-                      Contraseña
-                      <span className="ml-0.5 text-danger" aria-hidden>
-                        *
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResetEmail(email);
-                        setResetError(null);
-                        setResetSuccess(false);
-                        setShowResetModal(true);
-                      }}
-                      className="text-fine text-primary hover:underline font-normal cursor-pointer"
-                    >
-                      ¿Olvidaste tu contraseña?
-                    </button>
-                  </span>
+                label="Contraseña"
+                required
+                labelAction={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetEmail(email);
+                      setResetError(null);
+                      setResetSuccess(false);
+                      setShowResetModal(true);
+                    }}
+                    className="text-fine text-primary hover:underline font-normal cursor-pointer"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
                 }
               >
                 <div className="relative">
