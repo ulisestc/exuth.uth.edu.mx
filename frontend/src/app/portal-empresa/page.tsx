@@ -96,20 +96,45 @@ export default function PortalEmpresaPage() {
   }, [authLoading, isAuthenticated, user, router]);
 
   // Cargar datos de la empresa, vacantes y postulaciones
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const handleRetryLoad = async () => {
+    if (!accessToken) return;
+    setLoadingData(true);
+    setLoadError(null);
+    try {
+      const [perfilData, vacantesData, postulacionesData] = await Promise.all([
+        fetchMiPerfilEmpresa(accessToken),
+        fetchMisVacantes(accessToken),
+        fetchPostulacionesEmpresa(accessToken),
+      ]);
+      setEmpresa(perfilData);
+      setVacantes(vacantesData);
+      setPostulaciones(postulacionesData);
+    } catch (error) {
+      console.error('Error cargando información de la empresa:', error);
+      setLoadError('No se pudo sincronizar la información empresarial. Intenta nuevamente.');
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
   useEffect(() => {
     async function loadData() {
       if (accessToken && user && (user.rol === 'empresa' || user.rol === 'soporte_ti')) {
         try {
           const [perfilData, vacantesData, postulacionesData] = await Promise.all([
-            fetchMiPerfilEmpresa(accessToken).catch(() => null),
-            fetchMisVacantes(accessToken).catch(() => []),
-            fetchPostulacionesEmpresa(accessToken).catch(() => []),
+            fetchMiPerfilEmpresa(accessToken),
+            fetchMisVacantes(accessToken),
+            fetchPostulacionesEmpresa(accessToken),
           ]);
           setEmpresa(perfilData);
           setVacantes(vacantesData);
           setPostulaciones(postulacionesData);
+          setLoadError(null);
         } catch (error) {
           console.error('Error cargando información de la empresa:', error);
+          setLoadError('No se pudo sincronizar la información empresarial. Intenta nuevamente.');
         } finally {
           setLoadingData(false);
         }
@@ -258,6 +283,20 @@ export default function PortalEmpresaPage() {
               </div>
             )}
           </Card>
+
+          {loadError && (
+            <Alert
+              tone="danger"
+              title="Error al sincronizar el portal empresarial"
+              action={
+                <Button variant="secondary" size="sm" onClick={handleRetryLoad}>
+                  Reintentar
+                </Button>
+              }
+            >
+              {loadError}
+            </Alert>
+          )}
 
           {/* ── PESTAÑA 1: RESUMEN ───────────────────────────────────── */}
           {tab === 'resumen' && (

@@ -32,6 +32,7 @@ import {
   Textarea,
   Checkbox,
 } from '@/components/ui';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface EventosManagerProps {
   token: string;
@@ -80,15 +81,18 @@ export default function EventosManager({ token }: EventosManagerProps) {
     is_active: true,
   });
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const loadEventos = async () => {
     setLoading(true);
+    setLoadError(null);
     setFeedback(null);
     try {
       const data = await fetchAdminEventos(token);
       setEventos(data);
     } catch (err) {
       console.error('Error cargando eventos:', err);
-      setFeedback({ type: 'danger', message: 'No se pudieron cargar los eventos institucionales.' });
+      setLoadError('No se pudieron cargar los eventos institucionales.');
     } finally {
       setLoading(false);
     }
@@ -292,6 +296,12 @@ export default function EventosManager({ token }: EventosManagerProps) {
           <Loader2 className="size-7 text-brand animate-spin mx-auto" />
           <p className="text-caption text-ink-64">Cargando eventos de empleabilidad de la UTH…</p>
         </Card>
+      ) : loadError ? (
+        <ErrorRetryState
+          title="No se pudieron consultar los eventos"
+          description={loadError}
+          onRetry={loadEventos}
+        />
       ) : filteredEventos.length === 0 ? (
         <Card>
           <EmptyState

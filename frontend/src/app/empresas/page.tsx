@@ -25,6 +25,7 @@ import {
   StatusPill,
   EmptyState,
 } from '@/components/ui';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface EmpresasPageProps {
   searchParams: Promise<{
@@ -47,11 +48,20 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
   const giro = resolvedParams.giro || '';
   const sector = resolvedParams.sector || '';
 
-  const [empresas, giros, sectores] = await Promise.all([
-    fetchPublicEmpresas(search, giro, sector, token).catch(() => []),
-    fetchGiros().catch(() => []),
-    fetchSectores().catch(() => []),
-  ]);
+  let empresas: Awaited<ReturnType<typeof fetchPublicEmpresas>> = [];
+  let giros: Awaited<ReturnType<typeof fetchGiros>> = [];
+  let sectores: Awaited<ReturnType<typeof fetchSectores>> = [];
+  let hasLoadError = false;
+
+  try {
+    [empresas, giros, sectores] = await Promise.all([
+      fetchPublicEmpresas(search, giro, sector, token),
+      fetchGiros(),
+      fetchSectores(),
+    ]);
+  } catch {
+    hasLoadError = true;
+  }
 
   return (
     <div className="py-10 sm:py-14 space-y-8">
@@ -108,7 +118,12 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
 
         {/* Listado de Empresas */}
         <div className="mt-8">
-          {empresas.length > 0 ? (
+          {hasLoadError ? (
+            <ErrorRetryState
+              title="No se pudo cargar el directorio de empresas"
+              description="Ocurrió un problema al consultar las organizaciones vinculadas. Intenta nuevamente."
+            />
+          ) : empresas.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {empresas.map((emp) => (
                 <Card

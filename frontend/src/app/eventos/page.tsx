@@ -20,6 +20,7 @@ import {
   EmptyState,
   Tag,
 } from '@/components/ui';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface EventosPageProps {
   searchParams: Promise<{
@@ -38,7 +39,13 @@ export default async function EventosPage({ searchParams }: EventosPageProps) {
   const resolvedParams = await searchParams;
   const tipo = resolvedParams.tipo || 'todos';
 
-  const eventos: EventoItem[] = await fetchEventos(tipo, token).catch(() => []);
+  let eventos: EventoItem[] = [];
+  let hasLoadError = false;
+  try {
+    eventos = await fetchEventos(tipo, token);
+  } catch {
+    hasLoadError = true;
+  }
 
   const getTipoLabel = (tipoKey: string) => {
     switch (tipoKey) {
@@ -126,7 +133,12 @@ export default async function EventosPage({ searchParams }: EventosPageProps) {
 
         {/* Listado de Eventos */}
         <div className="mt-8">
-          {eventos.length > 0 ? (
+          {hasLoadError ? (
+            <ErrorRetryState
+              title="No se pudo cargar la cartelera de eventos"
+              description="Ocurrió un problema al consultar las ferias y actividades de vinculación. Intenta nuevamente."
+            />
+          ) : eventos.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {eventos.map((ev) => (
                 <Card

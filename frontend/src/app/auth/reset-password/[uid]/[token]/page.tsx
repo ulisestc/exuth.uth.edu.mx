@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { confirmarResetPassword } from '@/lib/api';
 import { UthLogo } from '@/components/brand/UthLogo';
@@ -49,15 +50,27 @@ export default function ResetPasswordConfirmPage() {
 
     setIsSubmitting(true);
     try {
-      await confirmarResetPassword({
+      const result = await confirmarResetPassword({
         uid,
         token,
         new_password: newPassword,
         re_new_password: reNewPassword,
       });
-      setSuccess(true);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'El enlace ha expirado o no es válido.');
+      if (result.success) {
+        setSuccess(true);
+      } else {
+        setErrorMsg(result.error || 'El enlace ha expirado o no es válido.');
+      }
+    } catch (err: unknown) {
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'message' in err &&
+        typeof (err as { message?: unknown }).message === 'string' &&
+        (err as { message: string }).message
+          ? (err as { message: string }).message
+          : 'El enlace ha expirado o no es válido.';
+      setErrorMsg(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -109,9 +122,20 @@ export default function ResetPasswordConfirmPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {errorMsg && (
-                    <Alert tone="danger">
-                      {errorMsg}
-                    </Alert>
+                    <div className="space-y-2">
+                      <Alert tone="danger">
+                        {errorMsg}
+                      </Alert>
+                      <p className="text-caption text-ink-muted">
+                        ¿Necesitas un enlace nuevo?{' '}
+                        <Link
+                          href="/login?recuperar=1"
+                          className="font-bold text-primary hover:underline"
+                        >
+                          Solicitar otro enlace de recuperación
+                        </Link>
+                      </p>
+                    </div>
                   )}
 
                   <Field label="Nueva Contraseña" required hint="Mínimo 8 caracteres">
@@ -129,6 +153,8 @@ export default function ResetPasswordConfirmPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                        title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                         className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-64 hover:text-ink cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

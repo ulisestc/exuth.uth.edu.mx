@@ -31,6 +31,7 @@ import {
   cambiarEstadoCuentaEgresado,
 } from '@/lib/api';
 import CvViewerModal from '@/components/shared/CvViewerModal';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 import {
   Card,
   StatusPill,
@@ -124,7 +125,13 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
     egresado: EgresadoProfile;
     nuevoActivo: boolean;
   } | null>(null);
+  const [confirmPadronTarget, setConfirmPadronTarget] = useState<{
+    egresado: EgresadoProfile;
+    verificado: boolean;
+  } | null>(null);
   const [cvModalTarget, setCvModalTarget] = useState<EgresadoProfile | null>(null);
+  const [egresadosLoadError, setEgresadosLoadError] = useState<string | null>(null);
+  const [padronLoadError, setPadronLoadError] = useState<string | null>(null);
 
   // --- Estado: Padrón Oficial Excel ---
   const [padronList, setPadronList] = useState<PadronEgresadoItem[]>([]);
@@ -148,11 +155,15 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
   // Cargar cuentas de egresados registradas en la plataforma
   const loadEgresadosPlataforma = async () => {
     setLoadingEgresados(true);
+    setEgresadosLoadError(null);
     try {
       const data = await fetchAdminEgresados(token);
       setEgresadosList(data);
     } catch (err) {
       console.error('Error cargando cuentas de egresados:', err);
+      setEgresadosLoadError(
+        'No se pudieron consultar las cuentas de egresados registradas en plataforma.',
+      );
     } finally {
       setLoadingEgresados(false);
     }
@@ -165,6 +176,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
     estatus = estatusFilter
   ) => {
     setLoading(true);
+    setPadronLoadError(null);
     try {
       const data = await fetchPadronEgresados(token, {
         page,
@@ -179,6 +191,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
       setCurrentPage(page);
     } catch (err) {
       console.error('Error cargando padrón:', err);
+      setPadronLoadError('No se pudo consultar el padrón oficial de Servicios Escolares.');
     } finally {
       setLoading(false);
     }
@@ -194,11 +207,14 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nivelFilter, estatusFilter]);
 
-  const handleVerificarManual = async (eg: EgresadoProfile, verificado: boolean) => {
+  const handleConfirmVerificarPadron = async () => {
+    if (!confirmPadronTarget) return;
+    const { egresado: eg, verificado } = confirmPadronTarget;
     setFeedbackBanner(null);
     setActionLoadingId(eg.id);
     const res = await verificarEgresadoPadron(token, eg.id, verificado);
     setActionLoadingId(null);
+    setConfirmPadronTarget(null);
 
     if (res.success) {
       setFeedbackBanner({
@@ -470,6 +486,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                   variant="pearl"
                   size="md"
                   onClick={loadEgresadosPlataforma}
+                  aria-label="Actualizar listado de egresados"
                   title="Actualizar listado"
                   icon={<RefreshCw className="size-4" />}
                 />
@@ -483,6 +500,12 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                   Cargando cuentas de egresados registradas en la plataforma…
                 </p>
               </div>
+            ) : egresadosLoadError ? (
+              <ErrorRetryState
+                title="No se pudieron cargar las cuentas de egresados"
+                description={egresadosLoadError}
+                onRetry={loadEgresadosPlataforma}
+              />
             ) : filteredEgresados.length === 0 ? (
               <EmptyState
                 icon={GraduationCap}
@@ -642,7 +665,9 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                                     size="sm"
                                     loading={isProcessing}
                                     icon={<UserCheck className="size-3.5" />}
-                                    onClick={() => handleVerificarManual(eg, true)}
+                                    onClick={() =>
+                                      setConfirmPadronTarget({ egresado: eg, verificado: true })
+                                    }
                                   >
                                     Validar Padrón
                                   </Button>
@@ -666,7 +691,9 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                                   size="sm"
                                   loading={isProcessing}
                                   icon={<RotateCcw className="size-3.5" />}
-                                  onClick={() => handleVerificarManual(eg, false)}
+                                  onClick={() =>
+                                    setConfirmPadronTarget({ egresado: eg, verificado: false })
+                                  }
                                 >
                                   Revocar Padrón
                                 </Button>
@@ -881,6 +908,7 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                     setEstatusFilter('');
                     loadPadron(1, '', '', '');
                   }}
+                  aria-label="Restablecer filtros del padrón"
                   title="Restablecer filtros"
                   icon={<RefreshCw className="size-4" />}
                 />
@@ -893,6 +921,12 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
                 <Loader2 className="size-7 text-brand animate-spin mx-auto" />
                 <p className="text-caption text-ink-64">Consultando registros del padrón institucional…</p>
               </div>
+            ) : padronLoadError ? (
+              <ErrorRetryState
+                title="No se pudo consultar la sábana del padrón"
+                description={padronLoadError}
+                onRetry={() => loadPadron(currentPage, searchQuery, nivelFilter, estatusFilter)}
+              />
             ) : padronList.length === 0 ? (
               <EmptyState
                 icon={GraduationCap}
@@ -1130,6 +1164,78 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
             </div>
             <Alert tone="warning">
               Si determinas que este registro no corresponde a un egresado de la Universidad Tecnológica de Huejotzingo, su cuenta será desactivada de inmediato.
+            </Alert>
+          </div>
+        )}
+      </Modal>
+
+      {/* Modal de Confirmación para Validar / Revocar Padrón Institucional */}
+      <Modal
+        open={Boolean(confirmPadronTarget)}
+        onClose={() => actionLoadingId === null && setConfirmPadronTarget(null)}
+        size="md"
+        eyebrow="Padrón Institucional UTH"
+        title={
+          confirmPadronTarget?.verificado
+            ? '¿Validar matrícula en el Padrón Institucional?'
+            : '¿Revocar validación del Padrón Institucional?'
+        }
+        description={
+          confirmPadronTarget?.verificado
+            ? 'Confirma que la matrícula y el programa educativo del egresado fueron cotejados oficialmente.'
+            : 'El perfil regresará al estado de pendiente de verificación en el padrón.'
+        }
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setConfirmPadronTarget(null)}
+              disabled={actionLoadingId !== null}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant={confirmPadronTarget?.verificado ? 'primary' : 'danger'}
+              size="sm"
+              loading={actionLoadingId === confirmPadronTarget?.egresado.id}
+              icon={
+                confirmPadronTarget?.verificado ? (
+                  <UserCheck className="size-3.5" />
+                ) : (
+                  <RotateCcw className="size-3.5" />
+                )
+              }
+              onClick={handleConfirmVerificarPadron}
+            >
+              {confirmPadronTarget?.verificado
+                ? 'Sí, Validar en Padrón'
+                : 'Sí, Revocar Validación'}
+            </Button>
+          </>
+        }
+      >
+        {confirmPadronTarget && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-card bg-parchment space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-body-strong text-ink">
+                  {confirmPadronTarget.egresado.nombre_completo ||
+                    `Usuario #${confirmPadronTarget.egresado.user}`}
+                </span>
+                <Code>{confirmPadronTarget.egresado.matricula}</Code>
+              </div>
+              {confirmPadronTarget.egresado.email && (
+                <p className="text-caption text-ink-64">{confirmPadronTarget.egresado.email}</p>
+              )}
+              <p className="text-caption text-ink-64">{confirmPadronTarget.egresado.carrera}</p>
+            </div>
+            <Alert tone={confirmPadronTarget.verificado ? 'info' : 'warning'}>
+              {confirmPadronTarget.verificado
+                ? 'El egresado quedará acreditado como miembro verificado del Padrón Institucional de la UTH.'
+                : 'Al revocar la validación, el perfil requerirá nuevamente cotejo manual o coincidencia con la sábana Excel.'}
             </Alert>
           </div>
         )}

@@ -138,53 +138,102 @@ export function NuevaVacanteModal({
     }
   };
 
+  const validateStep = (step: 1 | 2 | 3 | 4): string | null => {
+    if (step === 1) {
+      if (!formData.titulo.trim()) {
+        return 'Debes ingresar el nombre del puesto antes de continuar.';
+      }
+      if (!formData.area_estudio) {
+        return 'Debes seleccionar un área de estudio UTH.';
+      }
+      if ((Number(formData.num_candidatos) || 0) < 1) {
+        return 'El número de vacantes o candidatos debe ser al menos 1.';
+      }
+      if (!formData.horario_trabajo.trim()) {
+        return 'Debes indicar el horario y días de trabajo.';
+      }
+    }
+
+    if (step === 2) {
+      if (!formData.responsabilidades.trim()) {
+        return 'Debes especificar las responsabilidades y actividades del puesto.';
+      }
+      if (!formData.experiencia.trim()) {
+        return 'Debes especificar la experiencia previa requerida.';
+      }
+      if (!formData.conocimientos.trim()) {
+        return 'Debes especificar los conocimientos técnicos requeridos.';
+      }
+      if (!formData.habilidades.trim()) {
+        return 'Debes indicar las habilidades blandas o actitudes del puesto.';
+      }
+    }
+
+    if (step === 3) {
+      if (!formData.salario_a_tratar) {
+        if (
+          (formData.sueldo_minimo && parseFloat(formData.sueldo_minimo) < 0) ||
+          (formData.sueldo_maximo && parseFloat(formData.sueldo_maximo) < 0)
+        ) {
+          return 'El sueldo mensual no puede ser negativo.';
+        }
+        if (formData.sueldo_minimo && formData.sueldo_maximo) {
+          const min = parseFloat(formData.sueldo_minimo);
+          const max = parseFloat(formData.sueldo_maximo);
+          if (min > max) {
+            return 'El sueldo mínimo no puede ser mayor al sueldo máximo.';
+          }
+        }
+      }
+      if (!formData.prestaciones.trim()) {
+        return 'Debes especificar las prestaciones y beneficios ofrecidos.';
+      }
+      if (!formData.documentos_requeridos.trim()) {
+        return 'Debes indicar los documentos requeridos al postulante.';
+      }
+    }
+
+    if (step === 4) {
+      if (formData.tiene_idioma && !formData.idioma_id) {
+        return 'Debes seleccionar el idioma extranjero requerido.';
+      }
+      if (!formData.persona_contacto.trim()) {
+        return 'Debes indicar la persona de contacto de la organización.';
+      }
+    }
+
+    return null;
+  };
+
+  const handleGoToStep = (targetStep: 1 | 2 | 3 | 4) => {
+    if (targetStep <= pasoActivo) {
+      setErrorMsg(null);
+      setPasoActivo(targetStep);
+      return;
+    }
+
+    for (let s = pasoActivo; s < targetStep; s += 1) {
+      const stepError = validateStep(s as 1 | 2 | 3 | 4);
+      if (stepError) {
+        setPasoActivo(s as 1 | 2 | 3 | 4);
+        setErrorMsg(stepError);
+        return;
+      }
+    }
+
+    setErrorMsg(null);
+    setPasoActivo(targetStep);
+  };
+
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setErrorMsg(null);
 
-    // Validaciones básicas
-    if (!formData.titulo.trim()) {
-      setErrorMsg('Debes ingresar el nombre del puesto.');
-      setPasoActivo(1);
-      return;
-    }
-    if (!formData.area_estudio) {
-      setErrorMsg('Debes seleccionar un área de estudio.');
-      setPasoActivo(1);
-      return;
-    }
-    if (!formData.responsabilidades.trim()) {
-      setErrorMsg('Debes especificar las actividades o responsabilidades del puesto.');
-      setPasoActivo(2);
-      return;
-    }
-    if (!formData.experiencia.trim()) {
-      setErrorMsg('Debes especificar la experiencia requerida.');
-      setPasoActivo(2);
-      return;
-    }
-    if (!formData.conocimientos.trim()) {
-      setErrorMsg('Debes especificar los conocimientos técnicos requeridos.');
-      setPasoActivo(2);
-      return;
-    }
-    if (!formData.habilidades.trim()) {
-      setErrorMsg('Debes especificar las habilidades del puesto.');
-      setPasoActivo(2);
-      return;
-    }
-    if (!formData.persona_contacto.trim()) {
-      setErrorMsg('Debes indicar la persona de contacto de la organización.');
-      setPasoActivo(4);
-      return;
-    }
-
-    if (formData.sueldo_minimo && formData.sueldo_maximo) {
-      const min = parseFloat(formData.sueldo_minimo);
-      const max = parseFloat(formData.sueldo_maximo);
-      if (min > max) {
-        setErrorMsg('El sueldo mínimo no puede ser mayor al sueldo máximo.');
-        setPasoActivo(3);
+    for (const s of [1, 2, 3, 4] as const) {
+      const stepError = validateStep(s);
+      if (stepError) {
+        setPasoActivo(s);
+        setErrorMsg(stepError);
         return;
       }
     }
@@ -260,7 +309,7 @@ export function NuevaVacanteModal({
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => setPasoActivo((pasoActivo - 1) as 1 | 2 | 3 | 4)}
+                onClick={() => handleGoToStep((pasoActivo - 1) as 1 | 2 | 3 | 4)}
                 disabled={isSubmitting}
               >
                 Anterior
@@ -282,7 +331,7 @@ export function NuevaVacanteModal({
                 type="button"
                 variant="primary"
                 size="sm"
-                onClick={() => setPasoActivo((pasoActivo + 1) as 1 | 2 | 3 | 4)}
+                onClick={() => handleGoToStep((pasoActivo + 1) as 1 | 2 | 3 | 4)}
               >
                 Siguiente Paso
               </Button>
@@ -316,7 +365,7 @@ export function NuevaVacanteModal({
               <button
                 key={p.num}
                 type="button"
-                onClick={() => setPasoActivo(p.num as 1 | 2 | 3 | 4)}
+                onClick={() => handleGoToStep(p.num as 1 | 2 | 3 | 4)}
                 className={`text-caption font-semibold px-3 py-2 rounded-lg transition-all cursor-pointer text-center truncate ${
                   active
                     ? 'bg-canvas text-ink border border-hairline'

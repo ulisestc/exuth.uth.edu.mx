@@ -166,6 +166,7 @@ export default function CvViewerModal({
               <Button
                 variant="primary"
                 size="sm"
+                aria-label="Descargar PDF"
                 icon={<Download className="size-4" />}
                 onClick={handleDescargar}
               >

@@ -43,12 +43,30 @@ function LoginFormContent() {
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Modal de recuperación de contraseña
-  const [showResetModal, setShowResetModal] = useState(false);
+  // Modal de recuperación de contraseña (soporta apertura directa con ?recuperar=1)
+  const [showResetModal, setShowResetModal] = useState(
+    () => searchParams.get('recuperar') === '1',
+  );
   const [resetEmail, setResetEmail] = useState('');
   const [isResetting, setIsResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetSuccess, setResetSuccess] = useState(false);
+
+  const closeResetModal = () => {
+    setShowResetModal(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('recuperar')) {
+        url.searchParams.delete('recuperar');
+        const nextQuery = url.searchParams.toString();
+        window.history.replaceState(
+          null,
+          '',
+          `${url.pathname}${nextQuery ? `?${nextQuery}` : ''}${url.hash}`,
+        );
+      }
+    }
+  };
 
   React.useEffect(() => {
     if (isAuthenticated && user) {
@@ -97,8 +115,12 @@ function LoginFormContent() {
     }
     setIsResetting(true);
     try {
-      await solicitarResetPassword(resetEmail.trim());
-      setResetSuccess(true);
+      const result = await solicitarResetPassword(resetEmail.trim());
+      if (result.success) {
+        setResetSuccess(true);
+      } else {
+        setResetError(result.error || 'No fue posible procesar la solicitud.');
+      }
     } catch (err: unknown) {
       const message =
         typeof err === 'object' &&
@@ -219,6 +241,7 @@ function LoginFormContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                     className="press absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-64 hover:text-ink focus:outline-none"
                     title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   >
@@ -261,17 +284,17 @@ function LoginFormContent() {
       {/* Modal de Recuperación de Contraseña */}
       <Modal
         open={showResetModal}
-        onClose={() => setShowResetModal(false)}
+        onClose={closeResetModal}
         title="Recuperar Contraseña"
         description="Ingresa tu correo electrónico registrado y te enviaremos las instrucciones de restablecimiento."
         footer={
           resetSuccess ? (
-            <Button variant="primary" size="sm" onClick={() => setShowResetModal(false)}>
+            <Button variant="primary" size="sm" onClick={closeResetModal}>
               Entendido
             </Button>
           ) : (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setShowResetModal(false)}>
+              <Button variant="ghost" size="sm" onClick={closeResetModal}>
                 Cancelar
               </Button>
               <Button
@@ -293,7 +316,11 @@ function LoginFormContent() {
         ) : (
           <div className="space-y-4">
             {resetError && <Alert tone="danger">{resetError}</Alert>}
-            <Field label="Correo Electrónico Registrado" required>
+            <Field
+              label="Correo Electrónico Registrado"
+              required
+              hint="Solo cuentas activas. Si te registraste recientemente, activa tu cuenta desde el enlace que enviamos a tu correo."
+            >
               <Input
                 type="email"
                 value={resetEmail}

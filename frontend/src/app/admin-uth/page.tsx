@@ -23,9 +23,6 @@ import PadronManager from '@/components/admin/PadronManager';
 import EventosManager from '@/components/admin/EventosManager';
 import ReportesDashboard from '@/components/admin/ReportesDashboard';
 import {
-  fetchAdminVacantes,
-  fetchAdminPostulaciones,
-  fetchAdminEmpresas,
   fetchPadronEgresados,
   fetchReportsDashboard,
   descargarReporteColocacionExcel,
@@ -64,6 +61,7 @@ export default function AdminUthPage() {
     egresadosPorValidar: 0,
   });
   const [loadingStats, setLoadingStats] = useState<boolean>(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
   const [notificacionExport, setNotificacionExport] = useState<{
     tipo: 'success' | 'danger';
     mensaje: string;
@@ -124,10 +122,11 @@ export default function AdminUthPage() {
   const loadStats = async () => {
     if (!accessToken) return;
     setLoadingStats(true);
+    setStatsError(null);
     try {
       const [dashboard, padr] = await Promise.all([
-        fetchReportsDashboard(accessToken).catch(() => null),
-        fetchPadronEgresados(accessToken).catch(() => ({ count: 0 })),
+        fetchReportsDashboard(accessToken),
+        fetchPadronEgresados(accessToken),
       ]);
 
       if (dashboard) {
@@ -145,24 +144,11 @@ export default function AdminUthPage() {
           ),
         });
       } else {
-        const [vacs, posts, emps] = await Promise.all([
-          fetchAdminVacantes(accessToken, 'todas').catch(() => []),
-          fetchAdminPostulaciones(accessToken, 'todas').catch(() => []),
-          fetchAdminEmpresas(accessToken, 'todas').catch(() => []),
-        ]);
-        setStats({
-          vacantesPendientes: vacs.filter((v) => v.status === 'pendiente').length,
-          vacantesActivas: vacs.filter((v) => v.status === 'aprobada').length,
-          postulacionesPendientes: posts.filter((p) => p.estado === 'revision_uth').length,
-          postulacionesTurnadas: posts.filter((p) => p.estado === 'enviada_empresa').length,
-          empresasActivas: emps.filter((e) => e.status === 'aprobada').length,
-          colocados: posts.filter((p) => p.estado === 'Aceptada').length,
-          padronTotal: padr.count,
-          egresadosPorValidar: 0,
-        });
+        setStatsError('No fue posible sincronizar las métricas globales del servidor.');
       }
     } catch (err) {
       console.error('Error cargando métricas UTH:', err);
+      setStatsError('Error de conexión al consultar los indicadores de la consola.');
     } finally {
       setLoadingStats(false);
     }
@@ -249,6 +235,20 @@ export default function AdminUthPage() {
               </div>
             </div>
           </Card>
+
+          {statsError && (
+            <Alert
+              tone="danger"
+              title="No se pudieron actualizar las métricas"
+              action={
+                <Button variant="secondary" size="sm" onClick={loadStats} loading={loadingStats}>
+                  Reintentar
+                </Button>
+              }
+            >
+              {statsError}
+            </Alert>
+          )}
 
           {/* Alerta de notificación si aplica */}
           {notificacionExport && (

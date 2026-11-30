@@ -12,6 +12,7 @@ import {
   Card,
   Skeleton,
 } from '@/components/ui';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 import { ArrowLeft, Briefcase, SearchX } from 'lucide-react';
 
 interface VacantesPageProps {
@@ -44,10 +45,18 @@ export default async function VacantesPage({ searchParams }: VacantesPageProps) 
     ordering: resolvedParams.ordering || '-id',
   };
 
-  const [vacantes, areas] = await Promise.all([
-    fetchVacantes(filters, token).catch(() => []),
-    fetchAreasEstudio().catch(() => []),
-  ]);
+  let vacantes: Awaited<ReturnType<typeof fetchVacantes>> = [];
+  let areas: Awaited<ReturnType<typeof fetchAreasEstudio>> = [];
+  let hasLoadError = false;
+
+  try {
+    [vacantes, areas] = await Promise.all([
+      fetchVacantes(filters, token),
+      fetchAreasEstudio(),
+    ]);
+  } catch {
+    hasLoadError = true;
+  }
 
   return (
     <div className="py-10 sm:py-14 space-y-8">
@@ -93,7 +102,12 @@ export default async function VacantesPage({ searchParams }: VacantesPageProps) 
 
           {/* Listado de Resultados */}
           <div className="lg:col-span-3 space-y-4">
-            {vacantes.length > 0 ? (
+            {hasLoadError ? (
+              <ErrorRetryState
+                title="No se pudo cargar el catálogo de vacantes"
+                description="Verifica tu conexión e intenta cargar nuevamente las convocatorias vigentes."
+              />
+            ) : vacantes.length > 0 ? (
               <div className="grid grid-cols-1 gap-4">
                 {vacantes.map((vacante) => (
                   <JobCard key={vacante.id} vacante={vacante} />

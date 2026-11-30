@@ -37,6 +37,7 @@ import {
   Modal,
 } from '@/components/ui';
 import { vacanteStatus, formatMXN } from '@/lib/status';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface VacantesAuditorProps {
   token: string;
@@ -69,6 +70,7 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('pendiente');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'danger'; message: string } | null>(null);
@@ -81,6 +83,7 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
 
   const loadVacantes = async () => {
     setLoading(true);
+    setLoadError(null);
     setFeedback(null);
     try {
       const data = await fetchAdminVacantes(token, filterStatus);
@@ -92,6 +95,7 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
       }
     } catch (err) {
       console.error('Error cargando vacantes para auditoría:', err);
+      setLoadError('No se pudieron cargar las convocatorias laborales para auditoría.');
     } finally {
       setLoading(false);
     }
@@ -203,6 +207,12 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
           <Loader2 className="size-7 text-brand animate-spin mx-auto" />
           <p className="text-caption text-ink-64">Cargando vacantes desde la base de datos institucional…</p>
         </Card>
+      ) : loadError ? (
+        <ErrorRetryState
+          title="No se pudieron cargar las vacantes"
+          description={loadError}
+          onRetry={loadVacantes}
+        />
       ) : filteredVacantes.length === 0 ? (
         <Card>
           <EmptyState

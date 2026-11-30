@@ -566,6 +566,8 @@ function RegistroForm() {
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
+                          aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                          title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                           className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-64 hover:text-ink cursor-pointer"
                         >
                           {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -586,6 +588,16 @@ function RegistroForm() {
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          aria-label={
+                            showConfirmPassword
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Ver confirmación de contraseña'
+                          }
+                          title={
+                            showConfirmPassword
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Ver confirmación de contraseña'
+                          }
                           className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-64 hover:text-ink cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -823,6 +835,8 @@ function RegistroForm() {
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
+                          aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                          title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                           className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-64 hover:text-ink cursor-pointer"
                         >
                           {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -843,6 +857,16 @@ function RegistroForm() {
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          aria-label={
+                            showConfirmPassword
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Ver confirmación de contraseña'
+                          }
+                          title={
+                            showConfirmPassword
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Ver confirmación de contraseña'
+                          }
                           className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-64 hover:text-ink cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

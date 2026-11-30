@@ -40,6 +40,7 @@ import {
   Chip,
 } from '@/components/ui';
 import { postulacionStatus } from '@/lib/status';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface PostulacionesFiltroProps {
   token: string;
@@ -83,15 +84,18 @@ export default function PostulacionesFiltro({ token, onStatsChange }: Postulacio
     tipo: 'turnar' | 'rechazar';
   } | null>(null);
   const [notasUthInput, setNotasUthInput] = useState<string>('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadPostulaciones = async () => {
     setLoading(true);
+    setLoadError(null);
     setFeedback(null);
     try {
       const data = await fetchAdminPostulaciones(token, filterEstado);
       setPostulaciones(data);
     } catch (err) {
       console.error('Error cargando postulaciones para filtro UTH:', err);
+      setLoadError('No se pudieron cargar las postulaciones pendientes de filtro UTH.');
     } finally {
       setLoading(false);
     }
@@ -230,6 +234,12 @@ export default function PostulacionesFiltro({ token, onStatsChange }: Postulacio
           <Loader2 className="size-7 text-brand animate-spin mx-auto" />
           <p className="text-caption text-ink-64">Consultando candidatos y solicitudes registradas…</p>
         </Card>
+      ) : loadError ? (
+        <ErrorRetryState
+          title="No se pudieron consultar los candidatos"
+          description={loadError}
+          onRetry={loadPostulaciones}
+        />
       ) : filteredPostulaciones.length === 0 ? (
         <Card>
           <EmptyState

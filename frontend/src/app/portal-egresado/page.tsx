@@ -85,18 +85,43 @@ export default function PortalEgresadoPage() {
   }, [authLoading, isAuthenticated, user, router]);
 
   // Cargar datos
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const handleRetryLoad = async () => {
+    if (!accessToken) return;
+    setLoadingPostulaciones(true);
+    setLoadingProfile(true);
+    setLoadError(null);
+    try {
+      const [postulacionesData, profileData] = await Promise.all([
+        fetchMisPostulaciones(accessToken),
+        fetchMiPerfilEgresado(accessToken),
+      ]);
+      setPostulaciones(postulacionesData);
+      setProfile(profileData);
+    } catch (error) {
+      console.error('Error cargando datos del egresado:', error);
+      setLoadError('No se pudo sincronizar la información de tu expediente. Intenta nuevamente.');
+    } finally {
+      setLoadingPostulaciones(false);
+      setLoadingProfile(false);
+    }
+  };
+
   useEffect(() => {
     async function loadData() {
       if (accessToken && user && (user.rol === 'egresado' || user.rol === 'soporte_ti')) {
         try {
           const [postulacionesData, profileData] = await Promise.all([
-            fetchMisPostulaciones(accessToken).catch(() => []),
-            fetchMiPerfilEgresado(accessToken).catch(() => null),
+            fetchMisPostulaciones(accessToken),
+            fetchMiPerfilEgresado(accessToken),
           ]);
           setPostulaciones(postulacionesData);
           setProfile(profileData);
+          setLoadError(null);
         } catch (error) {
           console.error('Error cargando datos del egresado:', error);
+          setLoadError('No se pudo sincronizar la información de tu expediente. Intenta nuevamente.');
         } finally {
           setLoadingPostulaciones(false);
           setLoadingProfile(false);
@@ -196,6 +221,20 @@ export default function PortalEgresadoPage() {
               </div>
             </div>
           </Card>
+
+          {loadError && (
+            <Alert
+              tone="danger"
+              title="Error al sincronizar tu portal"
+              action={
+                <Button variant="secondary" size="sm" onClick={handleRetryLoad}>
+                  Reintentar
+                </Button>
+              }
+            >
+              {loadError}
+            </Alert>
+          )}
 
           {/* Retroalimentación institucional sobre el estado en el Padrón */}
           {!profile ? (

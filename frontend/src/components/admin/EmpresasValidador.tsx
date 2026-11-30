@@ -27,6 +27,7 @@ import {
   Modal,
 } from '@/components/ui';
 import { empresaStatus } from '@/lib/status';
+import { ErrorRetryState } from '@/components/shared/ErrorRetryState';
 
 interface EmpresasValidadorProps {
   token: string;
@@ -40,6 +41,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('todas');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'danger'; message: string } | null>(null);
 
@@ -50,12 +52,14 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
 
   const loadEmpresas = async () => {
     setLoading(true);
+    setLoadError(null);
     setFeedback(null);
     try {
       const data = await fetchAdminEmpresas(token, filterStatus);
       setEmpresas(data);
     } catch (err) {
       console.error('Error cargando empresas:', err);
+      setLoadError('No se pudo cargar el directorio de empresas vinculadas.');
     } finally {
       setLoading(false);
     }
@@ -173,6 +177,12 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
           <Loader2 className="size-7 text-brand animate-spin mx-auto" />
           <p className="text-caption text-ink-64">Consultando padrón de organizaciones vinculadas…</p>
         </Card>
+      ) : loadError ? (
+        <ErrorRetryState
+          title="No se pudieron consultar las empresas"
+          description={loadError}
+          onRetry={loadEmpresas}
+        />
       ) : filteredEmpresas.length === 0 ? (
         <Card>
           <EmptyState
