@@ -6,15 +6,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getRoleRedirectPath } from '@/lib/auth';
 import { solicitarResetPassword } from '@/lib/api';
-import { UthLogo } from '@/components/brand/UthLogo';
 import {
   Mail,
   Lock,
   Eye,
   EyeOff,
   ArrowRight,
-  KeyRound,
-  CheckCircle2,
 } from 'lucide-react';
 import {
   Container,
@@ -23,7 +20,6 @@ import {
   Input,
   Checkbox,
   Button,
-  ButtonLink,
   Modal,
   Alert,
   PageLoader,
@@ -103,22 +99,19 @@ function LoginFormContent() {
     try {
       await solicitarResetPassword(resetEmail.trim());
       setResetSuccess(true);
-    } catch (err: any) {
-      setResetError(err.message || 'No fue posible procesar la solicitud.');
+    } catch (err: unknown) {
+      setResetError(err instanceof Error ? err.message : 'No fue posible procesar la solicitud.');
     } finally {
       setIsResetting(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-12">
+    <div className="py-8 sm:py-10">
       <Container size="reading">
-        <div className="max-w-md mx-auto space-y-6">
-          {/* Cabecera con Logotipo UTH */}
-          <div className="text-center space-y-3">
-            <div className="flex justify-center mb-1">
-              <UthLogo variant="cuadrado" imgClassName="h-20 w-auto" />
-            </div>
+        <div className="max-w-md mx-auto space-y-5">
+          {/* Cabecera institucional (el logotipo oficial ya está visible en la topbar) */}
+          <div className="text-center space-y-2">
             <h1 className="text-display-md text-ink font-semibold">Iniciar Sesión</h1>
             <p className="text-caption text-ink-64">
               Acceso unificado para Egresados, Empresas y Personal UTH.
@@ -187,8 +180,13 @@ function LoginFormContent() {
 
               <Field
                 label={
-                  <div className="flex items-center justify-between w-full">
-                    <span>Contraseña</span>
+                  <span className="flex items-center justify-between gap-2 w-full">
+                    <span>
+                      Contraseña
+                      <span className="ml-0.5 text-danger" aria-hidden>
+                        *
+                      </span>
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
@@ -201,9 +199,8 @@ function LoginFormContent() {
                     >
                       ¿Olvidaste tu contraseña?
                     </button>
-                  </div>
+                  </span>
                 }
-                required
               >
                 <div className="relative">
                   <Input

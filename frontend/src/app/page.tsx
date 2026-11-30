@@ -17,10 +17,7 @@ import {
   Section,
   Container,
   Card,
-  StatTile,
   ButtonLink,
-  SearchInput,
-  Select,
 } from '@/components/ui';
 import { JobCard } from '@/components/vacantes/JobCard';
 
@@ -40,10 +37,7 @@ export default async function HomePage() {
           <div className="text-center max-w-3xl mx-auto space-y-6">
             {/* Imagotipo Institucional */}
             <div className="flex justify-center mb-3">
-              <UthLogo
-                variant="cuadrado"
-                imgClassName="h-20 sm:h-24 w-auto object-contain"
-              />
+              <UthLogo variant="cuadrado" width={160} />
             </div>
 
             {/* Eyebrow Institucional Discreto */}
