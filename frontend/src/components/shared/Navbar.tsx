@@ -20,32 +20,29 @@ export interface TopbarProps {
   user: AuthUser | null;
   isAuthenticated: boolean;
   showSidebar: boolean;
-  drawerOpen: boolean;
-  onOpenDrawer: () => void;
+  menuExpanded: boolean;
+  onToggleMenu: () => void;
   onLogout: () => void;
 }
 
 /**
  * Barra superior institucional UTH:
  * - Franja guinda de 64px como ÚNICO elemento sticky.
- * - Opción (a) del Manual p. 19 (Señalética): el recuadro blanco del logotipo
- *   va a ras del borde superior e inferior de la franja guinda, con área de
- *   protección libre ≥ 1X (12px) y ancho fijo de 200px (alto automático).
- * - En pantallas < 640px (320px / 360px), el botón "Menú" y el bloque de usuario
- *   pasan a una segunda fila que hace scroll con el contenido, evitando cualquier
- *   desborde horizontal sin reducir el tamaño mínimo del logotipo.
+ * - Un único botón [☰ Menú] junto al recuadro blanco del logo en TODOS los tamaños:
+ *   en ≥ 1024px muestra/oculta el sidebar fijo; en < 1024px abre/cierra el drawer.
+ * - A 320px: recuadro blanco (11 + 200 + 11 = 222px) + margen (4px) + botón Menú (~74px)
+ *   + margen derecho (6px) = ~306px, sin scroll horizontal.
+ * - En < 640px el menú de usuario queda en la fila 2 (hace scroll con el contenido).
  */
 export const Topbar: React.FC<TopbarProps> = ({
   user,
   isAuthenticated,
   showSidebar,
-  drawerOpen,
-  onOpenDrawer,
+  menuExpanded,
+  onToggleMenu,
   onLogout,
 }) => {
-  const fullName = user
-    ? `${user.nombres} ${user.apellido_paterno}`.trim()
-    : '';
+  const fullName = user ? `${user.nombres} ${user.apellido_paterno}`.trim() : '';
   const roleLabel = user ? getRoleDisplayName(user.rol) : '';
   const portalHref = user ? getRoleRedirectPath(user.rol) : '/login';
 
@@ -89,26 +86,26 @@ export const Topbar: React.FC<TopbarProps> = ({
   return (
     <>
       {/* ── FILA 1: FRANJA GUINDA STICKY (64px) ───────────────────────────── */}
-      <header className="sticky top-0 z-50 bg-wine text-canvas border-b border-wine-hover">
-        <div className="flex min-h-[var(--layout-topbar-height)] w-full items-center justify-between gap-3 pr-3 sm:pr-6 lg:pr-8">
+      <header className="sticky top-0 z-50 border-b border-wine-hover bg-wine text-canvas">
+        <div className="flex min-h-[var(--layout-topbar-height)] w-full items-center justify-between gap-1.5 pr-1.5 sm:gap-3 sm:pr-6 lg:pr-8">
           <div className="flex min-w-0 items-center self-stretch">
-            {/* Recuadro blanco a ras superior/inferior (Manual p. 19) · 224px totales */}
+            {/* Recuadro blanco a ras superior/inferior (Manual p. 19) · 222px en móvil / 224px en ≥640px */}
             <Link
               href="/"
               aria-label="Ir al inicio — Bolsa de Trabajo UTH"
-              className="flex shrink-0 items-center self-stretch bg-canvas px-[var(--logo-horizontal-clearspace)] py-[var(--logo-horizontal-clearspace)] focus-visible:-outline-offset-2"
+              className="flex shrink-0 items-center self-stretch bg-canvas px-[11px] py-[var(--logo-horizontal-clearspace)] focus-visible:-outline-offset-2 sm:px-[var(--logo-horizontal-clearspace)]"
             >
               <UthLogo variant="horizontal" />
             </Link>
 
-            {/* Botón Menú en tablet (640px – 1023px) */}
+            {/* Único botón unificado [☰ Menú] en TODOS los tamaños */}
             {showSidebar && (
               <button
                 type="button"
-                onClick={onOpenDrawer}
-                aria-expanded={drawerOpen}
-                aria-controls="sidebar-navegacion"
-                className="press ml-3 hidden min-h-11 shrink-0 items-center gap-2 rounded-field bg-wine-hover/70 px-3.5 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:inline-flex lg:hidden"
+                onClick={onToggleMenu}
+                aria-expanded={menuExpanded}
+                aria-controls="sidebar-principal"
+                className="press ml-1 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-field bg-wine-hover/70 px-2 py-2 text-caption font-bold text-canvas ring-1 ring-inset ring-canvas/35 hover:bg-wine-hover sm:ml-3 sm:min-h-11 sm:gap-2 sm:px-3.5"
               >
                 <Menu className="size-4 shrink-0" aria-hidden />
                 <span>Menú</span>
@@ -170,67 +167,52 @@ export const Topbar: React.FC<TopbarProps> = ({
         </div>
       </header>
 
-      {/* ── FILA 2 EN MÓVIL (< 640px): MENÚ + USUARIO SIN DESBORDE A 320px ── */}
-      <div className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-hairline bg-surface-soft px-3 py-1.5 sm:hidden">
-        {showSidebar && (
-          <button
-            type="button"
-            onClick={onOpenDrawer}
-            aria-expanded={drawerOpen}
-            aria-controls="sidebar-navegacion"
-            className="press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-field bg-canvas px-3 py-2 text-caption font-bold text-ink ring-1 ring-inset ring-border-strong hover:bg-surface-hover"
-          >
-            <Menu className="size-4 shrink-0" aria-hidden />
-            <span>Menú</span>
-          </button>
-        )}
-
-        <div className="ml-auto flex min-w-0 items-center justify-end gap-2">
-          {isAuthenticated && user ? (
-            <Dropdown
-              align="right"
-              className="max-w-[calc(100vw-24px)]"
-              trigger={({ toggle, open }) => (
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-expanded={open}
-                  aria-haspopup="menu"
-                  className="press flex min-h-10 max-w-[204px] items-center gap-2 rounded-field bg-canvas px-2.5 py-1 text-left ring-1 ring-inset ring-border-strong hover:bg-surface-hover"
-                >
-                  <div className="min-w-0">
-                    <span className="block truncate text-fine font-bold leading-tight text-ink">
-                      {fullName}
-                    </span>
-                    <span className="block truncate text-fine leading-tight text-ink-muted">
-                      {roleLabel}
-                    </span>
-                  </div>
-                  <ChevronDown
-                    className={`size-3.5 shrink-0 text-ink-muted transition-transform ${
-                      open ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden
-                  />
-                </button>
-              )}
-            >
-              {renderUserMenuContent}
-            </Dropdown>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="press inline-flex min-h-10 items-center rounded-field px-3 py-2 text-caption font-bold text-ink hover:bg-surface-hover"
+      {/* ── FILA 2 EN MÓVIL (< 640px): MENÚ DE USUARIO / ACCESO (HACE SCROLL) ── */}
+      <div className="flex min-h-12 w-full items-center justify-end gap-2 border-b border-hairline bg-surface-soft px-3 py-1.5 sm:hidden">
+        {isAuthenticated && user ? (
+          <Dropdown
+            align="right"
+            className="max-w-[calc(100vw-24px)]"
+            trigger={({ toggle, open }) => (
+              <button
+                type="button"
+                onClick={toggle}
+                aria-expanded={open}
+                aria-haspopup="menu"
+                className="press flex min-h-10 max-w-full items-center gap-2 rounded-field bg-canvas px-3 py-1 text-left ring-1 ring-inset ring-border-strong hover:bg-surface-hover"
               >
-                Iniciar sesión
-              </Link>
-              <ButtonLink href="/registro" variant="primary" size="sm">
-                Crear cuenta
-              </ButtonLink>
-            </>
-          )}
-        </div>
+                <div className="min-w-0">
+                  <span className="block truncate text-fine font-bold leading-tight text-ink">
+                    {fullName}
+                  </span>
+                  <span className="block truncate text-fine leading-tight text-ink-muted">
+                    {roleLabel}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`size-3.5 shrink-0 text-ink-muted transition-transform ${
+                    open ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden
+                />
+              </button>
+            )}
+          >
+            {renderUserMenuContent}
+          </Dropdown>
+        ) : (
+          <>
+            <Link
+              href="/login"
+              className="press inline-flex min-h-10 items-center rounded-field px-3 py-2 text-caption font-bold text-ink hover:bg-surface-hover"
+            >
+              Iniciar sesión
+            </Link>
+            <ButtonLink href="/registro" variant="primary" size="sm">
+              Crear cuenta
+            </ButtonLink>
+          </>
+        )}
       </div>
     </>
   );
@@ -270,7 +252,9 @@ export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) =
                   const isLast = idx === meta.breadcrumbs!.length - 1;
                   return (
                     <li key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1">
-                      {idx > 0 && <ChevronRight className="size-3.5 shrink-0 text-ink-muted" aria-hidden />}
+                      {idx > 0 && (
+                        <ChevronRight className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
+                      )}
                       {crumb.href && !isLast ? (
                         <Link
                           href={crumb.href}
@@ -300,7 +284,7 @@ export const OrientationBand: React.FC<{ meta: OrientationMeta }> = ({ meta }) =
           </p>
         </div>
 
-        {meta.primaryAction && (
+        {meta.primaryAction && meta.primaryAction.href && (
           <div className="shrink-0">
             <ButtonLink
               href={meta.primaryAction.href}

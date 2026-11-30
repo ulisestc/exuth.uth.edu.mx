@@ -50,8 +50,7 @@
   --logo-vertical-min-width: 115px;     /* Mínimo 3 cm en portadas/acceso (17X × 11X) */
 
   --layout-topbar-height: 64px;         /* Franja guinda sticky */
-  --layout-sidebar-width: 264px;        /* Sidebar fijo expandido (≥ 1024px) */
-  --layout-sidebar-collapsed-width: 72px; /* Sidebar colapsado solo íconos (≥ 1024px) */
+  --layout-sidebar-width: 264px;        /* Sidebar lateral en escritorio (≥ 1024px) */
   --touch-target-min: 40px;             /* Área táctil mínima WCAG */
 
   --background: var(--color-uth-white);
