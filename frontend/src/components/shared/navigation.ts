@@ -21,19 +21,22 @@ import {
 import type { UserRole } from '@/lib/auth';
 import { getRoleRedirectPath } from '@/lib/auth';
 
+type IconComponent = React.ComponentType<{ className?: string }>;
+type ActiveMatcher = (pathname: string, params: URLSearchParams) => boolean;
+
 export interface NavSubItem {
   id: string;
   label: string;
   href: string;
-  isActive: (pathname: string, params: URLSearchParams) => boolean;
+  isActive: ActiveMatcher;
 }
 
 export interface NavItem {
   id: string;
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  isActive: (pathname: string, params: URLSearchParams) => boolean;
+  icon: IconComponent;
+  isActive: ActiveMatcher;
   children?: NavSubItem[];
 }
 
@@ -48,17 +51,132 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
+export interface PrimaryActionMeta {
+  label: string;
+  href?: string;
+  eventName?: string;
+  icon?: IconComponent;
+}
+
 export interface OrientationMeta {
   breadcrumbs?: BreadcrumbItem[];
   title: string;
   description: string;
-  primaryAction?: {
-    label: string;
-    href?: string;
-    eventName?: string;
-    icon?: React.ComponentType<{ className?: string }>;
+  primaryAction?: PrimaryActionMeta;
+}
+
+/* ── Matchers y constructores reutilizables ───────────────────────────────── */
+
+const matchExact = (route: string): ActiveMatcher => (p) => p === route;
+
+const matchPrefix = (route: string): ActiveMatcher => (p) =>
+  p === route || p.startsWith(`${route}/`);
+
+const matchTab = (basePath: string, tab: string, isDefault = false): ActiveMatcher => (p, q) =>
+  p === basePath && (isDefault ? !q.get('tab') || q.get('tab') === tab : q.get('tab') === tab);
+
+function createTabItem(
+  basePath: string,
+  id: string,
+  label: string,
+  icon: IconComponent,
+  tab: string,
+  options?: { isDefault?: boolean; children?: NavSubItem[] },
+): NavItem {
+  const isDefault = Boolean(options?.isDefault);
+  return {
+    id,
+    label,
+    href: isDefault ? basePath : `${basePath}?tab=${tab}`,
+    icon,
+    isActive: matchTab(basePath, tab, isDefault),
+    ...(options?.children ? { children: options.children } : {}),
   };
 }
+
+const AVISO_NAV_ITEM: NavItem = {
+  id: 'aviso',
+  label: 'Aviso de privacidad',
+  href: '/aviso-privacidad',
+  icon: ShieldCheck,
+  isActive: matchExact('/aviso-privacidad'),
+};
+
+const LEGAL_NAV_GROUP: NavGroup = {
+  id: 'legal',
+  title: 'Información Legal',
+  items: [AVISO_NAV_ITEM],
+};
+
+function buildCatalogItems(config: {
+  vacantesLabel: string;
+  vacantesIcon?: IconComponent;
+  empresasLabel: string;
+  empresasIcon?: IconComponent;
+  eventosLabel: string;
+  includeAviso?: boolean;
+}): NavItem[] {
+  const items: NavItem[] = [
+    {
+      id: 'cat-vacantes',
+      label: config.vacantesLabel,
+      href: '/vacantes',
+      icon: config.vacantesIcon ?? Briefcase,
+      isActive: matchPrefix('/vacantes'),
+    },
+    {
+      id: 'cat-empresas',
+      label: config.empresasLabel,
+      href: '/empresas',
+      icon: config.empresasIcon ?? Globe,
+      isActive: matchPrefix('/empresas'),
+    },
+    {
+      id: 'cat-eventos',
+      label: config.eventosLabel,
+      href: '/eventos',
+      icon: Calendar,
+      isActive: matchExact('/eventos'),
+    },
+  ];
+  if (config.includeAviso) {
+    items.push(AVISO_NAV_ITEM);
+  }
+  return items;
+}
+
+const ACTION_EXPLORAR_VACANTES: PrimaryActionMeta = {
+  label: 'Explorar vacantes',
+  href: '/vacantes',
+  icon: Briefcase,
+};
+
+const ACTION_NUEVA_VACANTE: PrimaryActionMeta = {
+  label: 'Publicar nueva vacante',
+  eventName: 'uth-nueva-vacante',
+  icon: PlusCircle,
+};
+
+function buildPortalMeta(
+  rootLabel: string,
+  rootHref: string,
+  sectionLabel: string,
+  title: string,
+  description: string,
+  options?: { isRoot?: boolean; primaryAction?: PrimaryActionMeta },
+): OrientationMeta {
+  return {
+    breadcrumbs: [
+      options?.isRoot ? { label: rootLabel } : { label: rootLabel, href: rootHref },
+      { label: sectionLabel },
+    ],
+    title,
+    description,
+    ...(options?.primaryAction ? { primaryAction: options.primaryAction } : {}),
+  };
+}
+
+/* ── API pública de navegación y orientación ──────────────────────────────── */
 
 export function isAuthStandaloneRoute(pathname: string): boolean {
   return (
@@ -76,77 +194,24 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
           id: 'mi-espacio',
           title: 'Mi Espacio Laboral',
           items: [
-            {
-              id: 'eg-resumen',
-              label: 'Resumen de mi portal',
-              href: '/portal-egresado',
-              icon: LayoutDashboard,
-              isActive: (p, q) =>
-                p === '/portal-egresado' && (!q.get('tab') || q.get('tab') === 'resumen'),
-            },
-            {
-              id: 'eg-postulaciones',
-              label: 'Mis postulaciones',
-              href: '/portal-egresado?tab=postulaciones',
-              icon: Send,
-              isActive: (p, q) => p === '/portal-egresado' && q.get('tab') === 'postulaciones',
-            },
-            {
-              id: 'eg-expediente',
-              label: 'Mi CV y documentos',
-              href: '/portal-egresado?tab=expediente',
-              icon: FileText,
-              isActive: (p, q) => p === '/portal-egresado' && q.get('tab') === 'expediente',
-            },
-            {
-              id: 'eg-perfil',
-              label: 'Mis datos de contacto',
-              href: '/portal-egresado?tab=perfil',
-              icon: UserCog,
-              isActive: (p, q) => p === '/portal-egresado' && q.get('tab') === 'perfil',
-            },
+            createTabItem('/portal-egresado', 'eg-resumen', 'Resumen de mi portal', LayoutDashboard, 'resumen', { isDefault: true }),
+            createTabItem('/portal-egresado', 'eg-postulaciones', 'Mis postulaciones', Send, 'postulaciones'),
+            createTabItem('/portal-egresado', 'eg-expediente', 'Mi CV y documentos', FileText, 'expediente'),
+            createTabItem('/portal-egresado', 'eg-perfil', 'Mis datos de contacto', UserCog, 'perfil'),
           ],
         },
         {
           id: 'bolsa-uth',
           title: 'Bolsa de Trabajo UTH',
-          items: [
-            {
-              id: 'cat-vacantes',
-              label: 'Catálogo de vacantes',
-              href: '/vacantes',
-              icon: Briefcase,
-              isActive: (p) => p === '/vacantes' || p.startsWith('/vacantes/'),
-            },
-            {
-              id: 'cat-empresas',
-              label: 'Empresas vinculadas',
-              href: '/empresas',
-              icon: Building2,
-              isActive: (p) => p === '/empresas' || p.startsWith('/empresas/'),
-            },
-            {
-              id: 'cat-eventos',
-              label: 'Eventos y ferias',
-              href: '/eventos',
-              icon: Calendar,
-              isActive: (p) => p === '/eventos',
-            },
-          ],
+          items: buildCatalogItems({
+            vacantesLabel: 'Catálogo de vacantes',
+            vacantesIcon: Briefcase,
+            empresasLabel: 'Empresas vinculadas',
+            empresasIcon: Building2,
+            eventosLabel: 'Eventos y ferias',
+          }),
         },
-        {
-          id: 'legal',
-          title: 'Información Legal',
-          items: [
-            {
-              id: 'aviso',
-              label: 'Aviso de privacidad',
-              href: '/aviso-privacidad',
-              icon: ShieldCheck,
-              isActive: (p) => p === '/aviso-privacidad',
-            },
-          ],
-        },
+        LEGAL_NAV_GROUP,
       ];
 
     case 'empresa':
@@ -155,77 +220,24 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
           id: 'reclutamiento',
           title: 'Gestión de Reclutamiento',
           items: [
-            {
-              id: 'emp-resumen',
-              label: 'Resumen empresarial',
-              href: '/portal-empresa',
-              icon: LayoutDashboard,
-              isActive: (p, q) =>
-                p === '/portal-empresa' && (!q.get('tab') || q.get('tab') === 'resumen'),
-            },
-            {
-              id: 'emp-vacantes',
-              label: 'Mis vacantes',
-              href: '/portal-empresa?tab=vacantes',
-              icon: Briefcase,
-              isActive: (p, q) => p === '/portal-empresa' && q.get('tab') === 'vacantes',
-            },
-            {
-              id: 'emp-candidatos',
-              label: 'Candidatos turnados',
-              href: '/portal-empresa?tab=candidatos',
-              icon: Users,
-              isActive: (p, q) => p === '/portal-empresa' && q.get('tab') === 'candidatos',
-            },
-            {
-              id: 'emp-perfil',
-              label: 'Perfil y convenio',
-              href: '/portal-empresa?tab=perfil',
-              icon: Building2,
-              isActive: (p, q) => p === '/portal-empresa' && q.get('tab') === 'perfil',
-            },
+            createTabItem('/portal-empresa', 'emp-resumen', 'Resumen empresarial', LayoutDashboard, 'resumen', { isDefault: true }),
+            createTabItem('/portal-empresa', 'emp-vacantes', 'Mis vacantes', Briefcase, 'vacantes'),
+            createTabItem('/portal-empresa', 'emp-candidatos', 'Candidatos turnados', Users, 'candidatos'),
+            createTabItem('/portal-empresa', 'emp-perfil', 'Perfil y convenio', Building2, 'perfil'),
           ],
         },
         {
           id: 'comunidad-uth',
           title: 'Comunidad UTH',
-          items: [
-            {
-              id: 'cat-vacantes',
-              label: 'Vacantes publicadas',
-              href: '/vacantes',
-              icon: Search,
-              isActive: (p) => p === '/vacantes' || p.startsWith('/vacantes/'),
-            },
-            {
-              id: 'cat-empresas',
-              label: 'Directorio de empresas',
-              href: '/empresas',
-              icon: Globe,
-              isActive: (p) => p === '/empresas' || p.startsWith('/empresas/'),
-            },
-            {
-              id: 'cat-eventos',
-              label: 'Eventos de empleabilidad',
-              href: '/eventos',
-              icon: Calendar,
-              isActive: (p) => p === '/eventos',
-            },
-          ],
+          items: buildCatalogItems({
+            vacantesLabel: 'Vacantes publicadas',
+            vacantesIcon: Search,
+            empresasLabel: 'Directorio de empresas',
+            empresasIcon: Globe,
+            eventosLabel: 'Eventos de empleabilidad',
+          }),
         },
-        {
-          id: 'legal',
-          title: 'Información Legal',
-          items: [
-            {
-              id: 'aviso',
-              label: 'Aviso de privacidad',
-              href: '/aviso-privacidad',
-              icon: ShieldCheck,
-              isActive: (p) => p === '/aviso-privacidad',
-            },
-          ],
-        },
+        LEGAL_NAV_GROUP,
       ];
 
     case 'admin_uth':
@@ -235,40 +247,16 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
           id: 'operacion-vinculacion',
           title: 'Operación de Vinculación',
           items: [
-            {
-              id: 'adm-vacantes',
-              label: 'Auditoría de vacantes',
-              href: '/admin-uth',
-              icon: ClipboardCheck,
-              isActive: (p, q) =>
-                p === '/admin-uth' && (!q.get('tab') || q.get('tab') === 'vacantes'),
-            },
-            {
-              id: 'adm-postulaciones',
-              label: 'Filtro de candidatos',
-              href: '/admin-uth?tab=postulaciones',
-              icon: UserCheck,
-              isActive: (p, q) => p === '/admin-uth' && q.get('tab') === 'postulaciones',
-            },
-            {
-              id: 'adm-empresas',
-              label: 'Empresas en convenio',
-              href: '/admin-uth?tab=empresas',
-              icon: Building2,
-              isActive: (p, q) => p === '/admin-uth' && q.get('tab') === 'empresas',
-            },
+            createTabItem('/admin-uth', 'adm-vacantes', 'Auditoría de vacantes', ClipboardCheck, 'vacantes', { isDefault: true }),
+            createTabItem('/admin-uth', 'adm-postulaciones', 'Filtro de candidatos', UserCheck, 'postulaciones'),
+            createTabItem('/admin-uth', 'adm-empresas', 'Empresas en convenio', Building2, 'empresas'),
           ],
         },
         {
           id: 'padron-acreditacion',
           title: 'Padrón y Acreditación',
           items: [
-            {
-              id: 'adm-padron',
-              label: 'Padrón de egresados',
-              href: '/admin-uth?tab=padron',
-              icon: GraduationCap,
-              isActive: (p, q) => p === '/admin-uth' && q.get('tab') === 'padron',
+            createTabItem('/admin-uth', 'adm-padron', 'Padrón de egresados', GraduationCap, 'padron', {
               children: [
                 {
                   id: 'adm-padron-cuentas',
@@ -289,56 +277,22 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
                     q.get('modo') === 'excel',
                 },
               ],
-            },
-            {
-              id: 'adm-eventos',
-              label: 'Gestión de eventos',
-              href: '/admin-uth?tab=eventos',
-              icon: Calendar,
-              isActive: (p, q) => p === '/admin-uth' && q.get('tab') === 'eventos',
-            },
-            {
-              id: 'adm-reportes',
-              label: 'Indicadores y reportes',
-              href: '/admin-uth?tab=reportes',
-              icon: BarChart3,
-              isActive: (p, q) => p === '/admin-uth' && q.get('tab') === 'reportes',
-            },
+            }),
+            createTabItem('/admin-uth', 'adm-eventos', 'Gestión de eventos', Calendar, 'eventos'),
+            createTabItem('/admin-uth', 'adm-reportes', 'Indicadores y reportes', BarChart3, 'reportes'),
           ],
         },
         {
           id: 'vista-catalogos',
           title: 'Vista de Catálogos',
-          items: [
-            {
-              id: 'cat-vacantes',
-              label: 'Catálogo de vacantes',
-              href: '/vacantes',
-              icon: Briefcase,
-              isActive: (p) => p === '/vacantes' || p.startsWith('/vacantes/'),
-            },
-            {
-              id: 'cat-empresas',
-              label: 'Directorio de empresas',
-              href: '/empresas',
-              icon: Globe,
-              isActive: (p) => p === '/empresas' || p.startsWith('/empresas/'),
-            },
-            {
-              id: 'cat-eventos',
-              label: 'Cartelera de eventos',
-              href: '/eventos',
-              icon: Calendar,
-              isActive: (p) => p === '/eventos',
-            },
-            {
-              id: 'aviso',
-              label: 'Aviso de privacidad',
-              href: '/aviso-privacidad',
-              icon: ShieldCheck,
-              isActive: (p) => p === '/aviso-privacidad',
-            },
-          ],
+          items: buildCatalogItems({
+            vacantesLabel: 'Catálogo de vacantes',
+            vacantesIcon: Briefcase,
+            empresasLabel: 'Directorio de empresas',
+            empresasIcon: Globe,
+            eventosLabel: 'Cartelera de eventos',
+            includeAviso: true,
+          }),
         },
       ];
   }
@@ -356,17 +310,14 @@ export function getOrientationMeta(
   const params = new URLSearchParams(searchStr);
   const tab = params.get('tab');
   const modo = params.get('modo');
+  const isStaff = role === 'admin_uth' || role === 'soporte_ti';
 
   if (pathname === '/') {
     return {
       title: 'Inicio · Bolsa de Trabajo UTH',
       description: 'Consulta vacantes vigentes o dirígete a las herramientas principales de tu cuenta.',
       primaryAction: role
-        ? {
-            label: 'Ir a mi portal',
-            href: getRoleRedirectPath(role),
-            icon: LayoutDashboard,
-          }
+        ? { label: 'Ir a mi portal', href: getRoleRedirectPath(role), icon: LayoutDashboard }
         : undefined,
     };
   }
@@ -381,7 +332,7 @@ export function getOrientationMeta(
           ? { label: 'Ver mis postulaciones', href: '/portal-egresado?tab=postulaciones', icon: Send }
           : role === 'empresa'
             ? { label: 'Ir a mis vacantes', href: '/portal-empresa?tab=vacantes', icon: Briefcase }
-            : role === 'admin_uth' || role === 'soporte_ti'
+            : isStaff
               ? { label: 'Auditar vacantes', href: '/admin-uth', icon: ClipboardCheck }
               : undefined,
     };
@@ -404,7 +355,7 @@ export function getOrientationMeta(
       breadcrumbs: [{ label: 'Inicio', href: '/' }, { label: 'Empresas vinculadas' }],
       title: 'Directorio de empresas vinculadas',
       description: 'Consulta las organizaciones con convenio vigente y sus vacantes abiertas.',
-      primaryAction: { label: 'Explorar vacantes', href: '/vacantes', icon: Briefcase },
+      primaryAction: ACTION_EXPLORAR_VACANTES,
     };
   }
 
@@ -425,10 +376,9 @@ export function getOrientationMeta(
       breadcrumbs: [{ label: 'Inicio', href: '/' }, { label: 'Eventos y ferias' }],
       title: 'Eventos de empleabilidad',
       description: 'Consulta fechas y sedes de ferias de empleo, reclutamientos en campus y talleres.',
-      primaryAction:
-        role === 'admin_uth' || role === 'soporte_ti'
-          ? { label: 'Gestionar eventos', href: '/admin-uth?tab=eventos', icon: Calendar }
-          : { label: 'Explorar vacantes', href: '/vacantes', icon: Briefcase },
+      primaryAction: isStaff
+        ? { label: 'Gestionar eventos', href: '/admin-uth?tab=eventos', icon: Calendar }
+        : ACTION_EXPLORAR_VACANTES,
     };
   }
 
@@ -441,123 +391,112 @@ export function getOrientationMeta(
   }
 
   if (pathname === '/portal-egresado') {
+    const root = 'Portal de egresado';
+    const href = '/portal-egresado';
     switch (tab) {
       case 'postulaciones':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de egresado', href: '/portal-egresado' },
-            { label: 'Mis postulaciones' },
-          ],
-          title: 'Mis postulaciones',
-          description: 'Da seguimiento a la validación UTH y respuesta de empresas en tus solicitudes.',
-          primaryAction: { label: 'Explorar vacantes', href: '/vacantes', icon: Briefcase },
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Mis postulaciones',
+          'Mis postulaciones',
+          'Da seguimiento a la validación UTH y respuesta de empresas en tus solicitudes.',
+          { primaryAction: ACTION_EXPLORAR_VACANTES },
+        );
       case 'expediente':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de egresado', href: '/portal-egresado' },
-            { label: 'Mi CV y documentos' },
-          ],
-          title: 'Mi CV y documentos',
-          description: 'Sube tu Currículum Vitae en PDF y documentos probatorios para postularte.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Mi CV y documentos',
+          'Mi CV y documentos',
+          'Sube tu Currículum Vitae en PDF y documentos probatorios para postularte.',
+        );
       case 'perfil':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de egresado', href: '/portal-egresado' },
-            { label: 'Mis datos de contacto' },
-          ],
-          title: 'Mis datos de contacto',
-          description: 'Consulta y mantén actualizados tu teléfono, domicilio y competencias técnicas.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Mis datos de contacto',
+          'Mis datos de contacto',
+          'Consulta y mantén actualizados tu teléfono, domicilio y competencias técnicas.',
+        );
       default:
-        return {
-          breadcrumbs: [{ label: 'Portal de egresado' }, { label: 'Resumen' }],
-          title: 'Resumen de mi portal',
-          description: 'Consulta tu estatus en padrón, vigencia activa y actividad reciente en bolsa.',
-          primaryAction: { label: 'Explorar vacantes', href: '/vacantes', icon: Briefcase },
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Resumen',
+          'Resumen de mi portal',
+          'Consulta tu estatus en padrón, vigencia activa y actividad reciente en bolsa.',
+          { isRoot: true, primaryAction: ACTION_EXPLORAR_VACANTES },
+        );
     }
   }
 
   if (pathname === '/portal-empresa') {
+    const root = 'Portal de empresa';
+    const href = '/portal-empresa';
     switch (tab) {
       case 'vacantes':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de empresa', href: '/portal-empresa' },
-            { label: 'Mis vacantes' },
-          ],
-          title: 'Mis vacantes registradas',
-          description: 'Administra tus convocatorias abiertas, cerradas o en validación universitaria.',
-          primaryAction: {
-            label: 'Publicar nueva vacante',
-            eventName: 'uth-nueva-vacante',
-            icon: PlusCircle,
-          },
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Mis vacantes',
+          'Mis vacantes registradas',
+          'Administra tus convocatorias abiertas, cerradas o en validación universitaria.',
+          { primaryAction: ACTION_NUEVA_VACANTE },
+        );
       case 'candidatos':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de empresa', href: '/portal-empresa' },
-            { label: 'Candidatos turnados' },
-          ],
-          title: 'Candidatos turnados por UTH',
-          description: 'Revisa los perfiles aprobados por Vinculación y registra tu decisión de selección.',
-          primaryAction: {
-            label: 'Publicar nueva vacante',
-            eventName: 'uth-nueva-vacante',
-            icon: PlusCircle,
-          },
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Candidatos turnados',
+          'Candidatos turnados por UTH',
+          'Revisa los perfiles aprobados por Vinculación y registra tu decisión de selección.',
+          { primaryAction: ACTION_NUEVA_VACANTE },
+        );
       case 'perfil':
-        return {
-          breadcrumbs: [
-            { label: 'Portal de empresa', href: '/portal-empresa' },
-            { label: 'Perfil y convenio' },
-          ],
-          title: 'Perfil corporativo y convenio',
-          description: 'Consulta y actualiza el logotipo e información de contacto de tu organización.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Perfil y convenio',
+          'Perfil corporativo y convenio',
+          'Consulta y actualiza el logotipo e información de contacto de tu organización.',
+        );
       default:
-        return {
-          breadcrumbs: [{ label: 'Portal de empresa' }, { label: 'Resumen empresarial' }],
-          title: 'Resumen empresarial',
-          description: 'Supervisa tus ofertas activas, estatus de convenio y candidatos recibidos.',
-          primaryAction: {
-            label: 'Publicar nueva vacante',
-            eventName: 'uth-nueva-vacante',
-            icon: PlusCircle,
-          },
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Resumen empresarial',
+          'Resumen empresarial',
+          'Supervisa tus ofertas activas, estatus de convenio y candidatos recibidos.',
+          { isRoot: true, primaryAction: ACTION_NUEVA_VACANTE },
+        );
     }
   }
 
   if (pathname === '/admin-uth') {
-    const rootLabel = role === 'soporte_ti' ? 'Consola TI' : 'Consola de vinculación';
+    const root = role === 'soporte_ti' ? 'Consola TI' : 'Consola de vinculación';
+    const href = '/admin-uth';
     switch (tab) {
       case 'postulaciones':
-        return {
-          breadcrumbs: [
-            { label: rootLabel, href: '/admin-uth' },
-            { label: 'Filtro de candidatos' },
-          ],
-          title: 'Filtro institucional de candidatos',
-          description: 'Valida que cada egresado cubra el perfil académico antes de turnarlo a la empresa.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Filtro de candidatos',
+          'Filtro institucional de candidatos',
+          'Valida que cada egresado cubra el perfil académico antes de turnarlo a la empresa.',
+        );
       case 'empresas':
-        return {
-          breadcrumbs: [
-            { label: rootLabel, href: '/admin-uth' },
-            { label: 'Empresas en convenio' },
-          ],
-          title: 'Directorio y validación de empresas',
-          description: 'Supervisa las organizaciones vinculadas y administra el estado de su convenio.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Empresas en convenio',
+          'Directorio y validación de empresas',
+          'Supervisa las organizaciones vinculadas y administra el estado de su convenio.',
+        );
       case 'padron':
         return {
           breadcrumbs: [
-            { label: rootLabel, href: '/admin-uth' },
+            { label: root, href },
             { label: 'Padrón de egresados', href: '/admin-uth?tab=padron' },
             { label: modo === 'excel' ? 'Sábana Excel' : 'Cuentas y vigencia' },
           ],
@@ -571,39 +510,44 @@ export function getOrientationMeta(
               : 'Valida matrículas manualmente y administra el acceso activo por 6 meses en bolsa.',
         };
       case 'eventos':
-        return {
-          breadcrumbs: [
-            { label: rootLabel, href: '/admin-uth' },
-            { label: 'Gestión de eventos' },
-          ],
-          title: 'Gestión de eventos de empleabilidad',
-          description: 'Crea, edita y publica ferias de empleo, reclutamientos y talleres en campus.',
-          primaryAction: {
-            label: 'Publicar nuevo evento',
-            eventName: 'uth-nuevo-evento',
-            icon: PlusCircle,
+        return buildPortalMeta(
+          root,
+          href,
+          'Gestión de eventos',
+          'Gestión de eventos de empleabilidad',
+          'Crea, edita y publica ferias de empleo, reclutamientos y talleres en campus.',
+          {
+            primaryAction: {
+              label: 'Publicar nuevo evento',
+              eventName: 'uth-nuevo-evento',
+              icon: PlusCircle,
+            },
           },
-        };
+        );
       case 'reportes':
-        return {
-          breadcrumbs: [
-            { label: rootLabel, href: '/admin-uth' },
-            { label: 'Indicadores y reportes' },
-          ],
-          title: 'Indicadores y reportes CACEI / ISO',
-          description: 'Consulta tasas de colocación laboral y descarga reportes oficiales de auditoría.',
-          primaryAction: {
-            label: 'Exportar CACEI (.xlsx)',
-            eventName: 'uth-exportar-cacei',
-            icon: Download,
+        return buildPortalMeta(
+          root,
+          href,
+          'Indicadores y reportes',
+          'Indicadores y reportes CACEI / ISO',
+          'Consulta tasas de colocación laboral y descarga reportes oficiales de auditoría.',
+          {
+            primaryAction: {
+              label: 'Exportar CACEI (.xlsx)',
+              eventName: 'uth-exportar-cacei',
+              icon: Download,
+            },
           },
-        };
+        );
       default:
-        return {
-          breadcrumbs: [{ label: rootLabel }, { label: 'Auditoría de vacantes' }],
-          title: 'Auditoría de vacantes laborales',
-          description: 'Revisa, aprueba o rechaza las convocatorias registradas por las empresas.',
-        };
+        return buildPortalMeta(
+          root,
+          href,
+          'Auditoría de vacantes',
+          'Auditoría de vacantes laborales',
+          'Revisa, aprueba o rechaza las convocatorias registradas por las empresas.',
+          { isRoot: true },
+        );
     }
   }
 
