@@ -19,8 +19,10 @@ interface SidebarProps {
   user: AuthUser;
   pathname: string;
   searchStr: string;
+  isDesktop: boolean;
   sidebarOpen: boolean;
   drawerOpen: boolean;
+  menuButtonRef?: React.RefObject<HTMLButtonElement | null>;
   onCloseDrawer: () => void;
   onLogout: () => void;
 }
@@ -30,18 +32,35 @@ const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/ap
   '',
 );
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not(:disabled)',
+  'input:not(:disabled)',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
 export const Sidebar: React.FC<SidebarProps> = ({
   user,
   pathname,
   searchStr,
+  isDesktop,
   sidebarOpen,
   drawerOpen,
+  menuButtonRef,
   onCloseDrawer,
   onLogout,
 }) => {
   const groups = getSidebarGroups(user.rol);
   const params = new URLSearchParams(searchStr);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerPanelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onCloseDrawer);
+
+  useEffect(() => {
+    onCloseRef.current = onCloseDrawer;
+  });
 
   const notifyUrlSync = () => {
     requestAnimationFrame(() => {
@@ -52,27 +71,79 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }, 50);
   };
 
-  // Manejo de foco y tecla Escape para el Drawer móvil (< 1024px)
+  // Trampa de foco, cierre con Escape, bloqueo de scroll de fondo y retorno de foco al botón Menú
   useEffect(() => {
     if (!drawerOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    const prevFocus = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = 'hidden';
 
-    requestAnimationFrame(() => closeBtnRef.current?.focus());
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPaddingRight = document.body.style.paddingRight;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const menuTriggerEl = menuButtonRef?.current ?? prevFocus;
+
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
+    const getFocusableElements = (): HTMLElement[] => {
+      const panel = drawerPanelRef.current;
+      if (!panel) return [];
+      return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+      );
+    };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onCloseDrawer();
+        e.preventDefault();
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const insideDrawer = Boolean(active && drawerPanelRef.current?.contains(active));
+
+        if (e.shiftKey) {
+          if (!insideDrawer || active === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (!insideDrawer || active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.paddingRight = prevBodyPaddingRight;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       document.removeEventListener('keydown', onKeyDown);
-      prevFocus?.focus?.();
+
+      if (menuTriggerEl?.isConnected) {
+        menuTriggerEl.focus();
+      }
     };
-  }, [drawerOpen, onCloseDrawer]);
+  }, [drawerOpen, menuButtonRef]);
 
   const renderNavGroups = (onItemClick?: () => void) => (
     <>
@@ -188,20 +259,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* ── SIDEBAR LATERAL EN ESCRITORIO (≥ 1024px) — MOSTRAR / OCULTAR DESDE TOPBAR ── */}
-      {sidebarOpen && (
-        <aside
-          aria-label="Menú lateral del sistema"
-          className="hidden lg:sticky lg:top-[var(--layout-topbar-height)] lg:flex lg:h-[calc(100vh-var(--layout-topbar-height))] lg:w-[var(--layout-sidebar-width)] lg:shrink-0 lg:flex-col border-r border-hairline bg-surface-soft"
+      <aside
+        hidden={!isDesktop || !sidebarOpen}
+        aria-hidden={!isDesktop || !sidebarOpen}
+        aria-label="Menú lateral del sistema"
+        className={cn(
+          isDesktop && sidebarOpen
+            ? 'hidden lg:sticky lg:top-[var(--layout-topbar-height)] lg:flex lg:h-[calc(100vh-var(--layout-topbar-height))] lg:w-[var(--layout-sidebar-width)] lg:shrink-0 lg:flex-col border-r border-hairline bg-surface-soft'
+            : 'hidden',
+        )}
+      >
+        <nav
+          id={drawerOpen ? undefined : 'sidebar-principal'}
+          aria-label="Navegación principal"
+          className="flex-1 overflow-y-auto px-2 py-3 space-y-4"
         >
-          <nav
-            id={drawerOpen ? undefined : 'sidebar-principal'}
-            aria-label="Navegación principal"
-            className="flex-1 overflow-y-auto px-2 py-3 space-y-4"
-          >
-            {renderNavGroups()}
-          </nav>
-        </aside>
-      )}
+          {renderNavGroups()}
+        </nav>
+      </aside>
 
       {/* ── DRAWER LATERAL EN PANTALLAS < 1024px ─────────────────────────────── */}
       {drawerOpen &&
@@ -211,9 +286,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div
               className="fixed inset-0 bg-void/50 animate-fade-in"
               onClick={onCloseDrawer}
-              aria-hidden
+              aria-hidden="true"
             />
             <div
+              ref={drawerPanelRef}
               role="dialog"
               aria-modal="true"
               aria-label="Menú de navegación principal"
@@ -243,7 +319,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <nav
                 id="sidebar-principal"
                 aria-label="Navegación móvil"
-                className="flex-1 overflow-y-auto px-3 py-3 space-y-4"
+                className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-4"
               >
                 {renderNavGroups(onCloseDrawer)}
               </nav>

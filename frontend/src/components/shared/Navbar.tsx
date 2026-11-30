@@ -21,6 +21,7 @@ export interface TopbarProps {
   isAuthenticated: boolean;
   showSidebar: boolean;
   menuExpanded: boolean;
+  menuButtonRef?: React.RefObject<HTMLButtonElement | null>;
   onToggleMenu: () => void;
   onLogout: () => void;
 }
@@ -39,6 +40,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   isAuthenticated,
   showSidebar,
   menuExpanded,
+  menuButtonRef,
   onToggleMenu,
   onLogout,
 }) => {
@@ -101,6 +103,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             {/* Único botón unificado [☰ Menú] en TODOS los tamaños */}
             {showSidebar && (
               <button
+                ref={menuButtonRef}
                 type="button"
                 onClick={onToggleMenu}
                 aria-expanded={menuExpanded}

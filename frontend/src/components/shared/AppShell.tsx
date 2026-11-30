@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Topbar, OrientationBand } from './Navbar';
@@ -97,6 +97,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const routeKey = `${pathname}${searchStr}`;
   const [openDrawerRouteKey, setOpenDrawerRouteKey] = useState<string | null>(null);
   const drawerOpen = !isDesktop && openDrawerRouteKey === routeKey;
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleToggleMenu = () => {
     if (isDesktop) {
@@ -148,6 +149,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         isAuthenticated={isAuthenticated}
         showSidebar={showSidebar}
         menuExpanded={menuExpanded}
+        menuButtonRef={menuButtonRef}
         onToggleMenu={handleToggleMenu}
         onLogout={handleLogout}
       />
@@ -159,8 +161,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             user={user}
             pathname={pathname}
             searchStr={searchStr}
+            isDesktop={isDesktop}
             sidebarOpen={sidebarOpen}
             drawerOpen={drawerOpen}
+            menuButtonRef={menuButtonRef}
             onCloseDrawer={() => setOpenDrawerRouteKey(null)}
             onLogout={handleLogout}
           />
