@@ -2,7 +2,7 @@ $kind: http-request
 name: Update Postulacion Estado Egresado (Sad - RBAC)
 method: PATCH
 url: '{{baseUrl}}/vacantes/postulaciones/{{postulacionId}}/'
-order: 5800
+order: 5600
 auth:
   type: bearer
   credentials:

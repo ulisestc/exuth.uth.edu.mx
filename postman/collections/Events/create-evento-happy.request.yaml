@@ -15,12 +15,12 @@ body:
   type: json
   content: |-
     {
-      "nombre": "Feria de Empleo UTH 2026",
+      "nombre": "Feria de Empleo UTH 2027",
       "tipo_evento": "feria_empleo",
-      "fecha_inicio": "2026-10-15T09:00:00Z",
-      "fecha_fin": "2026-10-15T18:00:00Z",
+      "fecha_inicio": "2027-03-15T09:00:00Z",
+      "fecha_fin": "2027-03-15T18:00:00Z",
       "lugar": "Auditorio Principal UTH",
-      "descripcion": "Feria anual de reclutamiento y empleabilidad para egresados UTH",
+      "descripcion": "Feria institucional de reclutamiento y empleabilidad para egresados UTH",
       "is_active": true
     }
 scripts:

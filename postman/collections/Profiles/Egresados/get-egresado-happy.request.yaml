@@ -1,5 +1,5 @@
 $kind: http-request
-name: Get Egresado (Happy)
+name: Get Egresado (Happy - CV Único y Vigencia 6 Meses)
 method: GET
 url: '{{baseUrl}}/profiles/egresados/{{egresadoId}}/'
 order: 3000
@@ -19,10 +19,14 @@ scripts:
       pm.test("Status code is 200", function () {
           pm.response.to.have.status(200);
       });
-      pm.test("Response has required fields", function () {
+      pm.test("Tiene campos requeridos, folio_bolsa, vigencia_hasta y NO expone documentos_precargados", function () {
           var jsonData = pm.response.json();
           pm.expect(jsonData).to.have.property('id');
+          pm.expect(jsonData).to.have.property('folio_bolsa');
           pm.expect(jsonData).to.have.property('matricula');
           pm.expect(jsonData).to.have.property('curp');
           pm.expect(jsonData).to.have.property('carrera');
+          pm.expect(jsonData).to.have.property('activo_bolsa', true);
+          pm.expect(jsonData).to.have.property('vigencia_hasta');
+          pm.expect(jsonData).to.not.have.property('documentos_precargados');
       });

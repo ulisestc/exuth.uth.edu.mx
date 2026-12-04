@@ -1,5 +1,5 @@
 $kind: http-request
-name: Suspender Empresa por Admin (Happy)
+name: Suspender Acceso Empresa por Admin (Happy)
 method: PATCH
 url: '{{baseUrl}}/profiles/empresas/{{empresaId}}/cambiar_status/'
 order: 7120
@@ -15,7 +15,7 @@ body:
   type: json
   content: |-
     {
-      "status": "suspendida"
+      "status": "rechazada"
     }
 scripts:
   - type: beforeRequest
@@ -25,10 +25,10 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Status 200 - Admin suspende la empresa", function () {
+      pm.test("Status 200 - Admin suspende el acceso empresarial", function () {
           pm.response.to.have.status(200);
       });
-      pm.test("Status de empresa actualizado a suspendida", function () {
+      pm.test("Status de acceso empresarial actualizado a rechazada (Acceso Suspendido)", function () {
           var json = pm.response.json();
-          pm.expect(json.status).to.eql("suspendida");
+          pm.expect(json.status).to.eql("rechazada");
       });

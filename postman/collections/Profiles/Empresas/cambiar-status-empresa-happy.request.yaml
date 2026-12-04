@@ -1,5 +1,5 @@
 $kind: http-request
-name: Cambiar Status Empresa por Admin (Happy)
+name: Reactivar Acceso Empresa por Admin (Happy)
 method: PATCH
 url: '{{baseUrl}}/profiles/empresas/{{empresaId}}/cambiar_status/'
 order: 7200
@@ -25,10 +25,10 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Status 200 - Admin aprueba la empresa", function () {
+      pm.test("Status 200 - Admin reactiva el acceso de la empresa", function () {
           pm.response.to.have.status(200);
       });
-      pm.test("Status de empresa actualizado a aprobada", function () {
+      pm.test("Status de acceso empresarial actualizado a aprobada (Acceso Activo)", function () {
           var json = pm.response.json();
           pm.expect(json.status).to.eql("aprobada");
       });

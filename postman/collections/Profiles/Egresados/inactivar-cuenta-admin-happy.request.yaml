@@ -1,0 +1,35 @@
+$kind: http-request
+name: Inactivar Cuenta Egresado por Admin UTH (Happy)
+method: PATCH
+url: '{{baseUrl}}/profiles/egresados/{{egresadoId}}/cambiar-estado-cuenta/'
+order: 8420
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "activo": false
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("adminAccessToken"));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 200 - Admin UTH inactiva la cuenta del egresado", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Cuenta marcada con activo_bolsa=false y motivo_inactividad=manual", function () {
+          var json = pm.response.json();
+          pm.expect(json.activo_bolsa).to.eql(false);
+          pm.expect(json.motivo_inactividad).to.eql("manual");
+      });

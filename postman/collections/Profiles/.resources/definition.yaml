@@ -1,6 +1,7 @@
 $kind: collection
 name: Profiles
+description: "Perfiles de Egresados (CV único, vigencia y control activo/inactivo), Empresas (control de acceso) y Padrón Escolar."
 variables:
   - key: baseUrl
-    value: 'http://localhost:8000'
+    value: 'http://localhost:8080/api/v1'
     description: Base URL for the EXUTH API

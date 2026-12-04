@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Auto-Reactivación Request Bloqueada - Sad Path (Exclusiva Admin UTH)'
+method: POST
+url: '{{baseUrl}}/auth/reactivate/request/'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "desactivado@test.com"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 403 - Auto-reactivación deshabilitada (exclusiva Admin UTH)", function () {
+          pm.response.to.have.status(403);
+      });
+      pm.test("Indica comunicarse con bolsadetrabajo@uth.edu.mx", function () {
+          const json = pm.response.json();
+          pm.expect(JSON.stringify(json).toLowerCase()).to.include("bolsadetrabajo@uth.edu.mx");
+      });

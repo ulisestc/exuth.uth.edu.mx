@@ -1,3 +1,3 @@
 $kind: collection
-name: 5-Reactivación
-description: 'Endpoints para solicitar y confirmar la reactivación de una cuenta desactivada.'
+name: 5-Reactivación (Exclusiva Admin UTH)
+description: 'Verifica que la auto-reactivación pública esté bloqueada (403 Forbidden) y redirija a Dirección de Vinculación UTH.'

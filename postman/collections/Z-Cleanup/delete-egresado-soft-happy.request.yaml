@@ -1,5 +1,5 @@
 $kind: http-request
-name: Delete Egresado Soft (Happy)
+name: Delete Egresado Soft / Denegar Acceso (Happy)
 method: DELETE
 url: '{{baseUrl}}/profiles/egresados/{{egresadoId}}/'
 order: 5000
@@ -12,7 +12,7 @@ scripts:
   - type: beforeRequest
     language: text/javascript
     code: |-
-      pm.environment.set("accessToken", pm.environment.get("egresadoAccessToken"));
+      pm.environment.set("accessToken", pm.environment.get("adminAccessToken"));
   - type: afterResponse
     language: text/javascript
     code: |-

@@ -1,5 +1,5 @@
 $kind: collection
 name: Auth
-description: "Endpoints de autenticación: registro, login, JWT y reactivación de cuenta."
+description: "Endpoints de autenticación: registro, activación con aviso de privacidad, login con motivos de inactividad, JWT y bloqueo de auto-reactivación."
 variables:
-  baseUrl: http://localhost:8000/api/v1
+  baseUrl: http://localhost:8080/api/v1

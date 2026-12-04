@@ -1,0 +1,30 @@
+$kind: http-request
+name: Cambiar Estado Cuenta por Egresado (Sad - 403 RBAC)
+method: PATCH
+url: '{{baseUrl}}/profiles/egresados/{{egresadoId}}/cambiar-estado-cuenta/'
+order: 8400
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "activo": false
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("egresadoAccessToken"));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 403 - Solo Admin UTH puede activar o inactivar cuentas de egresados", function () {
+          pm.response.to.have.status(403);
+      });

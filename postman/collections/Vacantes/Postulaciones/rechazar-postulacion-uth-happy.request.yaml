@@ -2,7 +2,7 @@ $kind: http-request
 name: Rechazar Postulacion por Admin UTH (Happy)
 method: POST
 url: '{{baseUrl}}/vacantes/postulaciones/{{postulacionId}}/rechazar-uth/'
-order: 5900
+order: 5430
 auth:
   type: bearer
   credentials:

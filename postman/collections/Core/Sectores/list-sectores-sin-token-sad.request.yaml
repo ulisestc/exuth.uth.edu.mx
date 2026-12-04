@@ -1,5 +1,5 @@
 $kind: http-request
-name: List Sectores - Sin Token (Sad)
+name: List Sectores - Lectura Pública Sin Token (Happy)
 method: GET
 url: '{{baseUrl}}/core/sectores/'
 order: 2000
@@ -9,4 +9,6 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Status 401", () => pm.response.to.have.status(401));
+      pm.test("Status 200 - Catálogo público de sectores disponible para registro", () => {
+          pm.response.to.have.status(200);
+      });

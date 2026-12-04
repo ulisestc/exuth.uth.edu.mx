@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Auto-Reactivación Confirm Bloqueada - Sad Path (Exclusiva Admin UTH)'
+method: POST
+url: '{{baseUrl}}/auth/reactivate/confirm/'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "uid": "MQ",
+      "token": "token-invalido"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 403 - Confirmación de auto-reactivación deshabilitada", function () {
+          pm.response.to.have.status(403);
+      });

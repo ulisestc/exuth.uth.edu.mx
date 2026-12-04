@@ -2,7 +2,7 @@ $kind: http-request
 name: Delete Vacante (Happy)
 method: DELETE
 url: '{{baseUrl}}/vacantes/{{vacanteId}}/'
-order: 1000
+order: 2000
 auth:
   type: bearer
   credentials:

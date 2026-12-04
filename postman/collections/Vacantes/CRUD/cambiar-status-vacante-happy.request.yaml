@@ -2,7 +2,7 @@ $kind: http-request
 name: Cambiar Status Vacante por Admin (Happy)
 method: PATCH
 url: '{{baseUrl}}/vacantes/{{vacanteId}}/cambiar_status/'
-order: 7200
+order: 2500
 auth:
   type: bearer
   credentials:

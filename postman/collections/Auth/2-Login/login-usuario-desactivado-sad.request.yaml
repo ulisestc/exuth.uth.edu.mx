@@ -1,5 +1,5 @@
 $kind: http-request
-name: 'Login Usuario Desactivado - Sad Path'
+name: 'Login Usuario Desactivado - Sad Path (403 Motivo e Instrucciones UTH)'
 method: POST
 url: '{{baseUrl}}/auth/jwt/create/'
 order: 4000
@@ -17,11 +17,12 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Status 400 - Usuario desactivado rechazado", function () {
-          pm.response.to.have.status(400);
+      pm.test("Status 403 - Login bloqueado para cuenta inactiva", function () {
+          pm.response.to.have.status(403);
       });
-      pm.test("Response contiene mensaje de cuenta desactivada", function () {
+      pm.test("Incluye motivo_inactividad, titulo y contacto de Bolsa de Trabajo UTH", function () {
           const json = pm.response.json();
-          const responseText = JSON.stringify(json);
-          pm.expect(responseText.toLowerCase()).to.include("desactivad");
+          pm.expect(json).to.have.property("motivo_inactividad");
+          pm.expect(json).to.have.property("titulo");
+          pm.expect(JSON.stringify(json).toLowerCase()).to.include("bolsadetrabajo@uth.edu.mx");
       });

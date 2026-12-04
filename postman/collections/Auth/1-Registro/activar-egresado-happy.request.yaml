@@ -1,0 +1,46 @@
+$kind: http-request
+name: 'Activar Egresado con Aviso de Privacidad - Happy Path'
+method: POST
+url: '{{baseUrl}}/auth/users/activation/'
+order: 6100
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "uid": "{{activationEgresadoUid}}",
+      "token": "{{activationEgresadoToken}}",
+      "acepta_aviso_privacidad": true
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const sendRequest = (req) => new Promise((resolve, reject) => {
+          pm.sendRequest(req, (err, res) => err ? reject(err) : resolve(res));
+      });
+      (async () => {
+          try {
+              const res = await sendRequest("http://localhost:5000/api/messages");
+              const messages = res.json().results || [];
+              const msg = messages.find(m => (m.to || []).includes("egresado@test.com") && /activ/i.test(m.subject || ""));
+              if (msg) {
+                  const bodyRes = await sendRequest("http://localhost:5000/api/messages/" + msg.id + "/plaintext");
+                  const match = bodyRes.text().match(/\/auth\/activate\/([^\/\s]+)\/([^\/\s]+)/);
+                  if (match) {
+                      pm.environment.set("activationEgresadoUid", match[1]);
+                      pm.environment.set("activationEgresadoToken", match[2]);
+                  }
+              }
+          } catch (e) {
+              console.error(e);
+          }
+      })();
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 204 - Cuenta de egresado activada con aviso de privacidad", function () {
+          pm.response.to.have.status(204);
+      });

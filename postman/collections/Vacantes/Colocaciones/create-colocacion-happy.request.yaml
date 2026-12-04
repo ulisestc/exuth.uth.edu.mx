@@ -1,8 +1,8 @@
 $kind: http-request
-name: Create Colocación por Admin (Happy)
+name: Create Colocación en Evento por Admin (Happy)
 method: POST
 url: '{{baseUrl}}/vacantes/colocaciones/'
-order: 1000
+order: 2000
 auth:
   type: bearer
   credentials:
@@ -16,9 +16,9 @@ body:
   content: |-
     {
       "egresado": {{egresadoId}},
-      "vacante": {{vacanteId}},
+      "vacante": null,
       "evento": {{eventoId}},
-      "observaciones": "Colocación registrada manualmente durante la Feria de Empleo UTH 2026"
+      "observaciones": "Colocación registrada manualmente durante la Feria de Empleo UTH"
     }
 scripts:
   - type: beforeRequest

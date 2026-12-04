@@ -1,0 +1,33 @@
+$kind: http-request
+name: Upload Mi CV en PDF (Happy - Documento Único)
+method: PATCH
+url: '{{baseUrl}}/profiles/egresados/me/'
+order: 8270
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: multipart/form-data; boundary=----ExuthCvBoundary
+body:
+  type: text
+  content: "------ExuthCvBoundary\r\nContent-Disposition: form-data; name=\"cv\"; filename=\"CV_Egresado_UTH.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\r\n------ExuthCvBoundary--\r\n"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("egresadoAccessToken"));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 200 - CV cargado exitosamente en el perfil del egresado", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Campo cv contiene ruta PDF y no existe documentos_precargados", function () {
+          var json = pm.response.json();
+          pm.expect(json.cv).to.be.a("string");
+          pm.expect(json.cv).to.include(".pdf");
+          pm.expect(json).to.not.have.property("documentos_precargados");
+      });

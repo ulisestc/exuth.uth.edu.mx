@@ -2,13 +2,17 @@ $kind: http-request
 name: 'DELETE Soft Delete Usuario - Happy Path'
 method: DELETE
 url: '{{baseUrl}}/auth/users/{{userId}}/'
-order: 6000
+order: 4500
 auth:
   type: bearer
   credentials:
     - key: token
       value: '{{accessToken}}'
 scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("egresadoAccessToken"));
   - type: afterResponse
     language: text/javascript
     code: |-

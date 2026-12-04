@@ -1,0 +1,21 @@
+$kind: http-request
+name: Endpoint Multidocumentos Eliminado (Sad - 404 Solo CV)
+method: GET
+url: '{{baseUrl}}/profiles/egresados/me/documentos/'
+order: 8260
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("egresadoAccessToken"));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 404 - El sistema maneja únicamente el CV en PDF (multidocumentos retirado)", function () {
+          pm.response.to.have.status(404);
+      });

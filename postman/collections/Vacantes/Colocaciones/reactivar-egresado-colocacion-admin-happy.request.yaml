@@ -1,0 +1,30 @@
+$kind: http-request
+name: Reactivar Egresado tras Colocación Manual por Admin UTH (Happy)
+method: PATCH
+url: '{{baseUrl}}/profiles/egresados/{{egresadoId}}/cambiar-estado-cuenta/'
+order: 4000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "activo": true
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set("accessToken", pm.environment.get("adminAccessToken"));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 200 - Admin UTH reactiva cuenta del egresado para pruebas de Reports y Cleanup", function () {
+          pm.response.to.have.status(200);
+      });

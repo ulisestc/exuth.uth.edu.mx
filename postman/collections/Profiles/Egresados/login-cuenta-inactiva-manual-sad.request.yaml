@@ -1,0 +1,27 @@
+$kind: http-request
+name: Login Cuenta Inactiva Manual Bloqueado (Sad - 403 Motivo Manual)
+method: POST
+url: '{{baseUrl}}/auth/jwt/create/'
+order: 8440
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "egresado@test.com",
+      "password": "TestPass123!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 403 - Login bloqueado con motivo manual", function () {
+          pm.response.to.have.status(403);
+      });
+      pm.test("Devuelve motivo_inactividad manual e instrucción de contactar a UTH", function () {
+          var json = pm.response.json();
+          pm.expect(json.motivo_inactividad).to.eql("manual");
+          pm.expect(JSON.stringify(json).toLowerCase()).to.include("bolsadetrabajo@uth.edu.mx");
+      });

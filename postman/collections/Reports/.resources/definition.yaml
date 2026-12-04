@@ -1,5 +1,6 @@
 $kind: collection
 name: Reports
+description: "Dashboard institucional e indicadores exportables CACEI / ISO."
 variables:
   - key: baseUrl
-    value: 'http://localhost:8000'
+    value: 'http://localhost:8080/api/v1'

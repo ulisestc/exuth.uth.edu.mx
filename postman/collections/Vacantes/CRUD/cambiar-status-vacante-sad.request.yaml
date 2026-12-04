@@ -2,7 +2,7 @@ $kind: http-request
 name: Cambiar Status Vacante por Empresa (Sad - RBAC)
 method: PATCH
 url: '{{baseUrl}}/vacantes/{{vacanteId}}/cambiar_status/'
-order: 7100
+order: 2400
 auth:
   type: bearer
   credentials:

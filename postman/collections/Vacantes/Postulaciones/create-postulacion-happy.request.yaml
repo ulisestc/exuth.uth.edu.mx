@@ -1,5 +1,5 @@
 $kind: http-request
-name: Create Postulacion (Happy)
+name: Create Postulacion con CV Único (Happy)
 method: POST
 url: '{{baseUrl}}/vacantes/postulaciones/'
 order: 1000
@@ -28,14 +28,16 @@ scripts:
       pm.test("Status 201 - Postulacion creada en revision_uth", function () {
           pm.response.to.have.status(201);
       });
-      pm.test("Tiene id, vacante, egresado y estado inicial revision_uth", function () {
+      pm.test("Expone candidato_cv y estado revision_uth sin campos de multidocumentos", function () {
           var json = pm.response.json();
           pm.expect(json).to.have.property('id');
           pm.expect(json).to.have.property('vacante');
           pm.expect(json).to.have.property('egresado');
+          pm.expect(json).to.have.property('candidato_cv');
           pm.expect(json.estado).to.eql("revision_uth");
+          pm.expect(json).to.not.have.property('incluir_documentos');
+          pm.expect(json).to.not.have.property('candidato_lista_documentos');
       });
       if (pm.response.code === 201) {
           pm.environment.set("postulacionId", pm.response.json().id);
       }
-
