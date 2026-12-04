@@ -18,15 +18,15 @@ class IsOwnerOrReadOnly(permissions.BasePermission):
 
 class IsEmpresaAprobadaOrReadOnly(permissions.BasePermission):
     """
-    Custom permission to only allow approved companies to create or edit objects.
+    Permiso que bloquea operaciones de escritura si el acceso de la empresa fue suspendido.
     """
+    message = "El acceso de tu empresa se encuentra suspendido. Comunícate con la Dirección de Vinculación UTH."
 
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
-            return True  # SAFE METHODS aprobados para todos
+            return True
         if request.user.rol in ['soporte_ti', 'admin_uth'] or request.user.is_superuser:
-            return True  # Usuarios con rol de soporte o admin pueden crear/editar
+            return True
         if not hasattr(request.user, 'empresa'):
             return False
-        # Las empresas registradas pueden operar inmediatamente sin aprobación manual previa
-        return True
+        return request.user.empresa.status == 'aprobada'

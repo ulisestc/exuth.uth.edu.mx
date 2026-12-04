@@ -14,7 +14,6 @@ import {
   Loader2,
   RefreshCw,
   Eye,
-  FolderOpen,
 } from 'lucide-react';
 import {
   Postulacion,
@@ -51,14 +50,14 @@ type FilterEstado = 'revision_uth' | 'enviada_empresa' | 'Aceptada' | 'rechazada
 
 const NOTAS_SUGERIDAS_TURNAR = [
   'Candidato validado por Dirección de Vinculación UTH — Perfil afín a la vacante.',
-  'Egresado titulado con competencias técnicas y expediente verificado.',
+  'Egresado titulado con competencias técnicas y CV verificado.',
   'Candidato recomendado para entrevista técnica por perfil académico.',
 ];
 
 const NOTAS_SUGERIDAS_RECHAZAR = [
   'Perfil académico no compatible con el área requerida por la vacante.',
   'Currículum Vitae incompleto o requiere actualización de datos de contacto.',
-  'No adjuntó la documentación solicitada por la organización.',
+  'Experiencia o competencias técnicas aún por debajo del perfil requerido.',
 ];
 
 export default function PostulacionesFiltro({ token, onStatsChange }: PostulacionesFiltroProps) {
@@ -73,9 +72,6 @@ export default function PostulacionesFiltro({ token, onStatsChange }: Postulacio
     egresadoId: number;
     candidatoNombre: string;
     matricula?: string;
-    tipo: 'cv' | 'documentos';
-    docId?: number | null;
-    docNombre?: string;
   } | null>(null);
 
   // Modal para agregar notas UTH al turnar o descartar
@@ -335,37 +331,11 @@ export default function PostulacionesFiltro({ token, onStatsChange }: Postulacio
                           egresadoId: p.egresado,
                           candidatoNombre: p.candidato_nombre || 'Egresado',
                           matricula: p.candidato_matricula,
-                          tipo: 'cv',
                         })
                       }
                     >
                       Ver CV en Línea
                     </Button>
-
-                    {/* Documentos Adicionales si existen */}
-                    {p.candidato_lista_documentos && p.candidato_lista_documentos.length > 0 &&
-                      p.candidato_lista_documentos.map((doc) => (
-                        <Button
-                          key={doc.id || doc.nombre}
-                          variant="pearl"
-                          size="sm"
-                          fullWidth
-                          icon={<FolderOpen className="size-3.5 text-wine shrink-0" />}
-                          onClick={() =>
-                            setViewingCv({
-                              egresadoId: p.egresado,
-                              candidatoNombre: p.candidato_nombre || 'Egresado',
-                              matricula: p.candidato_matricula,
-                              tipo: 'documentos',
-                              docId: doc.id,
-                              docNombre: doc.nombre,
-                            })
-                          }
-                          title={`Ver documento: ${doc.nombre}`}
-                        >
-                          <span className="truncate max-w-[140px]">{doc.nombre}</span>
-                        </Button>
-                      ))}
 
                     <Button
                       variant="pearl"
@@ -493,15 +463,12 @@ export default function PostulacionesFiltro({ token, onStatsChange }: Postulacio
         )}
       </Modal>
 
-      {/* Modal Visor Interactivo de CV o Documentos */}
+      {/* Modal Visor Interactivo de CV */}
       {viewingCv && (
         <CvViewerModal
           egresadoId={viewingCv.egresadoId}
           candidatoNombre={viewingCv.candidatoNombre}
           matricula={viewingCv.matricula}
-          tipo={viewingCv.tipo}
-          docId={viewingCv.docId}
-          docNombre={viewingCv.docNombre}
           token={token}
           onClose={() => setViewingCv(null)}
         />

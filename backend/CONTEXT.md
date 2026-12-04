@@ -53,10 +53,10 @@ Plataforma web transaccional institucional de Bolsa de Trabajo de la Universidad
   * **Módulo de Padrón de Egresados (`profiles/`):** Modelo `PadronEgresado` (78 columnas) y endpoint de importación masiva `POST /api/v1/profiles/padron/importar/` con *upsert* por matrícula y validación complementaria `PATCH /api/v1/profiles/egresados/{id}/verificar-padron/`.
   * **Módulo de Reportes e Inteligencia de Negocios (`reports/`):** Dashboard analítico `GET /api/v1/reports/dashboard/` (tasa de colocación, vacantes vigentes, egresados colocados) y 5 reportes tabulares (`egresados`, `vacantes`, `postulaciones`, `colocaciones`, `empresas`) con exportación a JSON, Excel (`openpyxl`) y PDF (`reportlab`).
   * **Ajuste de Flujo de Postulación:** Implementación del filtro institucional UTH (Opción B) y endpoints de moderación.
-  * **Streaming Seguro de Documentos:** Endpoints protegidos `GET /api/v1/profiles/egresados/{id}/cv/` y `/documentos/` con `FileResponse` y `Content-Disposition`.
+  * **Streaming Seguro de Currículum (CV Único):** Endpoints protegidos `GET /api/v1/profiles/egresados/{id}/cv/` y `GET / DELETE /api/v1/profiles/egresados/me/cv/` con `FileResponse` y `Content-Disposition`.
 * **Infraestructura de Pruebas:**
-  * **Caja Blanca (Unitarias):** 47 pruebas automatizadas en Django (`python manage.py test`), 100% pasando.
-  * **Caja Negra (Postman):** 129 peticiones HTTP en `/postman/collections/` (63 Happy Paths y 66 Sad Paths).
+  * **Caja Blanca (Unitarias):** Suite automatizada completa en Django (`python manage.py test`), 100% pasando.
+  * **Caja Negra (Postman):** Colección completa de peticiones HTTP en `/postman/collections/` (Happy Paths y Sad Paths).
 
 ## 5. Arquitectura del Motor de Importación (Fase 4)
 

@@ -127,14 +127,8 @@ class PostulacionSerializer(serializers.ModelSerializer):
     candidato_nivel_estudios = serializers.ReadOnlyField(source='egresado.nivel_estudios')
     candidato_matricula = serializers.ReadOnlyField(source='egresado.matricula')
     candidato_cv = serializers.SerializerMethodField()
-    candidato_lista_documentos = serializers.SerializerMethodField()
     candidato_habilidades = serializers.ReadOnlyField(source='egresado.habilidades')
     candidato_domicilio = serializers.ReadOnlyField(source='egresado.domicilio')
-    documentos_ids = serializers.ListField(
-        child=serializers.IntegerField(),
-        write_only=True,
-        required=False
-    )
 
     def get_candidato_nombre(self, obj):
         if obj.egresado and obj.egresado.user:
@@ -150,30 +144,10 @@ class PostulacionSerializer(serializers.ModelSerializer):
             return obj.egresado.cv.url
         return None
 
-    def get_candidato_lista_documentos(self, obj):
-        if not getattr(obj, 'incluir_documentos', True):
-            return []
-        import os
-        request = self.context.get('request')
-        adjuntos = list(obj.documentos_adjuntos.all()) if obj.pk else []
-        if not adjuntos and obj.egresado:
-            adjuntos = list(obj.egresado.documentos_precargados.all())
-        result = []
-        for d in adjuntos:
-            if d.archivo:
-                url = request.build_absolute_uri(d.archivo.url) if request else d.archivo.url
-                result.append({
-                    'id': d.id,
-                    'nombre': d.nombre,
-                    'archivo_nombre': os.path.basename(d.archivo.name),
-                    'url': url,
-                })
-        return result
-
     class Meta:
         model = Postulacion
         fields = '__all__'
-        read_only_fields = ['id', 'egresado', 'fecha_postulacion', 'estado', 'documentos_adjuntos'] # campos blindados (seguridad) 
+        read_only_fields = ['id', 'egresado', 'fecha_postulacion', 'estado']  # campos blindados (seguridad) 
 
 class PostulacionEstadoSerializer(serializers.ModelSerializer):
     class Meta:

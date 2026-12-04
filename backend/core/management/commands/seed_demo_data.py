@@ -6,7 +6,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from core.models import Giro, Sector, AreaEstudio, Carrera, Idioma
-from profiles.models import Egresado, DocumentoEgresado, Empresa, PadronEgresado
+from profiles.models import Egresado, Empresa, PadronEgresado
 from vacantes.models import Vacante, RequisitoIdioma, Postulacion, Colocacion
 from events.models import Evento
 
@@ -261,11 +261,9 @@ class Command(BaseCommand):
         import shutil
         from django.conf import settings
 
-        # Preparar plantilla PDF válida para los egresados de demostración
+        # Preparar plantilla PDF válida para el CV de los egresados de demostración
         cvs_dir = os.path.join(settings.MEDIA_ROOT, 'egresados', 'cvs')
-        docs_dir = os.path.join(settings.MEDIA_ROOT, 'egresados', 'docs')
         os.makedirs(cvs_dir, exist_ok=True)
-        os.makedirs(docs_dir, exist_ok=True)
 
         template_pdf_candidates = [
             os.path.join(settings.MEDIA_ROOT, 'egresados', 'cvs', 'Aaron_Ulises_Torres_Corte_CV.pdf'),
@@ -298,6 +296,7 @@ class Command(BaseCommand):
                 }
             )
 
+            es_colocado = bool(egd['colocado'])
             u_eg, _ = User.objects.get_or_create(
                 email=egd['email'],
                 defaults={
@@ -305,11 +304,14 @@ class Command(BaseCommand):
                     'apellido_paterno': egd['paterno'],
                     'apellido_materno': egd['materno'],
                     'rol': 'egresado',
-                    'is_active': True,
+                    'is_active': not es_colocado,
+                    'deactivated_at': timezone.now() if es_colocado else None,
                     'acepta_aviso_privacidad': True,
                     'fecha_aviso_privacidad': timezone.now()
                 }
             )
+            u_eg.is_active = not es_colocado
+            u_eg.deactivated_at = timezone.now() if es_colocado else None
             u_eg.set_password(password_comun)
             u_eg.save()
 
@@ -330,7 +332,9 @@ class Command(BaseCommand):
                 'nivel_estudios': egd['nivel'],
                 'genero': egd['genero'],
                 'habilidades': 'Python, Django REST Framework, React, PostgreSQL, Docker, Git',
-                'colocado': egd['colocado'],
+                'colocado': es_colocado,
+                'activo_bolsa': not es_colocado,
+                'motivo_inactividad': 'colocado' if es_colocado else None,
                 'es_verificado_padron': egd['verificado'],
             }
             if cv_rel_path:
@@ -340,25 +344,6 @@ class Command(BaseCommand):
                 user=u_eg,
                 defaults=eg_defaults
             )
-            if template_pdf_path and egd['matricula'] in ('20260001', '20260002', '20260003'):
-                eg_profile.documentos_precargados.all().delete()
-                doc1_filename = f"Titulo_Cedula_{egd['matricula']}.pdf"
-                doc1_dest = os.path.join(docs_dir, doc1_filename)
-                shutil.copyfile(template_pdf_path, doc1_dest)
-                DocumentoEgresado.objects.create(
-                    egresado=eg_profile,
-                    nombre='Título Profesional y Cédula',
-                    archivo=f"egresados/docs/{doc1_filename}"
-                )
-
-                doc2_filename = f"Identificacion_INE_CURP_{egd['matricula']}.pdf"
-                doc2_dest = os.path.join(docs_dir, doc2_filename)
-                shutil.copyfile(template_pdf_path, doc2_dest)
-                DocumentoEgresado.objects.create(
-                    egresado=eg_profile,
-                    nombre='INE, CURP y Constancia Fiscal (RFC)',
-                    archivo=f"egresados/docs/{doc2_filename}"
-                )
 
             egresados_dict[egd['matricula']] = eg_profile
             self.stdout.write(self.style.SUCCESS(f"-> Egresado creado: {egd['nombres']} {egd['paterno']} [{egd['matricula']}]"))

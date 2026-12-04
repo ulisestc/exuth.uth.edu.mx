@@ -19,9 +19,9 @@ TEMP_MEDIA_ROOT = tempfile.mkdtemp()
 class ProfilesE2ETests(APITestCase):
     """
     Suite de Pruebas Unitarias completas para la App 'profiles':
-    - Creación y edición de perfiles Egresado y Empresa con campos actualizados (Fases 1 y 2).
-    - Carga de archivos binarios (CV a 'egresados/cvs' y Documentos a 'egresados/docs').
-    - Filtros anti-fantasmas y Soft Delete en cascada.
+    - Creación y edición de perfiles Egresado y Empresa con campos actualizados.
+    - Carga, consulta y eliminación de archivo único de CV en PDF ('egresados/cvs') y ausencia de multidocumentos.
+    - Filtros anti-fantasmas, control activo/inactivo de 6 meses y Soft Delete.
     - Seguridad de autorización horizontal (IsOwnerOrReadOnly / RBAC).
     """
 
@@ -65,10 +65,9 @@ class ProfilesE2ETests(APITestCase):
 
         self.client_anon = APIClient()
 
-    def test_crear_perfil_egresado_con_cv_y_documentos_multipart(self):
-        """HAPPY PATH: Subida binaria multipart de CV (a egresados/cvs) y documentos adicionales pre-cargados."""
+    def test_crear_perfil_egresado_con_cv_unico_y_sin_multidocumentos(self):
+        """HAPPY/SAD PATH: Subida multipart de CV único, descarga/eliminación en /me/cv/ y 404 en antiguos endpoints de multidocumentos."""
         cv_falso = SimpleUploadedFile("curriculum.pdf", b"%PDF-1.4 archivo_binario_cv", content_type="application/pdf")
-        doc_falso = SimpleUploadedFile("titulo.pdf", b"%PDF-1.4 archivo_binario_doc", content_type="application/pdf")
 
         payload = {
             "user": self.user_egresado_1.id,
@@ -86,19 +85,51 @@ class ProfilesE2ETests(APITestCase):
         response = self.client_e1.post('/api/v1/profiles/egresados/', payload, format='multipart')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Egresado.objects.count(), 1)
+        self.assertNotIn('documentos_precargados', response.data)
 
         egresado = Egresado.objects.first()
         self.assertIn("egresados/cvs", egresado.cv.name)
 
-        # Cargar documento adicional pre-cargado
-        doc_payload = {
-            "nombre": "Título y Cédula Profesional",
-            "archivo": doc_falso
+        # Consultar /me/cv/ (descarga en línea) -> 200 PDF
+        res_me_cv = self.client_e1.get('/api/v1/profiles/egresados/me/cv/')
+        self.assertEqual(res_me_cv.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_me_cv['Content-Type'], 'application/pdf')
+
+        # Endpoints antiguos de multidocumentos ya no existen -> 404
+        res_me_docs = self.client_e1.get('/api/v1/profiles/egresados/me/documentos/')
+        self.assertEqual(res_me_docs.status_code, status.HTTP_404_NOT_FOUND)
+        res_id_docs = self.client_e1.get(f'/api/v1/profiles/egresados/{egresado.id}/documentos/')
+        self.assertEqual(res_id_docs.status_code, status.HTTP_404_NOT_FOUND)
+
+        # Eliminar CV en /me/cv/ -> 200 y posterior consulta devuelve 404
+        res_del_cv = self.client_e1.delete('/api/v1/profiles/egresados/me/cv/')
+        self.assertEqual(res_del_cv.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client_e1.get('/api/v1/profiles/egresados/me/cv/').status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_rbac_rol_invalido_y_duplicado_en_creacion_perfiles(self):
+        """SAD PATH / RBAC: Rol cruzado recibe 403 y crear segundo perfil OneToOne recibe 400."""
+        # Empresa intenta crear perfil de Egresado -> 403
+        res_rol_eg = self.client_emp.post('/api/v1/profiles/egresados/', {"matricula": "X1"})
+        self.assertEqual(res_rol_eg.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Egresado intenta crear perfil de Empresa -> 403
+        res_rol_emp = self.client_e1.post('/api/v1/profiles/empresas/', {"nombre": "Fake SA"})
+        self.assertEqual(res_rol_emp.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Crear perfil válido de Egresado y luego intentar duplicar OneToOne -> 400
+        base_eg = {
+            "matricula": "2026111",
+            "curp": "DUPL11111111111111",
+            "telefono_celular": "2221112233",
+            "domicilio": "Calle 1",
+            "genero": "M",
+            "carrera": self.carrera.id,
+            "nivel_estudios": "ING_LIC",
+            "habilidades": "Python",
         }
-        res_doc = self.client_e1.post('/api/v1/profiles/egresados/me/documentos/', doc_payload, format='multipart')
-        self.assertEqual(res_doc.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(egresado.documentos_precargados.count(), 1)
-        self.assertIn("egresados/docs", egresado.documentos_precargados.first().archivo.name)
+        self.assertEqual(self.client_e1.post('/api/v1/profiles/egresados/', base_eg).status_code, status.HTTP_201_CREATED)
+        dup_eg = {**base_eg, "matricula": "2026222", "curp": "DUPL22222222222222"}
+        self.assertEqual(self.client_e1.post('/api/v1/profiles/egresados/', dup_eg).status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_crear_perfil_empresa(self):
         """HAPPY PATH: Creación de perfil de Empresa con campos requeridos actualizados."""

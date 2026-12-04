@@ -174,13 +174,6 @@ export async function fetchCarreras(): Promise<Carrera[]> {
   }
 }
 
-export interface DocumentoAdjuntoPostulacion {
-  id: number;
-  nombre: string;
-  archivo_nombre: string;
-  url: string;
-}
-
 export interface Postulacion {
   id: number;
   vacante: number;
@@ -192,7 +185,6 @@ export interface Postulacion {
   fecha_postulacion: string;
   estado: 'revision_uth' | 'rechazada_uth' | 'enviada_empresa' | 'Aceptada' | 'Rechazada';
   notas_uth?: string | null;
-  incluir_documentos?: boolean;
   candidato_nombre?: string;
   candidato_email?: string;
   candidato_telefono?: string | null;
@@ -200,7 +192,6 @@ export interface Postulacion {
   candidato_nivel_estudios?: string;
   candidato_matricula?: string;
   candidato_cv?: string | null;
-  candidato_lista_documentos?: DocumentoAdjuntoPostulacion[];
   candidato_habilidades?: string;
   candidato_domicilio?: string;
 }
@@ -236,29 +227,17 @@ export async function fetchMisPostulaciones(accessToken: string): Promise<Postul
 }
 
 export async function crearPostulacion(
-  vacanteId: number, 
+  vacanteId: number,
   accessToken: string,
-  options?: {
-    incluir_documentos?: boolean;
-    documentos_ids?: number[];
-  }
 ): Promise<{ success: boolean; data?: Postulacion; error?: string }> {
   try {
-    const payload: Record<string, any> = { vacante: vacanteId };
-    if (options?.incluir_documentos !== undefined) {
-      payload.incluir_documentos = options.incluir_documentos;
-    }
-    if (options?.documentos_ids !== undefined) {
-      payload.documentos_ids = options.documentos_ids;
-    }
-
     const res = await fetch(`${API_BASE_URL}/vacantes/postulaciones/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${accessToken}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ vacante: vacanteId }),
     });
 
     const data = await res.json();
@@ -353,14 +332,6 @@ export async function fetchSectores(): Promise<Sector[]> {
   }
 }
 
-export interface DocumentoPrecargadoItem {
-  id: number;
-  nombre: string;
-  archivo: string;
-  archivo_nombre: string;
-  fecha_subida: string;
-}
-
 export type MotivoInactividadEgresado = 'colocado' | 'vencimiento' | 'manual' | 'acceso_denegado';
 
 export interface EgresadoProfile {
@@ -385,7 +356,6 @@ export interface EgresadoProfile {
   genero: 'M' | 'F' | 'O';
   capacidades_especiales: string | null;
   habilidades: string;
-  documentos_precargados?: DocumentoPrecargadoItem[];
   colocado: boolean;
   es_verificado_padron: boolean;
   activo_bolsa?: boolean;
@@ -527,91 +497,6 @@ export async function downloadMiCv(token: string, filename = 'Curriculum_UTH.pdf
     return true;
   } catch (error) {
     console.error('Error downloading CV:', error);
-    return false;
-  }
-}
-
-export async function uploadMisDocumentos(
-  token: string,
-  file: File,
-  nombreDocumento?: string
-): Promise<{ success: boolean; profile?: EgresadoProfile; error?: string }> {
-  try {
-    const formData = new FormData();
-    formData.append('archivo', file);
-    if (nombreDocumento && nombreDocumento.trim()) {
-      formData.append('nombre', nombreDocumento.trim());
-    }
-
-    const res = await fetch(`${API_BASE_URL}/profiles/egresados/me/documentos/`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      const errorMsg = data.archivo?.[0] || data.documentos?.[0] || data.detail || 'Error al subir los documentos adicionales.';
-      return { success: false, error: errorMsg };
-    }
-
-    return { success: true, profile: data };
-  } catch (error: any) {
-    console.error('Error uploading documentos:', error);
-    return { success: false, error: error.message || 'Error de conexión al subir el archivo.' };
-  }
-}
-
-export async function deleteMisDocumentos(
-  token: string,
-  docId?: number
-): Promise<{ success: boolean; profile?: EgresadoProfile; error?: string }> {
-  try {
-    const query = docId ? `?doc_id=${docId}` : '';
-    const res = await fetch(`${API_BASE_URL}/profiles/egresados/me/documentos/${query}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      return { success: false, error: data.detail || 'Error al eliminar el documento.' };
-    }
-    return { success: true, profile: data.id ? data : undefined };
-  } catch (error: any) {
-    console.error('Error deleting documentos:', error);
-    return { success: false, error: error.message || 'Error de conexión al eliminar el documento.' };
-  }
-}
-
-export async function downloadMisDocumentos(
-  token: string,
-  filename = 'Documentos_Empleo_UTH.pdf',
-  docId?: number
-): Promise<boolean> {
-  try {
-    const query = docId ? `?doc_id=${docId}` : '';
-    const res = await fetch(`${API_BASE_URL}/profiles/egresados/me/documentos/${query}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
-    if (!res.ok) return false;
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-    return true;
-  } catch (error) {
-    console.error('Error downloading documentos:', error);
     return false;
   }
 }
@@ -1083,39 +968,6 @@ export async function downloadCvCandidato(
     return true;
   } catch (error) {
     console.error('Error downloading candidate CV:', error);
-    return false;
-  }
-}
-
-export async function downloadDocumentosCandidato(
-  accessToken: string,
-  egresadoId: number,
-  nombreArchivo?: string
-): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/profiles/egresados/${egresadoId}/documentos/`, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    });
-
-    if (!res.ok) {
-      console.error(`Error downloading candidate documentos: HTTP ${res.status}`);
-      return false;
-    }
-
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nombreArchivo || `Documentos_Candidato_${egresadoId}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-    return true;
-  } catch (error) {
-    console.error('Error downloading candidate documentos:', error);
     return false;
   }
 }

@@ -12,8 +12,8 @@ from django.db.models import Count, Q
 class VacanteViewSet(viewsets.ModelViewSet):
     queryset = Vacante.objects.all()
     serializer_class = VacanteSerializer
-    # Acceso estrictamente autenticado; la autoria de escritura se valida por objeto.
-    permission_classes = [permissions.IsAuthenticated, IsEmpresaAuthorOrReadOnly]
+    # Acceso estrictamente autenticado; empresas con acceso suspendido no pueden crear ni modificar vacantes.
+    permission_classes = [permissions.IsAuthenticated, IsEmpresaAprobadaOrReadOnly, IsEmpresaAuthorOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -53,7 +53,9 @@ class VacanteViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         if not hasattr(self.request.user, 'empresa'):
-            raise PermissionDenied("Solo las empresas registradas pueden crear vacantes desde la API. Los administradores deben usar el panel interno de Django.")       
+            raise PermissionDenied("Solo las empresas registradas pueden crear vacantes desde la API. Los administradores deben usar el panel interno de Django.")
+        if self.request.user.empresa.status != 'aprobada':
+            raise PermissionDenied("El acceso de tu empresa se encuentra suspendido. Comunícate con la Dirección de Vinculación UTH.")
         # Asignar la empresa del usuario autenticado al crear una vacante
         serializer.save(empresa=self.request.user.empresa)
 
@@ -148,25 +150,14 @@ class PostulacionViewSet(viewsets.ModelViewSet):
             if not egresado.cv:
                 raise exceptions.ValidationError("Debes subir tu Currículum Vitae en formato PDF en tu expediente antes de postularte a una vacante.")
             vacante = serializer.validated_data.get('vacante')
-            documentos_ids = serializer.validated_data.pop('documentos_ids', None)
             if Postulacion.objects.filter(vacante=vacante, egresado=egresado).exists():
-                raise exceptions.ValidationError("Ya te has postulado a esta vacante.") #400
-
-            incluir_docs = serializer.validated_data.get('incluir_documentos', True)
-            if documentos_ids is not None and len(documentos_ids) == 0:
-                incluir_docs = False
+                raise exceptions.ValidationError("Ya te has postulado a esta vacante.")  # 400
 
             # Nace automáticamente con estado 'revision_uth'
-            postulacion = serializer.save(
+            serializer.save(
                 egresado=egresado,
                 estado='revision_uth',
-                incluir_documentos=incluir_docs
             )
-            if documentos_ids is not None:
-                docs_validos = egresado.documentos_precargados.filter(id__in=documentos_ids)
-                postulacion.documentos_adjuntos.set(docs_validos)
-            elif incluir_docs:
-                postulacion.documentos_adjuntos.set(egresado.documentos_precargados.all())
         else:
             raise exceptions.PermissionDenied("Solo los egresados pueden crear postulaciones.") #403
     
@@ -259,6 +250,12 @@ class ColocacionViewSet(viewsets.ModelViewSet):
             return Colocacion.objects.filter(egresado=user.egresado)
             
         return Colocacion.objects.none()
+
+    def create(self, request, *args, **kwargs):
+        user = request.user
+        if user.rol not in ['admin_uth', 'soporte_ti', 'empresa'] and not user.is_superuser:
+            raise PermissionDenied("Tu rol no tiene permisos para registrar colocaciones laborales.")
+        return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         """

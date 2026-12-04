@@ -147,7 +147,7 @@ class VacantesUnitTestSuite(APITestCase):
         self.assertIn("sueldo", str(response.data))
 
     def test_happy_postulacion_egresado(self):
-        """HAPPY PATH: Egresado se postula correctamente a una vacante."""
+        """HAPPY PATH: Egresado se postula únicamente con su CV y no existen campos de multidocumentos."""
         vacante = Vacante.objects.create(
             empresa=self.empresa, area_estudio=self.area, titulo="Dev QA",
             tipo_contratacion="tiempo_completo", modalidad="presencial",
@@ -157,6 +157,55 @@ class VacantesUnitTestSuite(APITestCase):
         response = self.client_egresado.post('/api/v1/vacantes/postulaciones/', {"vacante": vacante.id})
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Postulacion.objects.count(), 1)
+        self.assertIn('candidato_cv', response.data)
+        self.assertNotIn('incluir_documentos', response.data)
+        self.assertNotIn('documentos_adjuntos', response.data)
+        self.assertNotIn('candidato_lista_documentos', response.data)
+
+    def test_sad_path_empresa_acceso_suspendido_no_puede_crear_vacante(self):
+        """SAD/HAPPY PATH: Empresa con acceso suspendido ('rechazada') recibe 403 al crear vacante; al reactivar acceso ('aprobada') recibe 201."""
+        payload = {
+            "titulo": "Ingeniero QA Automatización",
+            "tipo_contratacion": "tiempo_completo",
+            "modalidad": "presencial",
+            "num_candidatos": 1,
+            "horario_trabajo": "9:00 a 18:00",
+            "nivel_estudios": "ING_LIC",
+            "experiencia": "1 año",
+            "conocimientos": "Selenium, Pytest",
+            "habilidades": "Pruebas E2E",
+            "actitudes": "Detalle",
+            "responsabilidades": "Automatización QA",
+            "sueldo_minimo": "12000.00",
+            "sueldo_maximo": "16000.00",
+            "prestaciones": "Prestaciones de ley",
+            "documentos_requeridos": "CV",
+            "persona_contacto": "Carlos Ruiz",
+            "area_estudio": self.area.id,
+            "idiomas": [],
+        }
+
+        # Admin suspende el acceso de la empresa
+        res_susp = self.client_admin.patch(
+            f'/api/v1/profiles/empresas/{self.empresa.id}/cambiar_status/',
+            {'status': 'rechazada'},
+            format='json',
+        )
+        self.assertEqual(res_susp.status_code, status.HTTP_200_OK)
+
+        # Empresa suspendida intenta publicar vacante -> 403 Forbidden
+        res_forb = self.client_empresa.post('/api/v1/vacantes/', payload, format='json')
+        self.assertEqual(res_forb.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Admin reactiva el acceso de la empresa -> 200 OK y ahora puede publicar (201)
+        res_react = self.client_admin.patch(
+            f'/api/v1/profiles/empresas/{self.empresa.id}/cambiar_status/',
+            {'status': 'aprobada'},
+            format='json',
+        )
+        self.assertEqual(res_react.status_code, status.HTTP_200_OK)
+        res_ok = self.client_empresa.post('/api/v1/vacantes/', payload, format='json')
+        self.assertEqual(res_ok.status_code, status.HTTP_201_CREATED)
 
     def test_sad_path_postulacion_duplicada(self):
         """SAD PATH: Egresado intenta postularse 2 veces a la misma vacante -> 400 Bad Request."""

@@ -1,38 +1,21 @@
-import os
 from rest_framework import serializers
-from .models import Egresado, DocumentoEgresado, Empresa, PadronEgresado
-
-
-class DocumentoEgresadoSerializer(serializers.ModelSerializer):
-    archivo_nombre = serializers.SerializerMethodField()
-
-    class Meta:
-        model = DocumentoEgresado
-        fields = ['id', 'nombre', 'archivo', 'archivo_nombre', 'fecha_subida']
-        read_only_fields = ['id', 'fecha_subida']
-
-    def get_archivo_nombre(self, obj):
-        if obj.archivo:
-            return os.path.basename(obj.archivo.name)
-        return ''
+from .models import Egresado, Empresa, PadronEgresado
 
 
 class EgresadoSerializer(serializers.ModelSerializer):
-    documentos_precargados = DocumentoEgresadoSerializer(many=True, read_only=True)
-
     class Meta:
         model = Egresado
         fields = [
             'id', 'user', 'folio_bolsa', 'matricula', 'curp', 'cv', 'carrera',
             'telefono_celular', 'telefono_casa', 'domicilio',
             'nivel_estudios', 'genero', 'capacidades_especiales',
-            'habilidades', 'documentos_precargados',
+            'habilidades',
             'colocado', 'es_verificado_padron',
             'activo_bolsa', 'motivo_inactividad', 'vigencia_hasta',
         ]
         read_only_fields = [
             'id', 'user', 'folio_bolsa', 'colocado', 'es_verificado_padron',
-            'documentos_precargados', 'activo_bolsa', 'motivo_inactividad', 'vigencia_hasta',
+            'activo_bolsa', 'motivo_inactividad', 'vigencia_hasta',
         ]
 
     def to_representation(self, instance):

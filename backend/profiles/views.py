@@ -2,9 +2,9 @@ import os
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from django.http import FileResponse
-from .models import Egresado, DocumentoEgresado, Empresa, PadronEgresado
+from .models import Egresado, Empresa, PadronEgresado
 from .serializers import (
-    EgresadoSerializer, DocumentoEgresadoSerializer, EmpresaSerializer, EmpresaStatusSerializer,
+    EgresadoSerializer, EmpresaSerializer, EmpresaStatusSerializer,
     PadronEgresadoSerializer
 )
 from .permissions import IsOwnerOrReadOnly
@@ -41,9 +41,9 @@ class EgresadoViewSet(viewsets.ModelViewSet):
     ordering = ['-id']
 
     def create(self, request, *args, **kwargs):
-        if hasattr(request.user, 'egresado'):
-            serializer = self.get_serializer(request.user.egresado)
-            return Response(serializer.data, status=status.HTTP_200_OK)
+        user = request.user
+        if user.rol not in ['egresado', 'soporte_ti', 'admin_uth'] and not user.is_superuser:
+            raise PermissionDenied("Tu cuenta no tiene rol de Egresado para crear este perfil.")
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
@@ -62,10 +62,7 @@ class EgresadoViewSet(viewsets.ModelViewSet):
         serializer.save(user=user, es_verificado_padron=existe_en_padron)
 
     def get_queryset(self):
-        qs = (
-            Egresado.objects.select_related('user', 'carrera')
-            .prefetch_related('documentos_precargados')
-        )
+        qs = Egresado.objects.select_related('user', 'carrera')
         user = self.request.user
         if user.is_authenticated and (getattr(user, 'rol', None) in ['admin_uth', 'soporte_ti'] or user.is_superuser):
             return qs.all()
@@ -94,9 +91,6 @@ class EgresadoViewSet(viewsets.ModelViewSet):
             if user_updated:
                 user.save()
 
-            uploaded_doc = request.FILES.get('documentos')
-            nombre_doc = request.data.get('nombre_documento', '').strip()
-
             serializer = self.get_serializer(egresado, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
             egresado = serializer.save()
@@ -106,16 +100,6 @@ class EgresadoViewSet(viewsets.ModelViewSet):
                 if PadronEgresado.objects.filter(matricula__iexact=egresado.matricula.strip()).exists():
                     egresado.es_verificado_padron = True
                     egresado.save(update_fields=['es_verificado_padron'])
-
-            if uploaded_doc:
-                if not nombre_doc:
-                    raw_name = os.path.splitext(os.path.basename(uploaded_doc.name))[0]
-                    nombre_doc = raw_name.replace('_', ' ').strip() or "Documento Adicional"
-                DocumentoEgresado.objects.create(
-                    egresado=egresado,
-                    nombre=nombre_doc[:150],
-                    archivo=uploaded_doc
-                )
 
             return Response(self.get_serializer(egresado).data)
 
@@ -142,65 +126,6 @@ class EgresadoViewSet(viewsets.ModelViewSet):
             if egresado.cv:
                 egresado.cv.delete(save=True)
             return Response({"detail": "Currículum eliminado correctamente."}, status=status.HTTP_200_OK)
-
-    @action(detail=False, methods=['get', 'post', 'delete'], url_path='me/documentos', permission_classes=[IsAuthenticated])
-    def me_documentos(self, request):
-        """Sube, descarga o elimina documentos adicionales pre-cargados del egresado autenticado."""
-        if not hasattr(request.user, 'egresado'):
-            raise NotFound("No cuentas con un perfil de egresado registrado.")
-
-        egresado = request.user.egresado
-        doc_id = request.query_params.get('doc_id')
-
-        if request.method == 'POST':
-            archivo_subido = request.FILES.get('archivo') or request.FILES.get('documentos')
-            if not archivo_subido:
-                raise ValidationError({"detail": "Debes adjuntar un archivo PDF válido."})
-            nombre_doc = request.data.get('nombre', '').strip() or request.data.get('nombre_documento', '').strip()
-            if not nombre_doc:
-                raw_name = os.path.splitext(os.path.basename(archivo_subido.name))[0]
-                nombre_doc = raw_name.replace('_', ' ').strip() or "Documento Adicional"
-
-            DocumentoEgresado.objects.create(
-                egresado=egresado,
-                nombre=nombre_doc[:150],
-                archivo=archivo_subido
-            )
-            return Response(self.get_serializer(egresado).data, status=status.HTTP_201_CREATED)
-
-        elif request.method == 'GET':
-            target_file = None
-            if doc_id:
-                doc_obj = egresado.documentos_precargados.filter(id=doc_id).first()
-                if not doc_obj or not doc_obj.archivo:
-                    raise NotFound("El documento solicitado no existe.")
-                target_file = doc_obj.archivo
-            else:
-                latest_doc = egresado.documentos_precargados.first()
-                if latest_doc and latest_doc.archivo:
-                    target_file = latest_doc.archivo
-
-            if not target_file:
-                raise NotFound("No cuentas con documentos adicionales cargados.")
-            try:
-                archivo = target_file.open('rb')
-                response = FileResponse(archivo, content_type='application/pdf')
-                nombre_archivo = os.path.basename(target_file.name)
-                response['Content-Disposition'] = f'inline; filename="{nombre_archivo}"'
-                return response
-            except FileNotFoundError:
-                raise NotFound("El archivo físico de documentos no fue encontrado en el servidor.")
-
-        elif request.method == 'DELETE':
-            if doc_id:
-                doc_obj = egresado.documentos_precargados.filter(id=doc_id).first()
-                if not doc_obj:
-                    raise NotFound("El documento indicado no existe.")
-                doc_obj.delete()
-                return Response(self.get_serializer(egresado).data, status=status.HTTP_200_OK)
-            else:
-                egresado.documentos_precargados.all().delete()
-                return Response({"detail": "Documentos adicionales eliminados correctamente."}, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=['get'])
     def cv(self, request, pk=None):
@@ -232,49 +157,6 @@ class EgresadoViewSet(viewsets.ModelViewSet):
             return response
         except FileNotFoundError:
             raise NotFound("El archivo físico del currículum no fue encontrado en el servidor.")
-
-    @action(detail=True, methods=['get'])
-    def documentos(self, request, pk=None):
-        """Endpoint protegido para visualizar documentos anexos para el empleo del egresado."""
-        egresado = self.get_object()
-        doc_id = request.query_params.get('doc_id')
-
-        user = request.user
-        es_duenio = hasattr(user, 'egresado') and user.egresado == egresado
-        es_admin = user.rol in ['admin_uth', 'soporte_ti'] or user.is_superuser
-        es_empresa_autorizada = (
-            hasattr(user, 'empresa') and 
-            egresado.postulaciones.filter(
-                vacante__empresa=user.empresa,
-                estado__in=['enviada_empresa', 'Aceptada', 'Rechazada']
-            ).exists()
-        )
-
-        if not (es_duenio or es_admin or es_empresa_autorizada):
-            raise PermissionDenied("No tienes autorización para consultar los documentos de este egresado.")
-
-        target_file = None
-        if doc_id:
-            doc_obj = egresado.documentos_precargados.filter(id=doc_id).first()
-            if not doc_obj or not doc_obj.archivo:
-                raise NotFound("El documento solicitado no existe.")
-            target_file = doc_obj.archivo
-        else:
-            latest_doc = egresado.documentos_precargados.first()
-            if latest_doc and latest_doc.archivo:
-                target_file = latest_doc.archivo
-
-        if not target_file:
-            raise NotFound("El egresado no cuenta con documentos adicionales cargados.")
-
-        try:
-            archivo = target_file.open('rb')
-            response = FileResponse(archivo, content_type='application/pdf')
-            nombre_archivo = os.path.basename(target_file.name)
-            response['Content-Disposition'] = f'inline; filename="{nombre_archivo}"'
-            return response
-        except FileNotFoundError:
-            raise NotFound("El archivo físico de documentos no fue encontrado en el servidor.")
 
     @action(detail=True, methods=['patch'], url_path='verificar-padron')
     def verificar_padron(self, request, pk=None):
@@ -398,9 +280,8 @@ class EmpresaViewSet(viewsets.ModelViewSet):
     ordering = ['-id']
 
     def create(self, request, *args, **kwargs):
-        if hasattr(request.user, 'empresa'):
-            serializer = self.get_serializer(request.user.empresa)
-            return Response(serializer.data, status=status.HTTP_200_OK)
+        if request.user.rol not in ['empresa', 'soporte_ti', 'admin_uth'] and not request.user.is_superuser:
+            raise PermissionDenied("Tu cuenta no tiene rol de Empresa para crear este perfil.")
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):

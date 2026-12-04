@@ -18,10 +18,7 @@ interface CvViewerModalProps {
   candidatoNombre: string;
   matricula?: string;
   token: string;
-  tipo?: 'cv' | 'documentos';
   isOwnProfile?: boolean;
-  docId?: number | null;
-  docNombre?: string;
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
@@ -33,21 +30,13 @@ export default function CvViewerModal({
   candidatoNombre,
   matricula,
   token,
-  tipo = 'cv',
   isOwnProfile = false,
-  docId,
-  docNombre,
 }: CvViewerModalProps) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const esDocumentos = tipo === 'documentos';
-  const etiquetaDocumento = docNombre
-    ? docNombre
-    : esDocumentos
-    ? 'Expediente de Documentos'
-    : 'Currículum Vitae UTH';
+  const etiquetaDocumento = 'Currículum Vitae UTH';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,10 +57,9 @@ export default function CvViewerModal({
       setErrorMsg(null);
       setBlobUrl(null);
 
-      const query = esDocumentos && docId ? `?doc_id=${docId}` : '';
       const endpoint = isOwnProfile
-        ? `${API_BASE_URL}/profiles/egresados/me/${tipo}/${query}`
-        : `${API_BASE_URL}/profiles/egresados/${egresadoId}/${tipo}/${query}`;
+        ? `${API_BASE_URL}/profiles/egresados/me/cv/`
+        : `${API_BASE_URL}/profiles/egresados/${egresadoId}/cv/`;
 
       try {
         const res = await fetch(endpoint, {
@@ -84,14 +72,12 @@ export default function CvViewerModal({
         if (!res.ok) {
           if (res.status === 404) {
             setErrorMsg(
-              esDocumentos
-                ? 'Aún no se ha adjuntado un archivo de documentos adicionales en formato PDF.'
-                : 'El candidato aún no ha adjuntado su archivo de currículum vitae en formato PDF.'
+              'El candidato aún no ha adjuntado su archivo de Currículum Vitae en formato PDF.'
             );
           } else if (res.status === 403) {
-            setErrorMsg('No tienes autorización para consultar este documento.');
+            setErrorMsg('No tienes autorización para consultar este Currículum Vitae.');
           } else {
-            setErrorMsg('No se pudo cargar el documento PDF desde el servidor.');
+            setErrorMsg('No se pudo cargar el archivo PDF desde el servidor.');
           }
           return;
         }
@@ -102,7 +88,7 @@ export default function CvViewerModal({
         setBlobUrl(currentUrl);
       } catch (err) {
         console.error('Error visualizando PDF:', err);
-        setErrorMsg('Error de conexión al cargar el documento.');
+        setErrorMsg('Error de conexión al cargar el Currículum Vitae.');
       } finally {
         setLoading(false);
       }
@@ -115,16 +101,15 @@ export default function CvViewerModal({
         URL.revokeObjectURL(currentUrl);
       }
     };
-  }, [isOpen, egresadoId, token, tipo, isOwnProfile, esDocumentos, docId]);
+  }, [isOpen, egresadoId, token, isOwnProfile]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
   const handleDescargar = () => {
     if (!blobUrl) return;
-    const prefijo = esDocumentos ? 'Documentos' : 'CV';
     const link = document.createElement('a');
     link.href = blobUrl;
-    link.download = `${prefijo}_${matricula || egresadoId || 'UTH'}_${candidatoNombre.replace(/\s+/g, '_')}.pdf`;
+    link.download = `CV_${matricula || egresadoId || 'UTH'}_${candidatoNombre.replace(/\s+/g, '_')}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

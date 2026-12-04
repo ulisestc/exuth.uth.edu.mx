@@ -344,11 +344,14 @@ export default async function VacanteDetailPage({ params }: VacanteDetailPagePro
             <Card padded className="space-y-3 bg-canvas">
               <h3 className="text-caption font-semibold text-ink flex items-center gap-1.5">
                 <FileText className="size-4 text-primary" />
-                <span>Documentos para Postulación</span>
+                <span>Documentación Solicitada</span>
               </h3>
               <p className="text-caption text-ink-64 leading-relaxed">
                 {vacante.documentos_requeridos ||
-                  'Currículum Vitae oficial en formato PDF, constancia de estudios o título y documento de identificación.'}
+                  'Currículum Vitae actualizado en formato PDF.'}
+              </p>
+              <p className="text-fine text-ink-muted pt-2 border-t border-divider">
+                En la plataforma únicamente adjuntas tu Currículum Vitae en PDF; cualquier papelería adicional se entrega directamente a la empresa durante la entrevista o contratación.
               </p>
             </Card>
 

@@ -1210,7 +1210,6 @@ export default function PadronManager({ token, onStatsChange }: PadronManagerPro
           egresadoId={cvModalTarget.id}
           candidatoNombre={cvModalTarget.nombre_completo || cvModalTarget.matricula}
           matricula={cvModalTarget.matricula}
-          tipo="cv"
         />
       )}
     </div>

@@ -508,7 +508,7 @@ export default function PortalEgresadoPage() {
             </div>
           )}
 
-          {/* ── PESTAÑA 3: CV Y DOCUMENTOS ──────────────────────────── */}
+          {/* ── PESTAÑA 3: CURRÍCULUM VITAE ─────────────────────────── */}
           {tab === 'expediente' && (
             <div className="space-y-6 animate-fade-in">
               <CvManager

@@ -66,9 +66,6 @@ export function CandidatosManager({
     egresadoId: number;
     candidatoNombre: string;
     matricula?: string;
-    tipo: 'cv' | 'documentos';
-    docId?: number | null;
-    docNombre?: string;
   } | null>(null);
 
   const counts = useMemo(() => {
@@ -310,7 +307,7 @@ export function CandidatosManager({
                   </div>
                 </div>
 
-                {/* Acciones principales con el CV y Documentos */}
+                {/* Acciones principales con el CV */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
                     variant="wine"
@@ -320,35 +317,12 @@ export function CandidatosManager({
                         egresadoId: p.egresado,
                         candidatoNombre: p.candidato_nombre || 'Egresado',
                         matricula: p.candidato_matricula,
-                        tipo: 'cv',
                       })
                     }
                     leftIcon={<Eye className="w-3.5 h-3.5 text-gold" />}
                   >
                     Ver CV en Línea
                   </Button>
-
-                  {p.candidato_lista_documentos && p.candidato_lista_documentos.length > 0 &&
-                    p.candidato_lista_documentos.map((doc) => (
-                      <Button
-                        key={doc.id || doc.nombre}
-                        variant="secondary"
-                        size="sm"
-                        onClick={() =>
-                          setViewingCv({
-                            egresadoId: p.egresado,
-                            candidatoNombre: p.candidato_nombre || 'Egresado',
-                            matricula: p.candidato_matricula,
-                            tipo: 'documentos',
-                            docId: doc.id,
-                            docNombre: doc.nombre,
-                          })
-                        }
-                        leftIcon={<FileText className="w-3.5 h-3.5 text-wine" />}
-                      >
-                        <span className="truncate max-w-[150px]">{doc.nombre}</span>
-                      </Button>
-                    ))}
 
                   <Button
                     variant="secondary"
@@ -514,15 +488,12 @@ export function CandidatosManager({
         )}
       </Modal>
 
-      {/* Modal Visor Interactivo de CV o Documentos */}
+      {/* Modal Visor Interactivo de CV */}
       {viewingCv && (
         <CvViewerModal
           egresadoId={viewingCv.egresadoId}
           candidatoNombre={viewingCv.candidatoNombre}
           matricula={viewingCv.matricula}
-          tipo={viewingCv.tipo}
-          docId={viewingCv.docId}
-          docNombre={viewingCv.docNombre}
           token={token}
           onClose={() => setViewingCv(null)}
         />

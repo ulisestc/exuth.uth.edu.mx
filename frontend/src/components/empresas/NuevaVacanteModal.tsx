@@ -624,7 +624,11 @@ export function NuevaVacanteModal({
                 </div>
               </div>
 
-              <Field label="Documentos Requeridos al Postulante" required>
+              <Field
+                label="Papelería Solicitada en Entrevista / Contratación"
+                required
+                hint="En la plataforma el egresado envía únicamente su Currículum Vitae en PDF; el resto de documentos aquí listados se presentan directamente ante tu empresa en entrevista."
+              >
                 <Input
                   type="text"
                   name="documentos_requeridos"

@@ -84,20 +84,6 @@ class Egresado(models.Model):
         return f"{self.user.nombres} {self.user.apellido_paterno} {self.user.apellido_materno} - {self.matricula}"
 
 
-class DocumentoEgresado(models.Model):
-    egresado = models.ForeignKey(Egresado, on_delete=models.CASCADE, related_name='documentos_precargados')
-    nombre = models.CharField(max_length=150, verbose_name="Nombre o Tipo de Documento")
-    archivo = models.FileField(upload_to='egresados/docs/')
-    fecha_subida = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = "Documento Pre-cargado de Egresado"
-        verbose_name_plural = "Documentos Pre-cargados de Egresados"
-        ordering = ['-fecha_subida', '-id']
-
-    def __str__(self):
-        return f"{self.nombre} - {self.egresado.matricula}"
-    
 class Empresa(models.Model):
     STATUS_CHOICES = (
         ('pendiente', 'Pendiente'),
