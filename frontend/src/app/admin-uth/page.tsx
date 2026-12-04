@@ -6,15 +6,18 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getRoleRedirectPath } from '@/lib/auth';
 import {
-  ShieldCheck,
   ExternalLink,
   FileCode,
-  Users,
   Database,
   RefreshCw,
-  Terminal,
-  Clock,
-  Award,
+  ClipboardCheck,
+  UserCheck,
+  Building2,
+  Calendar,
+  GraduationCap,
+  BarChart3,
+  ArrowRight,
+  FileSpreadsheet,
 } from 'lucide-react';
 import VacantesAuditor from '@/components/admin/VacantesAuditor';
 import PostulacionesFiltro from '@/components/admin/PostulacionesFiltro';
@@ -36,17 +39,30 @@ import {
   StatusPill,
   PageLoader,
   Alert,
+  Tag,
 } from '@/components/ui';
 
-type AdminTab = 'vacantes' | 'postulaciones' | 'empresas' | 'padron' | 'eventos' | 'reportes';
+type AdminTab =
+  | 'resumen'
+  | 'vacantes'
+  | 'postulaciones'
+  | 'empresas'
+  | 'padron'
+  | 'eventos'
+  | 'reportes';
+
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1').replace(
+  /\/api\/v1\/?$/,
+  '',
+);
 
 export default function AdminUthPage() {
   const router = useRouter();
-  const { user, accessToken, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, accessToken, isAuthenticated, isLoading } = useAuth();
 
   const [tab, setTab] = useTabParam<AdminTab>(
-    ['vacantes', 'postulaciones', 'empresas', 'padron', 'eventos', 'reportes'],
-    'vacantes'
+    ['resumen', 'vacantes', 'postulaciones', 'empresas', 'padron', 'eventos', 'reportes'],
+    'resumen',
   );
 
   // Métricas en vivo
@@ -66,6 +82,15 @@ export default function AdminUthPage() {
     tipo: 'success' | 'danger';
     mensaje: string;
   } | null>(null);
+
+  const notifyUrlSync = () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('uth-url-sync'));
+    });
+    setTimeout(() => {
+      window.dispatchEvent(new Event('uth-url-sync'));
+    }, 50);
+  };
 
   const handleExportarExcel = async () => {
     if (!accessToken) return;
@@ -140,7 +165,7 @@ export default function AdminUthPage() {
           padronTotal: padr.count,
           egresadosPorValidar: Math.max(
             0,
-            dashboard.egresados.total - dashboard.egresados.verificados_padron
+            dashboard.egresados.total - dashboard.egresados.verificados_padron,
           ),
         });
       } else {
@@ -183,74 +208,7 @@ export default function AdminUthPage() {
     <div className="min-h-[85vh] min-w-0 bg-surface-page flex flex-col">
       <div className="min-w-0 w-full py-6 sm:py-8 flex-1">
         <Container size="console" className="space-y-6 sm:space-y-8">
-          {/* Franja compacta de sesión operativa y sincronización de métricas */}
-          <Card tone="parchment" padding="sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                <StatusPill tone="brand">
-                  {user.rol === 'soporte_ti'
-                    ? 'Soporte TI e Infraestructura'
-                    : 'Dirección de Vinculación y Extensión'}
-                </StatusPill>
-                <span className="truncate text-caption text-ink-muted">{user.email}</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Button
-                  variant="pearl"
-                  size="sm"
-                  icon={<RefreshCw className={`size-3.5 ${loadingStats ? 'animate-spin' : ''}`} />}
-                  onClick={loadStats}
-                >
-                  Actualizar métricas
-                </Button>
-
-                {user.rol === 'soporte_ti' && (
-                  <>
-                    <a
-                      href="http://localhost:8080/admin/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
-                      title="Abrir Django Admin"
-                    >
-                      <Database className="size-3.5 text-primary" />
-                      <span>Django Admin</span>
-                      <ExternalLink className="size-3 text-ink-muted" />
-                    </a>
-
-                    <a
-                      href="http://localhost:8080/api/v1/docs"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
-                      title="Abrir Swagger OpenAPI"
-                    >
-                      <FileCode className="size-3.5 text-primary" />
-                      <span>API Docs</span>
-                      <ExternalLink className="size-3 text-ink-muted" />
-                    </a>
-                  </>
-                )}
-              </div>
-            </div>
-          </Card>
-
-          {statsError && (
-            <Alert
-              tone="danger"
-              title="No se pudieron actualizar las métricas"
-              action={
-                <Button variant="secondary" size="sm" onClick={loadStats} loading={loadingStats}>
-                  Reintentar
-                </Button>
-              }
-            >
-              {statsError}
-            </Alert>
-          )}
-
-          {/* Alerta de notificación si aplica */}
+          {/* Alerta de exportación si aplica */}
           {notificacionExport && (
             <Alert
               tone={notificacionExport.tipo}
@@ -260,83 +218,399 @@ export default function AdminUthPage() {
             </Alert>
           )}
 
-          {/* Tarjetas de Métricas en Vivo */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div
-              onClick={() => setTab('vacantes')}
-              className="cursor-pointer transition-transform hover:scale-[1.01]"
-            >
-              <StatTile
-                label="Vacantes por Auditar"
-                value={loadingStats ? '…' : stats.vacantesPendientes}
-                hint={`${stats.vacantesActivas} vacantes activas en bolsa`}
-                tone={tab === 'vacantes' ? 'parchment' : 'canvas'}
-              />
+          {/* ── PANTALLA INICIAL: RESUMEN GENERAL DE OPERACIÓN ────────── */}
+          {tab === 'resumen' && (
+            <div className="space-y-8 animate-fade-in">
+              {/* Banner Institucional de Sesión */}
+              <Card tone="parchment" padded className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill tone="brand">
+                        {user.rol === 'soporte_ti'
+                          ? 'Soporte TI e Infraestructura'
+                          : 'Dirección de Vinculación y Extensión'}
+                      </StatusPill>
+                      <span className="truncate text-caption text-ink-muted">{user.email}</span>
+                    </div>
+
+                    <h1 className="text-display-md text-ink font-semibold">
+                      Bienvenida(o), {user.nombres} {user.apellido_paterno}
+                    </h1>
+                    <p className="text-caption text-ink-64">
+                      Centro de operación diaria para auditoría de vacantes, filtro de candidatos, acceso empresarial, padrón y eventos UTH.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      variant="pearl"
+                      size="sm"
+                      icon={<RefreshCw className={`size-3.5 ${loadingStats ? 'animate-spin' : ''}`} />}
+                      onClick={loadStats}
+                    >
+                      Actualizar métricas
+                    </Button>
+
+                    {user.rol === 'soporte_ti' && (
+                      <>
+                        <a
+                          href={`${API_ORIGIN}/admin/`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
+                          title="Abrir Django Admin"
+                        >
+                          <Database className="size-3.5 text-primary" />
+                          <span>Django Admin</span>
+                          <ExternalLink className="size-3 text-ink-muted" />
+                        </a>
+
+                        <a
+                          href={`${API_ORIGIN}/api/v1/docs`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="press inline-flex min-h-10 items-center gap-1.5 rounded-field bg-canvas px-3.5 text-caption font-bold text-ink ring-1 ring-inset ring-hairline hover:bg-pearl"
+                          title="Abrir Swagger OpenAPI"
+                        >
+                          <FileCode className="size-3.5 text-primary" />
+                          <span>API Docs</span>
+                          <ExternalLink className="size-3 text-ink-muted" />
+                        </a>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </Card>
+
+              {statsError && (
+                <Alert
+                  tone="danger"
+                  title="No se pudieron actualizar las métricas"
+                  action={
+                    <Button variant="secondary" size="sm" onClick={loadStats} loading={loadingStats}>
+                      Reintentar
+                    </Button>
+                  }
+                >
+                  {statsError}
+                </Alert>
+              )}
+
+              {/* 4 Indicadores Globales Clave */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('vacantes');
+                    notifyUrlSync();
+                  }}
+                  className="text-left cursor-pointer transition-transform hover:scale-[1.01]"
+                >
+                  <StatTile
+                    label="Vacantes por Auditar"
+                    value={loadingStats ? '…' : stats.vacantesPendientes}
+                    hint={`${stats.vacantesActivas} vacantes activas en bolsa`}
+                    tone="canvas"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('postulaciones');
+                    notifyUrlSync();
+                  }}
+                  className="text-left cursor-pointer transition-transform hover:scale-[1.01]"
+                >
+                  <StatTile
+                    label="Candidatos por Turnar"
+                    value={loadingStats ? '…' : stats.postulacionesPendientes}
+                    hint={`${stats.postulacionesTurnadas} enviados a empresas`}
+                    tone="canvas"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('empresas');
+                    notifyUrlSync();
+                  }}
+                  className="text-left cursor-pointer transition-transform hover:scale-[1.01]"
+                >
+                  <StatTile
+                    label="Empresas Activas"
+                    value={loadingStats ? '…' : stats.empresasActivas}
+                    hint="Organizaciones con acceso activo"
+                    tone="canvas"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('reportes');
+                    notifyUrlSync();
+                  }}
+                  className="text-left cursor-pointer transition-transform hover:scale-[1.01]"
+                >
+                  <StatTile
+                    label="Colocaciones UTH"
+                    value={loadingStats ? '…' : stats.colocados}
+                    hint="Egresados contratados (CACEI)"
+                    tone="canvas"
+                  />
+                </button>
+              </div>
+
+              {/* Accesos Rápidos a Módulos (alineados con el Sidebar) */}
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-tagline text-ink font-semibold">
+                    Secciones de la Consola Institucional
+                  </h2>
+                  <p className="text-caption text-ink-64">
+                    Selecciona el módulo operativo que deseas administrar.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {/* 1. Auditoría de vacantes */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <ClipboardCheck className="size-5" />
+                        </div>
+                        {!loadingStats && stats.vacantesPendientes > 0 ? (
+                          <StatusPill tone="warning">
+                            {stats.vacantesPendientes} por auditar
+                          </StatusPill>
+                        ) : (
+                          <Tag>{stats.vacantesActivas} publicadas</Tag>
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Auditoría de vacantes</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Revisa, aprueba o rechaza las convocatorias laborales registradas por las empresas.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      iconRight={<ArrowRight className="size-3.5" />}
+                      onClick={() => {
+                        setTab('vacantes');
+                        notifyUrlSync();
+                      }}
+                    >
+                      Ir a auditoría de vacantes
+                    </Button>
+                  </Card>
+
+                  {/* 2. Filtro de candidatos */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <UserCheck className="size-5" />
+                        </div>
+                        {!loadingStats && stats.postulacionesPendientes > 0 ? (
+                          <StatusPill tone="warning">
+                            {stats.postulacionesPendientes} en revisión
+                          </StatusPill>
+                        ) : (
+                          <Tag>{stats.postulacionesTurnadas} turnados</Tag>
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Filtro de candidatos</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Valida el Currículum Vitae de cada egresado antes de turnarlo a la empresa empleadora.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      iconRight={<ArrowRight className="size-3.5" />}
+                      onClick={() => {
+                        setTab('postulaciones');
+                        notifyUrlSync();
+                      }}
+                    >
+                      Ir al filtro de candidatos
+                    </Button>
+                  </Card>
+
+                  {/* 3. Empresas con acceso */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <Building2 className="size-5" />
+                        </div>
+                        <Tag>{loadingStats ? '…' : `${stats.empresasActivas} activas`}</Tag>
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Empresas con acceso</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Consulta el directorio corporativo y administra la activación o suspensión de su acceso.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      iconRight={<ArrowRight className="size-3.5" />}
+                      onClick={() => {
+                        setTab('empresas');
+                        notifyUrlSync();
+                      }}
+                    >
+                      Ir a empresas con acceso
+                    </Button>
+                  </Card>
+
+                  {/* 4. Gestión de eventos */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <Calendar className="size-5" />
+                        </div>
+                        <Tag>Ferias y talleres</Tag>
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Gestión de eventos</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Publica y actualiza ferias de empleo, reclutamientos masivos, conferencias y talleres UTH.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      iconRight={<ArrowRight className="size-3.5" />}
+                      onClick={() => {
+                        setTab('eventos');
+                        notifyUrlSync();
+                      }}
+                    >
+                      Ir a gestión de eventos
+                    </Button>
+                  </Card>
+
+                  {/* 5. Padrón de egresados */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <GraduationCap className="size-5" />
+                        </div>
+                        {!loadingStats && stats.egresadosPorValidar > 0 ? (
+                          <StatusPill tone="info">
+                            {stats.egresadosPorValidar} por validar
+                          </StatusPill>
+                        ) : (
+                          <Tag>{loadingStats ? '…' : `${stats.padronTotal} en padrón`}</Tag>
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Padrón de egresados</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Administra cuentas activas por 6 meses, validación manual e importación de sábana Excel.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href="/admin-uth?tab=padron&modo=cuentas"
+                        onClick={notifyUrlSync}
+                        className="press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-field bg-parchment px-3 text-caption font-semibold text-ink ring-1 ring-inset ring-hairline hover:bg-divider/50"
+                      >
+                        <span>Cuentas</span>
+                      </Link>
+                      <Link
+                        href="/admin-uth?tab=padron&modo=excel"
+                        onClick={notifyUrlSync}
+                        className="press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-field bg-parchment px-3 text-caption font-semibold text-ink ring-1 ring-inset ring-hairline hover:bg-divider/50"
+                      >
+                        <FileSpreadsheet className="size-3.5 text-primary shrink-0" />
+                        <span>Sábana Excel</span>
+                      </Link>
+                    </div>
+                  </Card>
+
+                  {/* 6. Indicadores y reportes */}
+                  <Card padded className="flex flex-col justify-between space-y-5 bg-canvas">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="size-10 rounded-field bg-primary-tint flex items-center justify-center text-primary">
+                          <BarChart3 className="size-5" />
+                        </div>
+                        <Tag>CACEI / ISO</Tag>
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-body-strong text-ink">Indicadores y reportes</h3>
+                        <p className="text-caption text-ink-64 leading-relaxed">
+                          Consulta tasas de colocación institucional por programa educativo y exporta reportes Excel.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      iconRight={<ArrowRight className="size-3.5" />}
+                      onClick={() => {
+                        setTab('reportes');
+                        notifyUrlSync();
+                      }}
+                    >
+                      Ir a indicadores y reportes
+                    </Button>
+                  </Card>
+                </div>
+              </div>
             </div>
+          )}
 
-            <div
-              onClick={() => setTab('postulaciones')}
-              className="cursor-pointer transition-transform hover:scale-[1.01]"
-            >
-              <StatTile
-                label="Candidatos por Turnar"
-                value={loadingStats ? '…' : stats.postulacionesPendientes}
-                hint={`${stats.postulacionesTurnadas} enviados a empresas`}
-                tone={tab === 'postulaciones' ? 'parchment' : 'canvas'}
-              />
+          {/* ── PESTAÑAS OPERATIVAS LIMPIAS (SIN REPETIR 4 KPIs) ──────── */}
+          {tab !== 'resumen' && (
+            <div className="min-w-0 animate-fade-in">
+              {tab === 'vacantes' && (
+                <VacantesAuditor token={accessToken} onStatsChange={loadStats} />
+              )}
+
+              {tab === 'postulaciones' && (
+                <PostulacionesFiltro token={accessToken} onStatsChange={loadStats} />
+              )}
+
+              {tab === 'empresas' && (
+                <EmpresasValidador token={accessToken} onStatsChange={loadStats} />
+              )}
+
+              {tab === 'padron' && (
+                <PadronManager token={accessToken} onStatsChange={loadStats} />
+              )}
+
+              {tab === 'eventos' && (
+                <EventosManager token={accessToken} />
+              )}
+
+              {tab === 'reportes' && (
+                <ReportesDashboard token={accessToken} />
+              )}
             </div>
-
-            <div
-              onClick={() => setTab('empresas')}
-              className="cursor-pointer transition-transform hover:scale-[1.01]"
-            >
-              <StatTile
-                label="Empresas en Convenio"
-                value={loadingStats ? '…' : stats.empresasActivas}
-                hint="Organizaciones activas en la región"
-                tone={tab === 'empresas' ? 'parchment' : 'canvas'}
-              />
-            </div>
-
-            <div
-              onClick={() => setTab('reportes')}
-              className="cursor-pointer transition-transform hover:scale-[1.01]"
-            >
-              <StatTile
-                label="Colocaciones UTH"
-                value={loadingStats ? '…' : stats.colocados}
-                hint="Egresados contratados (CACEI)"
-                tone={tab === 'reportes' ? 'parchment' : 'canvas'}
-              />
-            </div>
-          </div>
-
-          {/* Contenido Dinámico de la Pestaña Activa */}
-          <div className="min-w-0 animate-fade-in">
-            {tab === 'vacantes' && (
-              <VacantesAuditor token={accessToken} onStatsChange={loadStats} />
-            )}
-
-            {tab === 'postulaciones' && (
-              <PostulacionesFiltro token={accessToken} onStatsChange={loadStats} />
-            )}
-
-            {tab === 'empresas' && (
-              <EmpresasValidador token={accessToken} onStatsChange={loadStats} />
-            )}
-
-            {tab === 'padron' && (
-              <PadronManager token={accessToken} onStatsChange={loadStats} />
-            )}
-
-            {tab === 'eventos' && (
-              <EventosManager token={accessToken} />
-            )}
-
-            {tab === 'reportes' && (
-              <ReportesDashboard token={accessToken} />
-            )}
-          </div>
+          )}
         </Container>
       </div>
     </div>

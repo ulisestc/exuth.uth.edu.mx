@@ -196,7 +196,7 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
           items: [
             createTabItem('/portal-egresado', 'eg-resumen', 'Resumen de mi portal', LayoutDashboard, 'resumen', { isDefault: true }),
             createTabItem('/portal-egresado', 'eg-postulaciones', 'Mis postulaciones', Send, 'postulaciones'),
-            createTabItem('/portal-egresado', 'eg-expediente', 'Mi CV y documentos', FileText, 'expediente'),
+            createTabItem('/portal-egresado', 'eg-expediente', 'Mi Currículum (CV)', FileText, 'expediente'),
             createTabItem('/portal-egresado', 'eg-perfil', 'Mis datos de contacto', UserCog, 'perfil'),
           ],
         },
@@ -223,7 +223,7 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
             createTabItem('/portal-empresa', 'emp-resumen', 'Resumen empresarial', LayoutDashboard, 'resumen', { isDefault: true }),
             createTabItem('/portal-empresa', 'emp-vacantes', 'Mis vacantes', Briefcase, 'vacantes'),
             createTabItem('/portal-empresa', 'emp-candidatos', 'Candidatos turnados', Users, 'candidatos'),
-            createTabItem('/portal-empresa', 'emp-perfil', 'Perfil y convenio', Building2, 'perfil'),
+            createTabItem('/portal-empresa', 'emp-perfil', 'Perfil y acceso', Building2, 'perfil'),
           ],
         },
         {
@@ -247,9 +247,11 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
           id: 'operacion-vinculacion',
           title: 'Operación de Vinculación',
           items: [
-            createTabItem('/admin-uth', 'adm-vacantes', 'Auditoría de vacantes', ClipboardCheck, 'vacantes', { isDefault: true }),
+            createTabItem('/admin-uth', 'adm-resumen', 'Resumen general', LayoutDashboard, 'resumen', { isDefault: true }),
+            createTabItem('/admin-uth', 'adm-vacantes', 'Auditoría de vacantes', ClipboardCheck, 'vacantes'),
             createTabItem('/admin-uth', 'adm-postulaciones', 'Filtro de candidatos', UserCheck, 'postulaciones'),
-            createTabItem('/admin-uth', 'adm-empresas', 'Empresas en convenio', Building2, 'empresas'),
+            createTabItem('/admin-uth', 'adm-empresas', 'Empresas con acceso', Building2, 'empresas'),
+            createTabItem('/admin-uth', 'adm-eventos', 'Gestión de eventos', Calendar, 'eventos'),
           ],
         },
         {
@@ -278,7 +280,6 @@ export function getSidebarGroups(role: UserRole): NavGroup[] {
                 },
               ],
             }),
-            createTabItem('/admin-uth', 'adm-eventos', 'Gestión de eventos', Calendar, 'eventos'),
             createTabItem('/admin-uth', 'adm-reportes', 'Indicadores y reportes', BarChart3, 'reportes'),
           ],
         },
@@ -333,7 +334,7 @@ export function getOrientationMeta(
           : role === 'empresa'
             ? { label: 'Ir a mis vacantes', href: '/portal-empresa?tab=vacantes', icon: Briefcase }
             : isStaff
-              ? { label: 'Auditar vacantes', href: '/admin-uth', icon: ClipboardCheck }
+              ? { label: 'Auditar vacantes', href: '/admin-uth?tab=vacantes', icon: ClipboardCheck }
               : undefined,
     };
   }
@@ -354,7 +355,7 @@ export function getOrientationMeta(
     return {
       breadcrumbs: [{ label: 'Inicio', href: '/' }, { label: 'Empresas vinculadas' }],
       title: 'Directorio de empresas vinculadas',
-      description: 'Consulta las organizaciones con convenio vigente y sus vacantes abiertas.',
+      description: 'Consulta las organizaciones con acceso activo y sus vacantes abiertas.',
       primaryAction: ACTION_EXPLORAR_VACANTES,
     };
   }
@@ -407,9 +408,9 @@ export function getOrientationMeta(
         return buildPortalMeta(
           root,
           href,
-          'Mi CV y documentos',
-          'Mi CV y documentos',
-          'Sube tu Currículum Vitae en PDF y documentos probatorios para postularte.',
+          'Mi Currículum (CV)',
+          'Mi Currículum Vitae en PDF',
+          'Sube, previsualiza o actualiza el archivo PDF de tu Currículum Vitae para postularte.',
         );
       case 'perfil':
         return buildPortalMeta(
@@ -457,8 +458,8 @@ export function getOrientationMeta(
         return buildPortalMeta(
           root,
           href,
-          'Perfil y convenio',
-          'Perfil corporativo y convenio',
+          'Perfil y acceso',
+          'Perfil corporativo y acceso',
           'Consulta y actualiza el logotipo e información de contacto de tu organización.',
         );
       default:
@@ -467,7 +468,7 @@ export function getOrientationMeta(
           href,
           'Resumen empresarial',
           'Resumen empresarial',
-          'Supervisa tus ofertas activas, estatus de convenio y candidatos recibidos.',
+          'Supervisa tus ofertas activas, estatus de acceso y candidatos recibidos.',
           { isRoot: true, primaryAction: ACTION_NUEVA_VACANTE },
         );
     }
@@ -477,6 +478,14 @@ export function getOrientationMeta(
     const root = role === 'soporte_ti' ? 'Consola TI' : 'Consola de vinculación';
     const href = '/admin-uth';
     switch (tab) {
+      case 'vacantes':
+        return buildPortalMeta(
+          root,
+          href,
+          'Auditoría de vacantes',
+          'Auditoría de vacantes laborales',
+          'Revisa, aprueba o rechaza las convocatorias registradas por las empresas.',
+        );
       case 'postulaciones':
         return buildPortalMeta(
           root,
@@ -489,9 +498,9 @@ export function getOrientationMeta(
         return buildPortalMeta(
           root,
           href,
-          'Empresas en convenio',
-          'Directorio y validación de empresas',
-          'Supervisa las organizaciones vinculadas y administra el estado de su convenio.',
+          'Empresas con acceso',
+          'Directorio y acceso de empresas',
+          'Supervisa las organizaciones vinculadas y administra el estado de su acceso.',
         );
       case 'padron':
         return {
@@ -543,9 +552,9 @@ export function getOrientationMeta(
         return buildPortalMeta(
           root,
           href,
-          'Auditoría de vacantes',
-          'Auditoría de vacantes laborales',
-          'Revisa, aprueba o rechaza las convocatorias registradas por las empresas.',
+          'Resumen general',
+          'Resumen general de operación',
+          'Supervisa los indicadores clave del día y accede directamente a cada módulo administrativo.',
           { isRoot: true },
         );
     }
