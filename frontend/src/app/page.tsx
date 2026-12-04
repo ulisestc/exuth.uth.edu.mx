@@ -202,7 +202,7 @@ export default async function HomePage() {
                 <div>
                   <h3 className="text-tagline text-ink">Empresas e Industria</h3>
                   <p className="text-caption text-ink-64 mt-1 leading-relaxed">
-                    Publicación de vacantes, acceso a candidatos con perfil tecnológico y convenios de vinculación.
+                    Publicación de vacantes, recepción de candidatos con perfil tecnológico y acceso empresarial directo.
                   </p>
                 </div>
                 <ul className="space-y-2 text-caption text-ink-80 pt-2 border-t border-divider">
@@ -240,7 +240,7 @@ export default async function HomePage() {
                 <div>
                   <h3 className="text-tagline text-ink">Vinculación y Rectoría</h3>
                   <p className="text-caption text-ink-64 mt-1 leading-relaxed">
-                    Auditoría de convocatorias, validación de convenios y generación de reportes normativos CACEI/ISO.
+                    Auditoría de convocatorias, control de acceso empresarial y generación de reportes normativos CACEI/ISO.
                   </p>
                 </div>
                 <ul className="space-y-2 text-caption text-ink-80 pt-2 border-t border-divider">

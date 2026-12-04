@@ -41,7 +41,7 @@ interface EmpresasPageProps {
 export const metadata = {
   title: 'Directorio de Empresas Vinculadas | Bolsa de Trabajo UTH',
   description:
-    'Conoce a las empresas y organizaciones en convenio con la Universidad Tecnológica de Huejotzingo que ofrecen oportunidades de estadías y empleo.',
+    'Conoce a las empresas y organizaciones con acceso activo en la Universidad Tecnológica de Huejotzingo que ofrecen oportunidades de estadías y empleo.',
 };
 
 export default async function EmpresasPage({ searchParams }: EmpresasPageProps) {
@@ -83,7 +83,7 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
         <PageHeader
           eyebrow="Sector Productivo en Alianza"
           title="Directorio de Empresas Vinculadas"
-          description="Organizaciones con convenios vigentes para estadías profesionales y contratación de egresados de la Universidad Tecnológica de Huejotzingo."
+          description="Organizaciones con acceso activo para estadías profesionales y contratación de egresados de la Universidad Tecnológica de Huejotzingo."
           actions={
             <div className="rounded-card bg-parchment px-5 py-3 text-center sm:text-right">
               <span className="block text-display-md text-ink font-semibold tabular-nums">
@@ -168,7 +168,7 @@ export default async function EmpresasPage({ searchParams }: EmpresasPageProps) 
                         <Building2 className="size-6 text-ink-48" />
                       </div>
 
-                      <StatusPill tone="success">Convenio UTH</StatusPill>
+                      <StatusPill tone="success">Acceso UTH</StatusPill>
                     </div>
 
                     <div>

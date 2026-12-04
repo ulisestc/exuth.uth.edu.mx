@@ -197,10 +197,10 @@ export default function EditarPerfilEmpresaModal({
           </div>
           <div>
             <span className="text-fine uppercase font-semibold text-ink-muted block mb-0.5">
-              Convenio UTH
+              Acceso UTH
             </span>
             <StatusPill tone="success" icon={<ShieldCheck className="w-3 h-3" />}>
-              {empresa.status.toUpperCase()}
+              {empresa.status === 'aprobada' ? 'ACTIVO' : empresa.status.toUpperCase()}
             </StatusPill>
           </div>
         </div>

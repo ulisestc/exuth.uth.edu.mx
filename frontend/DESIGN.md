@@ -430,4 +430,4 @@ Clases de tipografía compuestas: `text-hero`, `text-display-lg`, `text-display-
 
 ## 13. Pendientes conocidos
 - Falta la versión del imagotipo en **reserva blanca** (SVG) para usarla sobre teselas oscuras.
-- La fotografía de las secciones de inicio es provisional; debe sustituirse por fotografía institucional real (egresados, campus, empresas en convenio) manteniendo el encuadre.
+- La fotografía de las secciones de inicio es provisional; debe sustituirse por fotografía institucional real (egresados, campus, empresas con acceso) manteniendo el encuadre.

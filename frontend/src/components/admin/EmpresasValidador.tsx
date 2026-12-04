@@ -97,7 +97,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
       setFeedback({
         type: 'success',
         message: `El estatus de «${empresa.nombre}» fue actualizado a: ${
-          nuevoStatus === 'aprobada' ? 'Activa en Convenio' : 'Suspendida'
+          nuevoStatus === 'aprobada' ? 'Acceso Activo' : 'Acceso Suspendido'
         }.`,
       });
       loadEmpresas();
@@ -113,8 +113,8 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
   return (
     <div className="space-y-6">
       {/* Banner Normativo UTH */}
-      <Alert tone="info" title="Convenio y Autonomía de Registro">
-        Las organizaciones registradas cuentan con alta automática en convenio para publicar ofertas laborales. La
+      <Alert tone="info" title="Acceso Empresarial y Autonomía de Registro">
+        Las organizaciones registradas cuentan con acceso activo automático para publicar ofertas laborales. La
         Dirección de Vinculación y Soporte TI auditan periódicamente la información y pueden suspender o reactivar el
         acceso de organizaciones cuando se requiera.
       </Alert>
@@ -125,7 +125,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
           <SegmentedTabs<FilterStatus>
             items={[
               { id: 'todas', label: 'Todas las Organizaciones' },
-              { id: 'aprobada', label: 'Activas en Convenio' },
+              { id: 'aprobada', label: 'Activas con Acceso' },
               { id: 'rechazada', label: 'Suspendidas' },
             ]}
             value={filterStatus}
@@ -273,7 +273,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
                       icon={<XCircle className="size-3.5" />}
                       onClick={() => setConfirmModal({ empresa: e, nuevoStatus: 'rechazada' })}
                     >
-                      Suspender Convenio
+                      Suspender Acceso
                     </Button>
                   ) : (
                     <Button
@@ -284,7 +284,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
                       icon={<CheckCircle2 className="size-3.5" />}
                       onClick={() => setConfirmModal({ empresa: e, nuevoStatus: 'aprobada' })}
                     >
-                      Reactivar Convenio
+                      Reactivar Acceso
                     </Button>
                   )}
                 </div>
@@ -302,8 +302,8 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
         size="sm"
         title={
           confirmModal?.nuevoStatus === 'aprobada'
-            ? 'Reactivar convenio empresarial'
-            : 'Suspender convenio empresarial'
+            ? 'Reactivar acceso empresarial'
+            : 'Suspender acceso empresarial'
         }
         description={
           confirmModal && (
@@ -328,7 +328,7 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
               loading={Boolean(processingId)}
               onClick={executeStatusChange}
             >
-              {confirmModal?.nuevoStatus === 'aprobada' ? 'Sí, reactivar convenio' : 'Sí, suspender convenio'}
+              {confirmModal?.nuevoStatus === 'aprobada' ? 'Sí, reactivar acceso' : 'Sí, suspender acceso'}
             </Button>
           </>
         }
@@ -336,8 +336,8 @@ export default function EmpresasValidador({ token, onStatsChange }: EmpresasVali
         {confirmModal && (
           <p className="text-caption text-ink-64 leading-relaxed">
             {confirmModal.nuevoStatus === 'aprobada'
-              ? 'Al reactivar el convenio, esta empresa podrá publicar nuevas vacantes y evaluar perfiles turnados por la universidad.'
-              : 'Al suspender temporalmente el convenio, su acceso y la publicación de ofertas laborales quedarán pausados hasta nueva autorización.'}
+              ? 'Al reactivar el acceso, esta empresa podrá publicar nuevas vacantes y evaluar perfiles turnados por la universidad.'
+              : 'Al suspender temporalmente el acceso, la cuenta empresarial y la publicación de ofertas laborales quedarán pausadas hasta nueva autorización.'}
           </p>
         )}
       </Modal>

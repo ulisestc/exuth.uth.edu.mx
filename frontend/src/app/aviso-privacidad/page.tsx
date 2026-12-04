@@ -183,7 +183,7 @@ export default function AvisoPrivacidadPage() {
                     Finalidades para Organizaciones Empleadoras
                   </h3>
                   <ul className="list-disc pl-5 space-y-1.5 text-caption text-ink-80">
-                    <li>Validar la personalidad jurídica y autenticidad de la empresa vinculada mediante convenio.</li>
+                    <li>Validar la personalidad jurídica y autenticidad de la empresa vinculada con acceso registrado en la plataforma.</li>
                     <li>Publicar vacantes de empleo y estadías profesionales verificadas por el personal de la UTH.</li>
                     <li>Consultar los perfiles curriculares de candidatos canalizados y turnados por Vinculación.</li>
                     <li>Registrar y formalizar la contratación laboral de egresados de la comunidad universitaria.</li>

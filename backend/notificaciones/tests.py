@@ -148,16 +148,30 @@ class NotificacionesTestSuite(TestCase):
         self.assertNotIn("SecretPassword99!", html_eg)
 
     def test_happy_signal_aprobacion_empresa_notifica_empresa(self):
-        """HAPPY PATH: Al cambiar estatus de Empresa a 'aprobada', notifica a la Empresa."""
+        """HAPPY PATH: Al cambiar estatus de Empresa a 'aprobada' o 'rechazada', notifica Acceso Activo / Acceso Suspendido sin usar 'Convenio'."""
         mail.outbox = []
         self.empresa.status = 'aprobada'
         self.empresa.save()
         self._ejecutar_hilos()
 
         self.assertTrue(len(mail.outbox) >= 1)
-        correo_empresa = mail.outbox[-1]
-        self.assertIn("Estatus de Cuenta de Empresa UTH", correo_empresa.subject)
-        self.assertIn("contacto@techsolutions.com", correo_empresa.to)
+        correo_activo = mail.outbox[-1]
+        self.assertIn("Estatus de Cuenta de Empresa UTH", correo_activo.subject)
+        self.assertIn("contacto@techsolutions.com", correo_activo.to)
+        html_activo = correo_activo.alternatives[0][0]
+        self.assertIn("Acceso Activo", html_activo)
+        self.assertNotIn("convenio", html_activo.lower())
+
+        mail.outbox = []
+        self.empresa.status = 'rechazada'
+        self.empresa.save()
+        self._ejecutar_hilos()
+
+        self.assertTrue(len(mail.outbox) >= 1)
+        correo_susp = mail.outbox[-1]
+        html_susp = correo_susp.alternatives[0][0]
+        self.assertIn("Acceso Suspendido", html_susp)
+        self.assertNotIn("convenio", html_susp.lower())
 
     def test_happy_signal_nueva_vacante_notifica_admin(self):
         """HAPPY PATH: Al crear una Vacante, notifica inmediatamente al Administrador UTH."""

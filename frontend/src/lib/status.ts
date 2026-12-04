@@ -42,8 +42,8 @@ const VACANTE: Record<string, StatusInfo> = {
 
 const EMPRESA: Record<string, StatusInfo> = {
   pendiente: { label: 'Pendiente de validación', tone: 'warning' },
-  aprobada: { label: 'Convenio activo', tone: 'success' },
-  rechazada: { label: 'Rechazada / suspendida', tone: 'danger' },
+  aprobada: { label: 'Acceso activo', tone: 'success' },
+  rechazada: { label: 'Acceso suspendido', tone: 'danger' },
 };
 
 function lookup(map: Record<string, StatusInfo>, key: string | null | undefined): StatusInfo {

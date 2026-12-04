@@ -119,9 +119,9 @@ send_test(
     {"empresa": demo_empresa}
 )
 
-# 6. Estatus de empresa aprobado / convenio activo
+# 6. Estatus de empresa aprobado / acceso activo
 send_test(
-    f"6. Estatus de Cuenta de Empresa UTH: {demo_empresa.nombre} - Convenio Activo",
+    f"6. Estatus de Cuenta de Empresa UTH: {demo_empresa.nombre} - Acceso Activo",
     "emails/empresa_status.html",
     {"empresa": demo_empresa}
 )

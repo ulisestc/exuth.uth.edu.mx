@@ -223,9 +223,9 @@ export default function PortalEmpresaPage() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {empresa?.status === 'rechazada' ? (
-                      <StatusPill tone="danger">Convenio Inactivo</StatusPill>
+                      <StatusPill tone="danger">Acceso Inactivo</StatusPill>
                     ) : (
-                      <StatusPill tone="success">Convenio Activo</StatusPill>
+                      <StatusPill tone="success">Acceso Activo</StatusPill>
                     )}
                   </div>
 
@@ -520,7 +520,7 @@ export default function PortalEmpresaPage() {
             </div>
           )}
 
-          {/* ── PESTAÑA 4: PERFIL Y CONVENIO ─────────────────────────── */}
+          {/* ── PESTAÑA 4: PERFIL Y ACCESO ──────────────────────────── */}
           {tab === 'perfil' && (
             <div className="space-y-6 animate-fade-in">
               <Card padded className="space-y-6 bg-canvas">

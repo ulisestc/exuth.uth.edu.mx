@@ -4,7 +4,7 @@
 
 {% block content %}
 {% if empresa.status == 'aprobada' %}
-    <span class="badge badge-success">Convenio Activo</span>
+    <span class="badge badge-success">Acceso Activo</span>
     <h2>Acceso Corporativo Activo en EXUTH</h2>
 
     <p>Estimados representantes de <strong>{{ empresa.nombre }}</strong>,</p>
@@ -30,7 +30,7 @@
         </tr>
     </table>
 {% else %}
-    <span class="badge badge-danger">Convenio Suspendido</span>
+    <span class="badge badge-danger">Acceso Suspendido</span>
     <h2>Aviso sobre el Estatus de tu Cuenta Empresarial</h2>
 
     <p>Estimados representantes de <strong>{{ empresa.nombre }}</strong>,</p>
@@ -40,7 +40,7 @@
     <div class="card">
         <div class="card-title">¿Qué significa este estado?</div>
         <p>Mientras la cuenta permanezca suspendida, sus vacantes no serán visibles en la bolsa de trabajo pública ni se turnarán nuevas candidaturas.</p>
-        <p>Para aclarar la situación de su convenio o solicitar su reactivación, por favor comuníquense con el Departamento de Prácticas, Estadías y Bolsa de Trabajo.</p>
+        <p>Para aclarar la situación de su acceso o solicitar su reactivación, por favor comuníquense con el Departamento de Prácticas, Estadías y Bolsa de Trabajo.</p>
     </div>
 {% endif %}
 
