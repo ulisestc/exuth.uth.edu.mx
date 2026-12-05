@@ -22,6 +22,87 @@ export function Container({
   return <div className={cn('mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8', containerSizes[size], className)} {...rest} />;
 }
 
+/**
+ * Layout compartido para vistas de detalle: aplica espaciado vertical uniforme
+ * mediante tokens (--space-lg en móvil y --space-xl en >=1024px) y separa el
+ * breadcrumb de la primera tarjeta.
+ */
+export function DetailPageShell({
+  size = 'console',
+  breadcrumb,
+  className,
+  children,
+}: {
+  size?: ContainerSize;
+  breadcrumb?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="w-full min-w-0 py-[var(--space-lg)] lg:py-[var(--space-xl)]">
+      <Container size={size}>
+        {breadcrumb && (
+          <nav
+            aria-label="Ruta de navegación"
+            className="mb-[var(--space-md)] lg:mb-[var(--space-lg)] flex flex-wrap items-center gap-2 text-caption text-ink-64 min-w-0"
+          >
+            {breadcrumb}
+          </nav>
+        )}
+        <div className={cn('flex flex-col gap-[var(--space-lg)] lg:gap-[var(--space-xl)] min-w-0', className)}>
+          {children}
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+/** Rejilla compartida para vistas de detalle (24px en móvil, 32px en >=1024px). */
+export function DetailGrid({
+  columns = 3,
+  className,
+  children,
+}: {
+  columns?: 2 | 3;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        'grid grid-cols-1 items-start gap-[var(--space-lg)] lg:gap-[var(--space-xl)] min-w-0',
+        columns === 2 ? 'md:grid-cols-2' : 'lg:grid-cols-3',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Columna apilada dentro de DetailGrid con el mismo ritmo de separación entre tarjetas. */
+export function DetailColumn({
+  span = 1,
+  className,
+  children,
+}: {
+  span?: 1 | 2;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-[var(--space-lg)] lg:gap-[var(--space-xl)] min-w-0',
+        span === 2 && 'lg:col-span-2',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 type SectionTone = 'light' | 'parchment' | 'dark';
 const sectionTones: Record<SectionTone, string> = {
   light: 'bg-surface-page text-ink',
@@ -62,13 +143,13 @@ export function Card({
     padding === 'none'
       ? ''
       : padding === 'sm'
-      ? 'p-4'
+      ? 'p-[var(--space-md)]'
       : padding === 'lg'
-      ? 'p-6 sm:p-8'
+      ? 'p-[var(--space-lg)] lg:p-[var(--space-xl)]'
       : padding === 'md'
-      ? 'p-5 sm:p-6'
+      ? 'p-[var(--space-md)] sm:p-[var(--space-lg)]'
       : padded
-      ? 'p-6'
+      ? 'p-[var(--space-lg)]'
       : '';
   return (
     <div

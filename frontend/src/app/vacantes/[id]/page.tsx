@@ -16,13 +16,13 @@ import {
   CheckCircle2,
   FileText,
   Globe,
-  HeartHandshake,
   ExternalLink,
-  ShieldCheck,
 } from 'lucide-react';
 import { ApplyButton } from '@/components/vacantes/ApplyButton';
 import {
-  Container,
+  DetailPageShell,
+  DetailGrid,
+  DetailColumn,
   Card,
   StatusPill,
   Tag,
@@ -71,23 +71,24 @@ export default async function VacanteDetailPage({ params }: VacanteDetailPagePro
   };
 
   return (
-    <div className="py-10 sm:py-14 space-y-8">
-      <Container size="console">
-        {/* Navegación de retorno */}
-        <div className="flex items-center gap-2 text-caption text-ink-64 mb-6">
+    <DetailPageShell
+      size="console"
+      breadcrumb={
+        <>
           <Link
             href="/vacantes"
-            className="hover:text-ink flex items-center gap-1.5 transition-colors font-medium"
+            className="hover:text-ink flex items-center gap-1.5 transition-colors font-medium shrink-0"
           >
             <ArrowLeft className="size-3.5" />
             <span>Catálogo de vacantes</span>
           </Link>
-          <span>/</span>
-          <span className="text-ink truncate max-w-sm">{vacante.titulo}</span>
-        </div>
-
-        {/* Ficha Cabecera */}
-        <Card className="p-6 sm:p-10 space-y-8 bg-canvas">
+          <span aria-hidden>/</span>
+          <span className="text-ink truncate min-w-0 max-w-full sm:max-w-sm">{vacante.titulo}</span>
+        </>
+      }
+    >
+      {/* Ficha Cabecera */}
+      <Card padding="lg" className="space-y-[var(--space-lg)] bg-canvas">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div className="space-y-3.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -191,12 +192,12 @@ export default async function VacanteDetailPage({ params }: VacanteDetailPagePro
         </Card>
 
         {/* Contenido en dos columnas */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <DetailGrid columns={3}>
           {/* Columna Principal: Requisitos y Saberes */}
-          <div className="lg:col-span-2 space-y-6">
+          <DetailColumn span={2}>
             {/* Actividades del Puesto */}
             {vacante.responsabilidades && (
-              <Card padded className="space-y-4 bg-canvas">
+              <Card padded className="space-y-[var(--space-md)] bg-canvas">
                 <h2 className="text-tagline text-ink flex items-center gap-2">
                   <Briefcase className="size-5 text-primary" />
                   <span>Actividades y Responsabilidades</span>
@@ -289,13 +290,12 @@ export default async function VacanteDetailPage({ params }: VacanteDetailPagePro
                 </p>
               </Card>
             )}
-          </div>
+          </DetailColumn>
 
-          {/* Columna Lateral: Contacto y Validación */}
-          <div className="space-y-6">
-            {/* Contacto de la Empresa */}
+          {/* Columna Lateral: Información de la Empresa y Validación */}
+          <DetailColumn>
             {/* Información pública de la Empresa */}
-            <Card padded className="space-y-4 bg-canvas">
+            <Card padded className="space-y-[var(--space-md)] bg-canvas">
               <span className="text-fine font-semibold text-wine uppercase tracking-wider block">
                 Información de la Empresa
               </span>
@@ -363,9 +363,8 @@ export default async function VacanteDetailPage({ params }: VacanteDetailPagePro
               Esta convocatoria fue validada por el Departamento de Vinculación de la
               Universidad Tecnológica de Huejotzingo. Tu expediente se transmite de forma ética y directa.
             </Alert>
-          </div>
-        </div>
-      </Container>
-    </div>
+          </DetailColumn>
+        </DetailGrid>
+    </DetailPageShell>
   );
 }

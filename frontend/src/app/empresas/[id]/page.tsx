@@ -13,10 +13,10 @@ import {
   GraduationCap,
   Clock,
   ArrowRight,
-  ShieldCheck,
 } from 'lucide-react';
 import {
-  Container,
+  DetailPageShell,
+  DetailGrid,
   Card,
   StatusPill,
   Tag,
@@ -63,23 +63,24 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
   if (!empresa) notFound();
 
   return (
-    <div className="py-10 sm:py-14 space-y-8">
-      <Container size="console">
-        {/* Retorno / Breadcrumb */}
-        <div className="flex items-center gap-2 text-caption text-ink-64 mb-6">
+    <DetailPageShell
+      size="console"
+      breadcrumb={
+        <>
           <Link
             href="/empresas"
-            className="hover:text-ink flex items-center gap-1.5 transition-colors font-medium"
+            className="hover:text-ink flex items-center gap-1.5 transition-colors font-medium shrink-0"
           >
             <ArrowLeft className="size-3.5" />
             <span>Directorio de empresas</span>
           </Link>
-          <span>/</span>
-          <span className="text-ink truncate max-w-sm">{empresa.nombre}</span>
-        </div>
-
-        {/* Ficha Cabecera Corporativa */}
-        <Card className="p-6 sm:p-10 space-y-8 bg-canvas">
+          <span aria-hidden>/</span>
+          <span className="text-ink truncate min-w-0 max-w-full sm:max-w-sm">{empresa.nombre}</span>
+        </>
+      }
+    >
+      {/* Ficha Cabecera Corporativa */}
+      <Card padding="lg" className="space-y-[var(--space-lg)] bg-canvas">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="flex items-start gap-5">
               <div className="size-16 sm:size-20 rounded-2xl bg-parchment ring-1 ring-inset ring-hairline flex items-center justify-center text-ink font-semibold text-2xl sm:text-3xl shrink-0">
@@ -132,8 +133,8 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
         </Card>
 
         {/* Ofertas laborales vigentes */}
-        <div className="mt-12 space-y-6">
-          <div className="flex items-center justify-between border-b border-hairline pb-4">
+        <div className="flex flex-col gap-[var(--space-lg)] min-w-0">
+          <div className="flex items-center justify-between gap-4 border-b border-hairline pb-4">
             <div>
               <h2 className="text-tagline text-ink">
                 Ofertas laborales vigentes
@@ -149,7 +150,7 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
           </div>
 
           {vacantes.length === 0 ? (
-            <Card className="p-8">
+            <Card padding="lg">
               <EmptyState
                 icon={Briefcase}
                 title="Sin vacantes activas en este momento"
@@ -162,7 +163,7 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
               />
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <DetailGrid columns={2}>
               {vacantes.map((v) => {
                 const sueldoTexto = v.salario_a_tratar
                   ? 'Sueldo a tratar'
@@ -176,7 +177,8 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
                   <Card
                     key={v.id}
                     interactive
-                    className="p-6 flex flex-col justify-between space-y-5 bg-canvas"
+                    padded
+                    className="flex flex-col justify-between space-y-5 bg-canvas"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -220,10 +222,9 @@ export default async function EmpresaDetailPage({ params }: EmpresaDetailPagePro
                   </Card>
                 );
               })}
-            </div>
+            </DetailGrid>
           )}
         </div>
-      </Container>
-    </div>
+    </DetailPageShell>
   );
 }
