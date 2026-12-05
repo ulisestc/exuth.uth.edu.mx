@@ -26,6 +26,7 @@ import {
 import { Vacante, fetchAdminVacantes, cambiarStatusVacante } from '@/lib/api';
 import {
   Card,
+  DetailGrid,
   SegmentedTabs,
   SearchInput,
   Button,
@@ -323,9 +324,9 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
 
                 {/* Ficha Técnica Completa Desplegable */}
                 {isExpanded && (
-                  <div className="px-5 sm:px-6 pb-6 pt-5 border-t border-border-card bg-canvas space-y-6 rounded-b-card">
+                  <div className="px-[var(--space-lg)] pb-[var(--space-lg)] pt-[var(--space-lg)] border-t border-border-card bg-canvas flex flex-col gap-[var(--space-lg)] lg:gap-[var(--space-xl)] rounded-b-card">
                     {/* Bloque 1: Datos de la Organización Empleadora */}
-                    <Card className="p-5 space-y-4 bg-canvas">
+                    <section className="space-y-[var(--space-md)] min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
                         <h4 className="text-caption font-semibold uppercase tracking-wider text-primary flex items-center gap-1.5">
                           <Building2 className="size-4" />
@@ -393,12 +394,12 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
                           <span className="text-ink">{v.empresa_domicilio || 'No especificado'}</span>
                         </div>
                       </div>
-                    </Card>
+                    </section>
 
                     {/* Bloque 2 y 3: Perfil Académico/Demográfico y Condiciones Laborales */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <DetailGrid columns={2} className="pt-[var(--space-lg)] border-t border-divider">
                       {/* Perfil Académico y Requisitos Demográficos */}
-                      <Card className="p-5 space-y-3 bg-canvas text-caption">
+                      <section className="space-y-3 text-caption min-w-0">
                         <h4 className="font-semibold uppercase tracking-wider text-wine border-b border-hairline pb-2.5">
                           2. Perfil Académico y Requisitos del Candidato
                         </h4>
@@ -457,10 +458,10 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
                             <span className="text-ink-64">Sin requisito de idioma extranjero</span>
                           )}
                         </div>
-                      </Card>
+                      </section>
 
                       {/* Condiciones Laborales, Prestaciones y Documentos */}
-                      <Card className="p-5 space-y-3 bg-canvas text-caption">
+                      <section className="space-y-3 text-caption min-w-0">
                         <h4 className="font-semibold uppercase tracking-wider text-primary border-b border-hairline pb-2.5">
                           3. Condiciones Laborales y Prestaciones
                         </h4>
@@ -516,11 +517,11 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
                             <p className="mt-0.5 text-ink">{v.observaciones}</p>
                           </div>
                         )}
-                      </Card>
-                    </div>
+                      </section>
+                    </DetailGrid>
 
                     {/* Bloque 4: Competencias Técnicas, Experiencia y Responsabilidades */}
-                    <Card className="p-5 space-y-3 bg-canvas text-caption">
+                    <section className="space-y-3 text-caption pt-[var(--space-lg)] border-t border-divider min-w-0">
                       <h4 className="font-semibold uppercase tracking-wider text-ink border-b border-hairline pb-2.5">
                         4. Experiencia, Competencias y Responsabilidades del Puesto
                       </h4>
@@ -545,7 +546,7 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
                           </p>
                         </div>
                       </div>
-                    </Card>
+                    </section>
                   </div>
                 )}
               </Card>

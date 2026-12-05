@@ -150,8 +150,8 @@ export default function PortalEgresadoPage() {
 
   return (
     <div className="min-h-[85vh] min-w-0 bg-surface-page flex flex-col">
-      <div className="min-w-0 w-full py-6 sm:py-8 flex-1">
-        <Container size="console" className="space-y-6 sm:space-y-8">
+      <div className="min-w-0 w-full py-[var(--space-lg)] lg:py-[var(--space-xl)] flex-1">
+        <Container size="console" className="space-y-[var(--space-lg)] lg:space-y-[var(--space-xl)]">
           {/* Banner de Bienvenida Institucional */}
           <Card tone="parchment" padded className="space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -373,7 +373,7 @@ export default function PortalEgresadoPage() {
               </Card>
 
               {/* Guía Rápida del Flujo de Vinculación */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-lg)] lg:gap-[var(--space-xl)]">
                 <Card padded className="space-y-2 bg-parchment">
                   <span className="text-fine font-semibold text-primary uppercase tracking-wider block">
                     Fase 1

@@ -206,8 +206,8 @@ export default function AdminUthPage() {
 
   return (
     <div className="min-h-[85vh] min-w-0 bg-surface-page flex flex-col">
-      <div className="min-w-0 w-full py-6 sm:py-8 flex-1">
-        <Container size="console" className="space-y-6 sm:space-y-8">
+      <div className="min-w-0 w-full py-[var(--space-lg)] lg:py-[var(--space-xl)] flex-1">
+        <Container size="console" className="space-y-[var(--space-lg)] lg:space-y-[var(--space-xl)]">
           {/* Alerta de exportación si aplica */}
           {notificacionExport && (
             <Alert
