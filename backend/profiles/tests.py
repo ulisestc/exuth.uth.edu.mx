@@ -433,3 +433,64 @@ class ProfilesE2ETests(APITestCase):
         self.assertTrue(eg.user.is_active)
         self.assertIsNone(eg.user.deactivated_at)
         self.assertGreater(eg.vigencia_hasta, timezone.now() + timedelta(days=179))
+
+    def test_migracion_empresa_tipo_empresa_idempotente_y_reversible(self):
+        """D2: RunPython copia exactamente Privado/Público/Social / ONG/Educativo y deja vacío si no coincide."""
+        from importlib import import_module
+        from types import SimpleNamespace
+        from django.apps import apps
+        from django.db import connection
+
+        migracion = import_module('profiles.migrations.0002_empresa_tipo_empresa')
+        editor = SimpleNamespace(connection=connection)
+
+        casos = [
+            ('Privado', 'PRIVADA'),
+            ('Público', 'PUBLICA'),
+            ('Social / ONG', 'SOCIAL'),
+            ('Educativo', 'EDUCATIVA'),
+            ('Automotriz', ''),
+        ]
+        empresas_creadas = {}
+        for idx, (nombre_sector, esperado) in enumerate(casos, start=1):
+            sector_obj, _ = Sector.objects.get_or_create(nombre=nombre_sector)
+            u = User.objects.create_user(
+                email=f"tipo_emp_{idx}@empresa.test",
+                password="password123",
+                rol="empresa",
+                is_active=True,
+            )
+            emp = Empresa.objects.create(
+                user=u,
+                nombre=f"Org {idx}",
+                domicilio="Calle Test 1",
+                correo_contacto=f"tipo_emp_{idx}@empresa.test",
+                actividad_de_la_empresa="Actividad",
+                giro=self.giro,
+                sector=sector_obj,
+                nombre_contacto="Contacto",
+                cargo_contacto="RH",
+            )
+            empresas_creadas[nombre_sector] = (emp, esperado)
+
+        # Ejecutar dos veces para verificar idempotencia
+        migracion.poblar_tipo_empresa(apps, editor)
+        migracion.poblar_tipo_empresa(apps, editor)
+
+        for nombre_sector, (emp, esperado) in empresas_creadas.items():
+            emp.refresh_from_db()
+            self.assertEqual(emp.tipo_empresa, esperado, f"Fallo en sector '{nombre_sector}'")
+
+        # Verificar que un valor ya asignado manualmente no se sobreescribe
+        emp_priv, _ = empresas_creadas['Privado']
+        emp_priv.tipo_empresa = 'EDUCATIVA'
+        emp_priv.save(update_fields=['tipo_empresa'])
+        migracion.poblar_tipo_empresa(apps, editor)
+        emp_priv.refresh_from_db()
+        self.assertEqual(emp_priv.tipo_empresa, 'EDUCATIVA')
+
+        # Verificar reversibilidad
+        migracion.revertir_tipo_empresa(apps, editor)
+        for _, (emp, _) in empresas_creadas.items():
+            emp.refresh_from_db()
+            self.assertEqual(emp.tipo_empresa, '')

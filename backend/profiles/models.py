@@ -90,6 +90,13 @@ class Empresa(models.Model):
         ('aprobada', 'Aprobada'),
         ('rechazada', 'Rechazada'),
     )
+
+    TIPO_EMPRESA_CHOICES = (
+        ('PRIVADA', 'Privada'),
+        ('PUBLICA', 'Pública'),
+        ('SOCIAL', 'Social / ONG'),
+        ('EDUCATIVA', 'Educativa'),
+    )
     
     nombre = models.CharField(max_length=255)
     domicilio = models.CharField(max_length=255)
@@ -100,6 +107,13 @@ class Empresa(models.Model):
     correo_contacto = models.EmailField()
     actividad_de_la_empresa = models.CharField(max_length=255)
     campo = models.CharField(max_length=255, blank=True, null=True)
+    tipo_empresa = models.CharField(
+        max_length=15,
+        choices=TIPO_EMPRESA_CHOICES,
+        blank=True,
+        default='',
+        verbose_name="Tipo de Empresa",
+    )
     giro = models.ForeignKey(Giro, on_delete=models.PROTECT, related_name='empresas')
     sector = models.ForeignKey(Sector, on_delete=models.PROTECT, related_name='empresas')
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='empresa')
