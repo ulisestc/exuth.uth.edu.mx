@@ -41,7 +41,7 @@ class VacanteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vacante
         fields = '__all__'
-        read_only_fields = ['empresa', 'clave_vacante', 'status'] # <--- Esto le dice a DRF: "Yo lo lleno en el servidor, ignóralo si viene del frontend"
+        read_only_fields = ['empresa', 'clave_vacante', 'status', 'folio_fol', 'origen', 'evento']
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
@@ -56,6 +56,9 @@ class VacanteSerializer(serializers.ModelSerializer):
         es_propietaria = bool(
             user and user.is_authenticated and instance.empresa.user_id == user.id
         )
+
+        if not es_admin:
+            representation.pop('folio_fol', None)
 
         if not (es_admin or es_propietaria):
             campos_privados = [
@@ -147,7 +150,22 @@ class PostulacionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Postulacion
         fields = '__all__'
-        read_only_fields = ['id', 'egresado', 'fecha_postulacion', 'estado']  # campos blindados (seguridad) 
+        read_only_fields = ['id', 'egresado', 'fecha_postulacion', 'estado', 'evento', 'registrada_manual_por']
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+
+        es_admin = bool(
+            user and user.is_authenticated and (
+                getattr(user, 'rol', None) in ['admin_uth', 'soporte_ti'] or user.is_superuser
+            )
+        )
+        if not es_admin:
+            representation.pop('registrada_manual_por', None)
+
+        return representation
 
 class PostulacionEstadoSerializer(serializers.ModelSerializer):
     class Meta:

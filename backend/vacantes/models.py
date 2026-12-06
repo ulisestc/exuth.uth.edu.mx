@@ -1,5 +1,6 @@
 import secrets
-from django.db import models
+from django.db import IntegrityError, models, transaction
+from django.db.models import Max
 from django.conf import settings
 from django.utils import timezone
 from core.models import Giro, Sector, AreaEstudio, Carrera, Idioma
@@ -45,11 +46,38 @@ class Vacante(models.Model):
         ('indistinto', 'Indistinto'),
     ]
 
+    ORIGEN_CHOICES = [
+        ('bolsa_linea', 'Bolsa en Línea'),
+        ('evento', 'Evento'),
+    ]
+
     # 1. IDENTIFICACIÓN Y RELACIONES PRINCIPALES
     clave_vacante = models.CharField(max_length=30, unique=True, editable=False, verbose_name="Clave de Vacante")
+    folio_fol = models.PositiveIntegerField(
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Folio F.O.L.",
+    )
     titulo = models.CharField(max_length=255, verbose_name="Nombre del Puesto")
     empresa = models.ForeignKey(Empresa, on_delete=models.CASCADE, related_name='vacantes', verbose_name="Empresa Empleadora")
     area_estudio = models.ForeignKey(AreaEstudio, on_delete=models.PROTECT, related_name='vacantes', verbose_name="Área de Estudio")
+    evento = models.ForeignKey(
+        'events.Evento',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='vacantes',
+        verbose_name="Evento de Origen",
+    )
+    origen = models.CharField(
+        max_length=20,
+        choices=ORIGEN_CHOICES,
+        default='bolsa_linea',
+        db_index=True,
+        verbose_name="Origen de la Vacante",
+    )
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pendiente', db_index=True, verbose_name="Estatus")
     fecha_registro = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Registro")
 
@@ -95,6 +123,46 @@ class Vacante(models.Model):
             self.clave_vacante = f"UTH-{anio}-VAC-{codigo_unico}"
         super().save(*args, **kwargs)
 
+    def asignar_folio_fol(self, max_intentos=10):
+        """
+        Asigna un folio F.O.L. consecutivo de forma idempotente y segura ante concurrencia.
+
+        La garantía real de unicidad reside en la restricción UNIQUE sobre ``folio_fol``
+        combinada con reintentos ante ``IntegrityError`` (``select_for_update`` sobre un
+        ``MAX`` no bloquea inserciones concurrentes ni aplica en SQLite). Cada intento usa
+        un bloque ``transaction.atomic()`` independiente para no invalidar transacciones
+        externas. La secuencia inicia en 1 (``MAX(folio_fol) + 1``) cuando no existen folios
+        previos; el punto de inicio oficial se confirmará con UTH.
+        """
+        if self.pk is None:
+            raise ValueError("La vacante debe estar guardada antes de asignar un folio F.O.L.")
+
+        if self.folio_fol is not None:
+            return self.folio_fol
+
+        for intento in range(max_intentos):
+            try:
+                with transaction.atomic():
+                    ultimo = Vacante.objects.aggregate(max_folio=Max('folio_fol'))['max_folio'] or 0
+                    siguiente = ultimo + 1
+                    actualizadas = Vacante.objects.filter(
+                        pk=self.pk,
+                        folio_fol__isnull=True,
+                    ).update(folio_fol=siguiente)
+                    if actualizadas == 0:
+                        self.refresh_from_db(fields=['folio_fol'])
+                        return self.folio_fol
+                    self.folio_fol = siguiente
+                    return self.folio_fol
+            except IntegrityError:
+                if intento == max_intentos - 1:
+                    raise
+                self.refresh_from_db(fields=['folio_fol'])
+                if self.folio_fol is not None:
+                    return self.folio_fol
+
+        return self.folio_fol
+
     def __str__(self):
         return f"[{self.clave_vacante}] {self.titulo} - {self.empresa.nombre}"
     
@@ -123,6 +191,22 @@ class Postulacion(models.Model):
     )
     vacante = models.ForeignKey(Vacante, on_delete=models.CASCADE, related_name='postulaciones')
     egresado = models.ForeignKey('profiles.Egresado', on_delete=models.CASCADE, related_name='postulaciones')
+    evento = models.ForeignKey(
+        'events.Evento',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='postulaciones',
+        verbose_name="Evento de Origen",
+    )
+    registrada_manual_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='postulaciones_registradas_manualmente',
+        verbose_name="Registrada Manualmente Por",
+    )
     fecha_postulacion = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=20, choices=ESTADOS_POSTULACION, default='revision_uth')
     notas_uth = models.TextField(blank=True, null=True, verbose_name="Observaciones de revisión UTH")

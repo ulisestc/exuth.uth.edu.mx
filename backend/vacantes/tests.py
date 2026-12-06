@@ -454,3 +454,132 @@ class VacantesUnitTestSuite(APITestCase):
         res_bloqueado = self.client_egresado.post('/api/v1/vacantes/postulaciones/', {'vacante': vac2.id}, format='json')
         self.assertEqual(res_bloqueado.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_folio_fol_consecutivo_idempotente_y_colision_simulada(self):
+        """D3: asignar_folio_fol asigna consecutivos, es idempotente y reintenta ante colisión UNIQUE."""
+        from unittest.mock import patch
+
+        vac1 = Vacante.objects.create(
+            empresa=self.empresa, area_estudio=self.area, titulo="Vacante FOL 1", status="pendiente",
+            tipo_contratacion="tiempo_completo", modalidad="presencial", persona_contacto="RH"
+        )
+        vac2 = Vacante.objects.create(
+            empresa=self.empresa, area_estudio=self.area, titulo="Vacante FOL 2", status="pendiente",
+            tipo_contratacion="tiempo_completo", modalidad="presencial", persona_contacto="RH"
+        )
+        vac3 = Vacante.objects.create(
+            empresa=self.empresa, area_estudio=self.area, titulo="Vacante FOL 3", status="pendiente",
+            tipo_contratacion="tiempo_completo", modalidad="presencial", persona_contacto="RH"
+        )
+
+        # Al crear no se asigna F.O.L.
+        self.assertIsNone(vac1.folio_fol)
+
+        # Secuencia consecutiva + idempotencia
+        self.assertEqual(vac1.asignar_folio_fol(), 1)
+        self.assertEqual(vac1.asignar_folio_fol(), 1)
+        self.assertEqual(vac2.asignar_folio_fol(), 2)
+
+        # Simular colisión concurrente: primer aggregate devuelve max_folio=1 (choca con folio=2 de vac2)
+        aggregate_original = Vacante.objects.aggregate
+        llamadas = {'n': 0}
+
+        def aggregate_con_colision(*args, **kwargs):
+            llamadas['n'] += 1
+            if llamadas['n'] == 1:
+                return {'max_folio': 1}
+            return aggregate_original(*args, **kwargs)
+
+        with patch.object(Vacante.objects, 'aggregate', side_effect=aggregate_con_colision):
+            folio_vac3 = vac3.asignar_folio_fol()
+
+        self.assertEqual(llamadas['n'], 2)
+        self.assertEqual(folio_vac3, 3)
+        vac3.refresh_from_db()
+        self.assertEqual(vac3.folio_fol, 3)
+
+    def test_campos_internos_read_only_y_ocultos_en_vacante_y_postulacion(self):
+        """Paso 0.5: folio_fol, origen, evento y registrada_manual_por son read_only; folio_fol y registrada_manual_por solo visibles para admin_uth/soporte_ti."""
+        from datetime import timedelta
+        from django.utils import timezone
+        from events.models import Evento
+
+        u_soporte = User.objects.create_user(
+            email="soporte_fol@uth.edu.mx", password="Pass123!", nombres="Soporte", rol="soporte_ti", is_active=True
+        )
+        client_soporte = APIClient()
+        client_soporte.credentials(HTTP_AUTHORIZATION=f'JWT {RefreshToken.for_user(u_soporte).access_token}')
+
+        inicio = timezone.now() + timedelta(days=5)
+        evento = Evento.objects.create(
+            nombre="Feria Test", tipo_evento="feria_empleo",
+            fecha_inicio=inicio, fecha_fin=inicio + timedelta(hours=3),
+            lugar="UTH", descripcion="Evento prueba", is_active=True,
+        )
+
+        # Empresa intenta inyectar folio_fol, origen y evento al crear vacante -> ignorados por read_only
+        res_crear = self.client_empresa.post('/api/v1/vacantes/', {
+            'titulo': 'Analista QA',
+            'area_estudio': self.area.id,
+            'tipo_contratacion': 'tiempo_completo',
+            'modalidad': 'presencial',
+            'num_candidatos': 1,
+            'horario_trabajo': 'L-V 9 a 18',
+            'experiencia': '1 año',
+            'conocimientos': 'Testing',
+            'habilidades': 'Detalle',
+            'actitudes': 'Proactivo',
+            'responsabilidades': 'Pruebas',
+            'prestaciones': 'De ley',
+            'documentos_requeridos': 'CV',
+            'persona_contacto': 'RH',
+            'folio_fol': 9999,
+            'origen': 'evento',
+            'evento': evento.id,
+        }, format='json')
+        self.assertEqual(res_crear.status_code, status.HTTP_201_CREATED)
+        vac = Vacante.objects.get(pk=res_crear.data['id'])
+        self.assertIsNone(vac.folio_fol)
+        self.assertEqual(vac.origen, 'bolsa_linea')
+        self.assertIsNone(vac.evento_id)
+
+        vac.status = 'aprobada'
+        vac.save(update_fields=['status'])
+        vac.asignar_folio_fol()
+
+        # folio_fol visible solo para admin_uth y soporte_ti; oculto para egresado y empresa propietaria
+        for cliente_admin in (self.client_admin, client_soporte):
+            res = cliente_admin.get(f'/api/v1/vacantes/{vac.id}/')
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertEqual(res.data['folio_fol'], vac.folio_fol)
+
+        for cliente_no_admin in (self.client_egresado, self.client_empresa):
+            res = cliente_no_admin.get(f'/api/v1/vacantes/{vac.id}/')
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertNotIn('folio_fol', res.data)
+
+        # Egresado intenta inyectar evento y registrada_manual_por al postularse -> ignorados por read_only
+        res_post = self.client_egresado.post('/api/v1/vacantes/postulaciones/', {
+            'vacante': vac.id,
+            'evento': evento.id,
+            'registrada_manual_por': self.admin.id,
+        }, format='json')
+        self.assertEqual(res_post.status_code, status.HTTP_201_CREATED)
+        post = Postulacion.objects.get(pk=res_post.data['id'])
+        self.assertIsNone(post.evento_id)
+        self.assertIsNone(post.registrada_manual_por_id)
+
+        # Asignamos registrada_manual_por en BD y aprobamos a empresa para que la empresa también la vea
+        post.registrada_manual_por = self.admin
+        post.estado = 'enviada_empresa'
+        post.save(update_fields=['registrada_manual_por', 'estado'])
+
+        for cliente_admin in (self.client_admin, client_soporte):
+            res = cliente_admin.get(f'/api/v1/vacantes/postulaciones/{post.id}/')
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertEqual(res.data['registrada_manual_por'], self.admin.id)
+
+        for cliente_no_admin in (self.client_egresado, self.client_empresa):
+            res = cliente_no_admin.get(f'/api/v1/vacantes/postulaciones/{post.id}/')
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertNotIn('registrada_manual_por', res.data)
+
