@@ -104,3 +104,61 @@ class EventsUnitTestSuite(APITestCase):
 
         self.assertEqual(res_list.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(res_detail.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_contrato_exacto_events_no_expone_empresas_participantes(self):
+        """Paso 0.5: /api/v1/events/ conserva el conjunto exacto de claves y no expone empresas_participantes."""
+        from core.models import Giro, Sector
+        from profiles.models import Empresa
+
+        giro = Giro.objects.create(nombre="Tecnología")
+        sector = Sector.objects.create(nombre="Privado")
+        u_emp = User.objects.create_user(
+            email="emp_ev@test.com", password="Pass123!", nombres="Emp", rol="empresa", is_active=True
+        )
+        empresa = Empresa.objects.create(
+            user=u_emp,
+            nombre="Empresa Participante SA",
+            domicilio="Calle 1",
+            correo_contacto="emp_ev@test.com",
+            actividad_de_la_empresa="Manufactura",
+            giro=giro,
+            sector=sector,
+            nombre_contacto="Contacto",
+            cargo_contacto="RH",
+        )
+
+        inicio = timezone.now() + timedelta(days=4)
+        evento = Evento.objects.create(
+            nombre="Feria Industrial UTH",
+            tipo_evento="feria_empleo",
+            fecha_inicio=inicio,
+            fecha_fin=inicio + timedelta(hours=5),
+            lugar="Explanada UTH",
+            descripcion="Feria presencial de vinculación.",
+            is_active=True,
+        )
+        evento.empresas_participantes.add(empresa)
+
+        claves_esperadas_lista = {'count', 'next', 'previous', 'results'}
+        claves_esperadas_evento = {
+            'id',
+            'nombre',
+            'tipo_evento',
+            'fecha_inicio',
+            'fecha_fin',
+            'lugar',
+            'descripcion',
+            'is_active',
+        }
+
+        for cliente in (self.client_egresado, self.client_admin):
+            res_list = cliente.get('/api/v1/events/')
+            self.assertEqual(res_list.status_code, status.HTTP_200_OK)
+            self.assertEqual(set(res_list.data.keys()), claves_esperadas_lista)
+            self.assertEqual(set(res_list.data['results'][0].keys()), claves_esperadas_evento)
+            self.assertNotIn('empresas_participantes', res_list.data['results'][0])
+
+            res_detail = cliente.get(f'/api/v1/events/{evento.id}/')
+            self.assertEqual(res_detail.status_code, status.HTTP_200_OK)
+            self.assertEqual(set(res_detail.data.keys()), claves_esperadas_evento)
+            self.assertNotIn('empresas_participantes', res_detail.data)

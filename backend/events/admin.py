@@ -17,5 +17,7 @@ class EventoAdmin(admin.ModelAdmin):
         'lugar',
         'descripcion',
         'is_active',
+        'empresas_participantes',
     )
+    filter_horizontal = ('empresas_participantes',)
     list_per_page = 20

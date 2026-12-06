@@ -19,6 +19,12 @@ class Evento(models.Model):
     descripcion = models.TextField(verbose_name="Descripción del Evento")
     
     is_active = models.BooleanField(default=True, verbose_name="¿Evento Activo?")
+    empresas_participantes = models.ManyToManyField(
+        'profiles.Empresa',
+        blank=True,
+        related_name='eventos',
+        verbose_name="Empresas Participantes",
+    )
 
     class Meta:
         verbose_name = "Evento de Empleabilidad"
