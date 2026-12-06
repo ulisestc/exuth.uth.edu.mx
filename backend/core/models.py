@@ -33,8 +33,29 @@ class AreaEstudio(models.Model):
         return self.nombre
     
 class Carrera(models.Model):
+    NIVEL_CHOICES = [
+        ('TSU', 'Técnico Superior Universitario'),
+        ('LIC', 'Licenciatura'),
+        ('ING', 'Ingeniería'),
+        ('M', 'Maestría'),
+    ]
+
     nombre = models.CharField(max_length=150, unique=True)
-    abreviatura = models.CharField(max_length=20, blank=True, null=True)
+    # Almacena las siglas oficiales del programa educativo (p. ej. LINM, IMM, IDGS).
+    abreviatura = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        verbose_name='Siglas / Abreviatura',
+        help_text='Siglas oficiales del programa educativo (p. ej. LINM, IMM, IDGS).',
+    )
+    nivel = models.CharField(
+        max_length=10,
+        choices=NIVEL_CHOICES,
+        blank=True,
+        null=True,
+        verbose_name='Nivel Académico',
+    )
     area = models.ForeignKey(AreaEstudio, on_delete=models.PROTECT, related_name='carreras')
 
     class Meta:

@@ -70,3 +70,17 @@ class CoreUnitTestSuite(APITestCase):
         }
         response = self.client_egresado.post('/api/v1/core/carreras/', payload)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_carrera_nivel_choices_y_siglas_en_abreviatura(self):
+        """D1: Carrera reutiliza abreviatura como siglas y soporta nivel (TSU, LIC, ING, M) nullable."""
+        self.assertIsNone(self.carrera.nivel)
+        for nivel, siglas in [('TSU', 'TSUD'), ('LIC', 'LINM'), ('ING', 'IDGS'), ('M', 'MGTI')]:
+            carrera = Carrera.objects.create(
+                nombre=f"Programa {siglas}",
+                abreviatura=siglas,
+                nivel=nivel,
+                area=self.area,
+            )
+            carrera.full_clean()
+            self.assertEqual(carrera.nivel, nivel)
+            self.assertEqual(carrera.abreviatura, siglas)
