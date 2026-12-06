@@ -135,3 +135,41 @@ class ReportsUnitTestSuite(APITestCase):
 
         res_egr = self.client_egresado.get('/api/v1/reports/dashboard/')
         self.assertEqual(res_egr.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_meta_colocacion_mensual_unicidad_y_validaciones(self):
+        """Paso 0.5: MetaColocacionMensual exige (anio, mes) único, mes entre 1 y 12 y meta >= 0."""
+        from django.core.exceptions import ValidationError
+        from django.db import IntegrityError, transaction
+        from reports.models import MetaColocacionMensual
+
+        meta_enero = MetaColocacionMensual(anio=2026, mes=1, meta=25)
+        meta_enero.full_clean()
+        meta_enero.save()
+        self.assertEqual(str(meta_enero), "Meta 2026-01: 25")
+
+        # meta=0 es válido
+        meta_febrero = MetaColocacionMensual(anio=2026, mes=2, meta=0)
+        meta_febrero.full_clean()
+        meta_febrero.save()
+
+        # Duplicado (anio, mes) -> IntegrityError
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MetaColocacionMensual.objects.create(anio=2026, mes=1, meta=30)
+
+        # mes fuera de rango (0 y 13) -> ValidationError en full_clean e IntegrityError en CheckConstraint
+        for mes_invalido in (0, 13):
+            invalida = MetaColocacionMensual(anio=2026, mes=mes_invalido, meta=10)
+            with self.assertRaises(ValidationError):
+                invalida.full_clean()
+            with self.assertRaises(IntegrityError):
+                with transaction.atomic():
+                    MetaColocacionMensual.objects.create(anio=2026, mes=mes_invalido, meta=10)
+
+        # meta negativa -> ValidationError en full_clean e IntegrityError en BD
+        negativa = MetaColocacionMensual(anio=2026, mes=3, meta=-5)
+        with self.assertRaises(ValidationError):
+            negativa.full_clean()
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MetaColocacionMensual.objects.create(anio=2026, mes=3, meta=-5)
