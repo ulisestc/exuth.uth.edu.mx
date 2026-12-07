@@ -140,26 +140,7 @@ send_test(
     {"vacante": demo_vacante, "empresa": demo_empresa}
 )
 
-# 9. Nueva vacante disponible (para Egresado)
-send_test(
-    f"9. Nueva Oportunidad Laboral UTH: {demo_vacante.titulo} en {demo_empresa.nombre}",
-    "emails/nueva_vacante_egresado.html",
-    {"vacante": demo_vacante, "empresa": demo_empresa, "user": demo_user}
-)
-
-# 10. Nueva postulación recibida (para Empresa)
-send_test(
-    f"10. Nueva Postulación Recibida para la vacante: {demo_vacante.titulo}",
-    "emails/nueva_postulacion_empresa.html",
-    {
-        "vacante": demo_vacante,
-        "empresa": demo_empresa,
-        "postulacion": demo_postulacion,
-        "egresado": demo_postulacion.egresado if demo_postulacion else None
-    }
-)
-
-# 11. Estatus de postulación actualizado (para Egresado)
+# 9. Estatus de postulación actualizado (para Egresado)
 send_test(
     f"11. Actualización de tu Postulación: {demo_vacante.titulo} - Turnada a Empresa",
     "emails/postulacion_status_egresado.html",
