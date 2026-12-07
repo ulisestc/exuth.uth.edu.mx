@@ -56,7 +56,7 @@ scripts:
       });
       pm.test("Idiomas actualizados (hard reset)", function () {
           var json = pm.response.json();
-          pm.expect(json.requisitos_idioma).to.be.an('array');
-          pm.expect(json.requisitos_idioma.length).to.eql(1);
-          pm.expect(json.requisitos_idioma[0].nivel).to.eql("C2");
+          pm.expect(json.idiomas).to.be.an('array');
+          pm.expect(json.idiomas.length).to.eql(1);
+          pm.expect(json.idiomas[0].nivel).to.eql("C2");
       });

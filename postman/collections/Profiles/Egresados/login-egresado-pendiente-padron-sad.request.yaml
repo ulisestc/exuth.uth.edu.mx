@@ -1,0 +1,27 @@
+$kind: http-request
+name: Login Egresado Pendiente de Padron Bloqueado (Sad - 403)
+method: POST
+url: '{{baseUrl}}/auth/jwt/create/'
+order: 8150
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "egresado@test.com",
+      "password": "TestPass123!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status 403 - Login bloqueado mientras egresado no esté verificado en padrón", function () {
+          pm.response.to.have.status(403);
+      });
+      pm.test("Devuelve motivo_inactividad pendiente_padron y contacto UTH", function () {
+          var json = pm.response.json();
+          pm.expect(json.motivo_inactividad).to.eql("pendiente_padron");
+          pm.expect(JSON.stringify(json).toLowerCase()).to.include("bolsadetrabajo@uth.edu.mx");
+      });

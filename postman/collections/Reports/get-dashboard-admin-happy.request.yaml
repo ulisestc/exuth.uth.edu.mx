@@ -21,9 +21,11 @@ scripts:
       });
       pm.test("Contiene KPIs calculados y analítica", function () {
           var json = pm.response.json();
-          pm.expect(json).to.have.property('total_egresados');
-          pm.expect(json).to.have.property('tasa_colocacion_global');
-          pm.expect(json).to.have.property('vacantes_vigentes');
-          pm.expect(json).to.have.property('postulaciones_pendientes_uth');
-          pm.expect(json).to.have.property('grafica_colocados_por_carrera');
+          pm.expect(json).to.have.property('egresados');
+          pm.expect(json.egresados).to.have.property('total');
+          pm.expect(json.egresados).to.have.property('tasa_colocacion_porcentaje');
+          pm.expect(json).to.have.property('empresas');
+          pm.expect(json).to.have.property('vacantes');
+          pm.expect(json).to.have.property('postulaciones');
+          pm.expect(json).to.have.property('colocaciones_destacadas');
       });

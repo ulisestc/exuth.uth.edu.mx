@@ -264,6 +264,31 @@ class ProfilesE2ETests(APITestCase):
         self.assertEqual(res_e2.status_code, status.HTTP_201_CREATED)
         self.assertFalse(res_e2.data['es_verificado_padron'])
 
+        # El egresado NO verificado en padrón NO debe poder iniciar sesión hasta ser validado por UTH
+        client_anon = APIClient()
+        res_login_bloqueado = client_anon.post('/api/v1/auth/jwt/create/', {
+            'email': self.user_egresado_2.email,
+            'password': 'password123',
+        })
+        self.assertEqual(res_login_bloqueado.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res_login_bloqueado.data.get('motivo_inactividad'), 'pendiente_padron')
+
+        # Al validarlo manualmente el Admin UTH, ya puede iniciar sesión
+        res_validar = client_admin.patch(
+            f"/api/v1/profiles/egresados/{res_e2.data['id']}/verificar-padron/",
+            {'es_verificado_padron': True},
+            format='json',
+        )
+        self.assertEqual(res_validar.status_code, status.HTTP_200_OK)
+        self.assertTrue(res_validar.data['es_verificado_padron'])
+
+        res_login_ok = client_anon.post('/api/v1/auth/jwt/create/', {
+            'email': self.user_egresado_2.email,
+            'password': 'password123',
+        })
+        self.assertEqual(res_login_ok.status_code, status.HTTP_200_OK)
+        self.assertIn('access', res_login_ok.data)
+
     def test_descarga_segura_cv_para_angular(self):
         """HAPPY PATH: Endpoint /api/v1/profiles/egresados/{id}/cv/ entrega el PDF con Content-Disposition."""
         cv_falso = SimpleUploadedFile("mi_curriculum.pdf", b"%PDF-1.4 contenido binario", content_type="application/pdf")
@@ -357,6 +382,7 @@ class ProfilesE2ETests(APITestCase):
             genero="M",
             carrera=self.carrera,
             habilidades="Python",
+            es_verificado_padron=True,
         )
         self.assertIsNotNone(eg.folio_bolsa)
         self.assertTrue(eg.activo_bolsa)

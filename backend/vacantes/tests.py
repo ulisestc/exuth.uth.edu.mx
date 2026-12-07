@@ -69,7 +69,8 @@ class VacantesUnitTestSuite(APITestCase):
             matricula="2026001",
             carrera=self.carrera,
             telefono_celular="7711234567",
-            cv=cv_file
+            cv=cv_file,
+            es_verificado_padron=True,
         )
 
         # Clientes HTTP

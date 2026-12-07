@@ -603,3 +603,48 @@ class NotificacionesTestSuite(TestCase):
         self.assertEqual(len(correos_empresa), 1)
         pdf_adjuntos = [att for att in correos_empresa[0].attachments if isinstance(att, tuple)]
         self.assertEqual(len(pdf_adjuntos), 0)
+
+    # -------------------------------------------------------------------------
+    # 6. CORREO DE VALIDACIÓN EN PADRÓN OFICIAL (ACCESO HABILITADO)
+    # -------------------------------------------------------------------------
+
+    def test_correo_validacion_padron_y_comprobante_pendiente(self):
+        """Egresado fuera de padrón recibe comprobante en espera y al validarlo recibe correo de acceso habilitado."""
+        from rest_framework.test import APIClient
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        u_pend = User.objects.create_user(
+            email="pendiente_padron@test.com", password="Pass123!", nombres="Sofía",
+            apellido_paterno="Ramírez", rol="egresado", is_active=True
+        )
+        eg_pend = Egresado.objects.create(
+            user=u_pend,
+            matricula="2026999",
+            curp="PEND010101MPLC0101",
+            carrera=self.carrera,
+            telefono_celular="2229999999",
+            domicilio="Huejotzingo",
+            genero="F",
+            habilidades="TI",
+            es_verificado_padron=False,
+        )
+        self._ejecutar_hilos()
+
+        correos_reg = [m for m in mail.outbox if "Confirmación de Registro" in m.subject and "pendiente_padron@test.com" in m.to]
+        self.assertEqual(len(correos_reg), 1)
+        cuerpo_reg = correos_reg[0].alternatives[0][0] if correos_reg[0].alternatives else correos_reg[0].body
+        self.assertIn("Pendiente de Validación UTH", cuerpo_reg)
+
+        mail.outbox = []
+        client_admin = APIClient()
+        client_admin.credentials(HTTP_AUTHORIZATION=f'JWT {RefreshToken.for_user(self.admin).access_token}')
+        res = client_admin.patch(
+            f"/api/v1/profiles/egresados/{eg_pend.id}/verificar-padron/",
+            {"es_verificado_padron": True},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+        self._ejecutar_hilos()
+
+        correos_val = [m for m in mail.outbox if "ha sido validada" in m.subject and "pendiente_padron@test.com" in m.to]
+        self.assertEqual(len(correos_val), 1)
