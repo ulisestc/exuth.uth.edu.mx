@@ -275,6 +275,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
                     ),
                 })
 
+            if egresado is not None and not egresado.es_verificado_padron:
+                raise CuentaInactivaLoginError({
+                    'motivo_inactividad': 'pendiente_padron',
+                    'titulo': 'Cuenta pendiente de validación en Padrón UTH',
+                    'detail': (
+                        f'Tu matrícula no se encontró en el padrón oficial de egresados, por lo que tu acceso al portal '
+                        f'permanece en espera de validación manual por parte de la Dirección de Vinculación UTH. '
+                        f'Recibirás un correo electrónico en cuanto tu cuenta sea autorizada. Para seguimiento, '
+                        f'comunícate con Bolsa de Trabajo UTH ({contacto_uth}).'
+                    ),
+                })
+
         return super().validate(attrs)
     
 class ReactivateRequestSerializer(serializers.Serializer):

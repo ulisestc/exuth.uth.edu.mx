@@ -3,8 +3,13 @@
 {% block title %}Confirmación de Registro en Bolsa de Trabajo - UTH{% endblock %}
 
 {% block content %}
+{% if egresado.es_verificado_padron %}
 <span class="badge badge-success">Comprobante de Registro · Egresado UTH</span>
 <h2>Bienvenido(a) al Servicio de Bolsa de Trabajo UTH</h2>
+{% else %}
+<span class="badge badge-warning">Registro Recibido · En Validación de Padrón</span>
+<h2>Registro Recibido — Pendiente de Validación UTH</h2>
+{% endif %}
 
 <p style="font-size: 12px; color: #636569;">
     Santa Ana Xalmimilulco, Huejotzingo, Pue. · Fecha de alta: <strong>{{ fecha_registro|date:"d/m/Y" }}</strong>
@@ -12,7 +17,11 @@
 
 <p>Estimada(o) <strong>{{ egresado.user.nombres }} {{ egresado.user.apellido_paterno }} {{ egresado.user.apellido_materno }}</strong>,</p>
 
+{% if egresado.es_verificado_padron %}
 <p>Tu registro en el Departamento de Desempeño de Egresados y Bolsa de Trabajo de la Universidad Tecnológica de Huejotzingo ha quedado formalmente dado de alta con los siguientes datos institucionales:</p>
+{% else %}
+<p>Recibimos tu solicitud de registro en el Departamento de Desempeño de Egresados y Bolsa de Trabajo de la Universidad Tecnológica de Huejotzingo. Debido a que tu matrícula aún no se encontró en el corte actual del Padrón Oficial de Egresados, <strong>tu acceso al portal permanecerá en espera hasta que Dirección de Vinculación UTH valide manualmente tu registro</strong>. Te notificaremos por correo electrónico en cuanto tu cuenta sea autorizada.</p>
+{% endif %}
 
 <div class="card">
     <div class="card-title">Datos de Usuario y Expediente</div>
@@ -36,9 +45,16 @@
     </p>
 </div>
 
+{% if egresado.es_verificado_padron %}
 <div style="text-align: center; margin-top: 24px;">
     <a href="{{ frontend_url }}/portal-egresado" class="btn">Ingresar a Mi Portal de Egresado &rarr;</a>
 </div>
+{% else %}
+<div class="card" style="border-left-color: #B45309; background-color: #FFFBEB;">
+    <div class="card-title" style="color: #B45309;">¿Qué sigue ahora?</div>
+    <p style="margin: 0;">El equipo de Vinculación UTH revisará tus datos escolares y aprobará tu acceso. Si requieres seguimiento, puedes escribir a <a href="mailto:bolsadetrabajo@uth.edu.mx" style="color: #007F66; font-weight: 600; text-decoration: none;">bolsadetrabajo@uth.edu.mx</a>.</p>
+</div>
+{% endif %}
 
 <p style="margin-top: 24px; font-size: 11px; color: #636569; border-top: 1px solid #E4E2DD; padding-top: 12px;">
     <strong>CÓDIGO: UTH-VN-DDE-F-DSBT/01 · REVISIÓN: 1</strong> · Departamento de Desempeño de Egresados UTH

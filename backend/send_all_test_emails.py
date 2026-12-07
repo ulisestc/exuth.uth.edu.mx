@@ -254,4 +254,20 @@ if demo_postulacion:
         }
     )
 
+# 22. Cuenta Validada en Padrón Oficial (Acceso Habilitado)
+if demo_postulacion and demo_postulacion.egresado:
+    send_test(
+        "22. [UTH Bolsa de Trabajo] ¡Tu cuenta ha sido validada! Ya puedes ingresar",
+        "emails/egresado_validado_padron.html",
+        {"egresado": demo_postulacion.egresado}
+    )
+
+# 23. Reactivación de Cuenta por 6 Meses (para Egresado)
+if demo_postulacion and demo_postulacion.egresado:
+    send_test(
+        "23. [UTH Bolsa de Trabajo] Tu cuenta ha sido reactivada por 6 meses",
+        "emails/reactivacion_cuenta_egresado.html",
+        {"egresado": demo_postulacion.egresado}
+    )
+
 print("=== TODOS LOS CORREOS DE PRUEBA FUERON ENVIADOS CON ÉXITO ===")

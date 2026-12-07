@@ -254,19 +254,11 @@ export default function PortalEgresadoPage() {
               </div>
             </Alert>
           ) : !profile.es_verificado_padron ? (
-            <Alert tone="info" title="Cuenta en Validación Manual por Dirección de Vinculación UTH">
+            <Alert tone="warning" title="Cuenta en Validación Manual por Dirección de Vinculación UTH">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span>
-                  Tu matrícula (<strong>{profile.matricula}</strong>) no se localizó en el último corte automatizado de Servicios Escolares, por lo que tu registro fue turnado a <strong>Dirección de Vinculación UTH</strong> para su validación manual. Mientras tanto, <strong>puedes editar libremente tu perfil, subir tu CV y postularte a vacantes</strong>. Si cometiste algún error al escribir tu matrícula o CURP, puedes corregirlo aquí.
+                  Tu matrícula (<strong>{profile.matricula}</strong>) no se localizó en el último corte automatizado de Servicios Escolares, por lo que tu registro fue turnado a <strong>Dirección de Vinculación UTH</strong> para su validación manual. Tu acceso y postulaciones quedarán habilitados en cuanto sea autorizada tu cuenta.
                 </span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setModalEditarPerfil(true)}
-                  className="shrink-0"
-                >
-                  Revisar / Corregir Matrícula
-                </Button>
               </div>
             </Alert>
           ) : null}

@@ -1,0 +1,31 @@
+{% extends 'emails/base_email.html' %}
+
+{% block title %}Cuenta Validada en Padrón Oficial - UTH{% endblock %}
+
+{% block content %}
+<span class="badge badge-success">Cuenta Validada · Acceso Habilitado</span>
+<h2>¡Tu cuenta ha sido validada en el Padrón UTH!</h2>
+
+<p>Estimada(o) <strong>{{ egresado.user.nombres }} {{ egresado.user.apellido_paterno }} {{ egresado.user.apellido_materno }}</strong>,</p>
+
+<p>Te informamos que la <strong>Dirección de Vinculación y Extensión de la Universidad Tecnológica de Huejotzingo</strong> ha validado tu matrícula en el Padrón Oficial de Egresados. Tu acceso a la Bolsa de Trabajo UTH ya se encuentra <strong>habilitado</strong>.</p>
+
+<div class="card">
+    <div class="card-title">Datos de tu Cuenta Habilitada</div>
+    <p><strong>Folio Bolsa de Trabajo:</strong> <span class="code-box">{{ egresado.folio_bolsa|default:egresado.id }}</span></p>
+    <p><strong>Matrícula:</strong> {{ egresado.matricula }}</p>
+    <p><strong>Carrera:</strong> {{ egresado.carrera.nombre }}</p>
+    <p><strong>Usuario de acceso:</strong> {{ egresado.user.email }}</p>
+    {% if egresado.vigencia_hasta %}
+    <p><strong>Vigencia de cuenta hasta:</strong> {{ egresado.vigencia_hasta|date:"d/m/Y" }}</p>
+    {% endif %}
+</div>
+
+<p>A partir de este momento puedes iniciar sesión para subir tu Currículum Vitae en formato PDF, consultar vacantes activas y postularte a oportunidades laborales vinculadas por la UTH.</p>
+
+<div style="text-align: center; margin-top: 24px;">
+    <a href="{{ frontend_url }}/login" class="btn">Iniciar Sesión en EXUTH &rarr;</a>
+</div>
+
+<p style="margin-top: 24px;">Atentamente,<br><strong>Departamento de Desempeño de Egresados y Bolsa de Trabajo UTH</strong></p>
+{% endblock %}

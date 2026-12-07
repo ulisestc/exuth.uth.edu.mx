@@ -18,8 +18,15 @@
     <p><strong>Programa Educativo:</strong> {{ egresado.carrera.nombre }} ({{ egresado.get_nivel_estudios_display }})</p>
     <p><strong>Correo Electrónico:</strong> {{ egresado.user.email }}</p>
     <p><strong>Teléfono Celular:</strong> {{ egresado.telefono_celular|default:"No especificado" }}</p>
-    <p><strong>Estatus en Padrón Escolar:</strong> {% if egresado.es_verificado_padron %}Verificado automáticamente contra Padrón Oficial{% else %}Pendiente de validación manual en Padrón{% endif %}</p>
+    <p><strong>Estatus en Padrón Escolar:</strong> {% if egresado.es_verificado_padron %}Verificado automáticamente contra Padrón Oficial{% else %}Pendiente de validación manual en Padrón (acceso bloqueado hasta aprobación){% endif %}</p>
 </div>
+
+{% if not egresado.es_verificado_padron %}
+<div class="card" style="border-left-color: #B45309; background-color: #FFFBEB;">
+    <div class="card-title" style="color: #B45309;">Acción Requerida</div>
+    <p style="margin: 0;">Esta cuenta <strong>no tiene acceso al portal</strong> mientras no sea validada en el Padrón de Egresados desde el Panel UTH.</p>
+</div>
+{% endif %}
 
 <div style="text-align: center; margin-top: 24px;">
     <a href="{{ frontend_url }}/admin-uth?tab=padron" class="btn">Consultar Padrón en Panel UTH &rarr;</a>

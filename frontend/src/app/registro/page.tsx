@@ -316,6 +316,9 @@ function RegistroForm() {
                     </span>
                   </div>
                   <div className="flex items-start gap-2 text-fine text-ink-muted pl-6">
+                    • Si eres egresado y tu matrícula no aparece aún en el padrón oficial, tu acceso permanecerá en espera hasta que Dirección de Vinculación UTH valide tu registro (te avisaremos por correo).
+                  </div>
+                  <div className="flex items-start gap-2 text-fine text-ink-muted pl-6">
                     • Si no lo ves en tu bandeja principal, revisa la carpeta de <strong>Correo no deseado (Spam)</strong>.
                   </div>
                 </div>

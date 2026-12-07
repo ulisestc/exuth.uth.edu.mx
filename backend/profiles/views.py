@@ -165,6 +165,7 @@ class EgresadoViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Solo administradores de la UTH pueden modificar la verificación de padrón.")
 
         egresado = self.get_object()
+        era_verificado = egresado.es_verificado_padron
         nuevo_valor = bool(request.data.get('es_verificado_padron', True))
         egresado.es_verificado_padron = nuevo_valor
         egresado.save(update_fields=['es_verificado_padron'])
@@ -187,6 +188,16 @@ class EgresadoViewSet(viewsets.ModelViewSet):
                     'telefono_movil': egresado.telefono_celular,
                     'estatus_titulacion': 'Validado Manualmente por Vinculación UTH',
                 }
+            )
+
+        # Notificar al egresado cuando su cuenta pasa de pendiente a validada en Padrón
+        if nuevo_valor and not era_verificado and egresado.user_id and egresado.user.email:
+            from notificaciones.utils import enviar_correo_institucional
+            enviar_correo_institucional(
+                subject="[UTH Bolsa de Trabajo] ¡Tu cuenta ha sido validada! Ya puedes ingresar",
+                template_name='emails/egresado_validado_padron.html',
+                context={'egresado': egresado},
+                recipient_list=[egresado.user.email],
             )
 
         return Response(EgresadoSerializer(egresado).data, status=status.HTTP_200_OK)
@@ -494,9 +505,24 @@ class PadronEgresadoViewSet(viewsets.ModelViewSet):
                 actualizados += 1
             matriculas_procesadas.append(mat)
 
-        # Sincronizar automáticamente con las cuentas de egresados existentes
+        # Sincronizar automáticamente con las cuentas de egresados existentes y notificar a recién validados
         if matriculas_procesadas:
+            recien_validados = list(
+                Egresado.objects.select_related('user', 'carrera')
+                .filter(matricula__in=matriculas_procesadas, es_verificado_padron=False)
+            )
             Egresado.objects.filter(matricula__in=matriculas_procesadas).update(es_verificado_padron=True)
+            if recien_validados:
+                from notificaciones.utils import enviar_correo_institucional
+                for eg in recien_validados:
+                    eg.es_verificado_padron = True
+                    if eg.user_id and eg.user.email:
+                        enviar_correo_institucional(
+                            subject="[UTH Bolsa de Trabajo] ¡Tu cuenta ha sido validada! Ya puedes ingresar",
+                            template_name='emails/egresado_validado_padron.html',
+                            context={'egresado': eg},
+                            recipient_list=[eg.user.email],
+                        )
 
         return Response({
             "mensaje": "Importación del Padrón completada exitosamente.",

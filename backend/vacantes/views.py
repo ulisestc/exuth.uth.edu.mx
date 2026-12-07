@@ -147,6 +147,12 @@ class PostulacionViewSet(viewsets.ModelViewSet):
                     "Tu cuenta en la Bolsa de Trabajo UTH se encuentra actualmente inactiva para nuevas postulaciones. En caso de requerirlo, contacta a la Dirección de Vinculación UTH."
                 )
 
+            if not egresado.es_verificado_padron:
+                raise exceptions.PermissionDenied(
+                    "Tu cuenta se encuentra pendiente de validación en el Padrón Oficial de Egresados UTH. "
+                    "Podrás postularte en cuanto la Dirección de Vinculación autorice tu acceso."
+                )
+
             if not egresado.cv:
                 raise exceptions.ValidationError("Debes subir tu Currículum Vitae en formato PDF en tu expediente antes de postularte a una vacante.")
             vacante = serializer.validated_data.get('vacante')
