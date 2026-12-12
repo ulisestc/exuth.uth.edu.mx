@@ -9,6 +9,7 @@ import {
   MapPin,
   Clock,
   Loader2,
+  ClipboardList,
 } from 'lucide-react';
 import {
   EventoItem,
@@ -17,6 +18,11 @@ import {
   actualizarEvento,
   eliminarEvento,
 } from '@/lib/api';
+import {
+  EventoContadores,
+  fetchEventosResumenOperacion,
+} from '@/lib/api-operacion';
+import EventoOperacionModal from '@/components/admin/EventoOperacionModal';
 import {
   Card,
   SearchInput,
@@ -62,6 +68,10 @@ export default function EventosManager({ token }: EventosManagerProps) {
   const [deleteTarget, setDeleteTarget] = useState<EventoItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Consola operativa del evento (#17)
+  const [resumenOperacion, setResumenOperacion] = useState<Record<string, EventoContadores>>({});
+  const [operacionEvento, setOperacionEvento] = useState<EventoItem | null>(null);
+
   // Form State
   const [formData, setFormData] = useState<{
     nombre: string;
@@ -83,13 +93,22 @@ export default function EventosManager({ token }: EventosManagerProps) {
 
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const loadResumen = useCallback(async () => {
+    const mapa = await fetchEventosResumenOperacion(token);
+    setResumenOperacion(mapa);
+  }, [token]);
+
   const loadEventos = async () => {
     setLoading(true);
     setLoadError(null);
     setFeedback(null);
     try {
-      const data = await fetchAdminEventos(token);
+      const [data, mapa] = await Promise.all([
+        fetchAdminEventos(token),
+        fetchEventosResumenOperacion(token),
+      ]);
       setEventos(data);
+      setResumenOperacion(mapa);
     } catch (err) {
       console.error('Error cargando eventos:', err);
       setLoadError('No se pudieron cargar los eventos institucionales.');
@@ -319,6 +338,12 @@ export default function EventosManager({ token }: EventosManagerProps) {
           {filteredEventos.map((ev) => {
             const startDate = new Date(ev.fecha_inicio);
             const endDate = new Date(ev.fecha_fin);
+            const counts = resumenOperacion[String(ev.id)] || {
+              empresas: 0,
+              vacantes: 0,
+              postulaciones: 0,
+              colocaciones: 0,
+            };
 
             return (
               <Card
@@ -376,10 +401,26 @@ export default function EventosManager({ token }: EventosManagerProps) {
                       <span className="truncate">{ev.lugar}</span>
                     </div>
                   </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                    <Tag>{counts.empresas} empresas</Tag>
+                    <Tag>{counts.vacantes} vacantes</Tag>
+                    <Tag>{counts.postulaciones} postulados</Tag>
+                    <Tag>{counts.colocaciones} contratados</Tag>
+                  </div>
                 </div>
 
                 {/* Acciones */}
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-hairline">
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-hairline">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<ClipboardList className="size-3.5" />}
+                    onClick={() => setOperacionEvento(ev)}
+                  >
+                    Gestionar Operación / Resultados
+                  </Button>
+
                   <Button
                     variant="pearl"
                     size="sm"
@@ -550,6 +591,17 @@ export default function EventosManager({ token }: EventosManagerProps) {
           Esta acción retirará permanentemente el evento de la cartelera universitaria y no se puede deshacer.
         </p>
       </Modal>
+
+      {operacionEvento && (
+        <EventoOperacionModal
+          key={operacionEvento.id}
+          open
+          evento={operacionEvento}
+          token={token}
+          onClose={() => setOperacionEvento(null)}
+          onUpdated={() => void loadResumen()}
+        />
+      )}
     </div>
   );
 }
