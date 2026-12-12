@@ -140,11 +140,12 @@ class Vacante(models.Model):
         if self.folio_fol is not None:
             return self.folio_fol
 
+        inicio = max(1, int(getattr(settings, 'UTH_FOL_INICIAL', 1)))
         for intento in range(max_intentos):
             try:
                 with transaction.atomic():
                     ultimo = Vacante.objects.aggregate(max_folio=Max('folio_fol'))['max_folio'] or 0
-                    siguiente = ultimo + 1
+                    siguiente = max(ultimo + 1, inicio)
                     actualizadas = Vacante.objects.filter(
                         pk=self.pk,
                         folio_fol__isnull=True,

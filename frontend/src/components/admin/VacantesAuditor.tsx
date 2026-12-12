@@ -22,8 +22,10 @@ import {
   Globe,
   FileText,
   HeartHandshake,
+  Printer,
 } from 'lucide-react';
 import { Vacante, fetchAdminVacantes, cambiarStatusVacante } from '@/lib/api';
+import { abrirFormatoVacantePdf } from '@/lib/api-operacion';
 import {
   Card,
   DetailGrid,
@@ -73,6 +75,8 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [printingId, setPrintingId] = useState<number | null>(null);
+  const [printError, setPrintError] = useState<{ vacante: Vacante; message: string } | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'danger'; message: string } | null>(null);
 
@@ -118,6 +122,19 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
         (v.area_estudio_nombre || '').toLowerCase().includes(q)
     );
   }, [vacantes, searchQuery]);
+
+  const handlePrintFormato = async (vacante: Vacante) => {
+    setPrintingId(vacante.id);
+    setPrintError(null);
+    const res = await abrirFormatoVacantePdf(token, vacante.id);
+    setPrintingId(null);
+    if (!res.success) {
+      setPrintError({
+        vacante,
+        message: res.error || `No se pudo imprimir el formato de «${vacante.titulo}».`,
+      });
+    }
+  };
 
   const executeStatusChange = async () => {
     if (!confirmModal) return;
@@ -199,6 +216,32 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
           }
         >
           {feedback.message}
+        </Alert>
+      )}
+
+      {printError && (
+        <Alert
+          tone="danger"
+          action={
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handlePrintFormato(printError.vacante)}
+                className="text-caption font-semibold hover:underline cursor-pointer"
+              >
+                Reintentar
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrintError(null)}
+                className="text-caption font-semibold hover:underline cursor-pointer"
+              >
+                Cerrar
+              </button>
+            </div>
+          }
+        >
+          {printError.message}
         </Alert>
       )}
 
@@ -292,6 +335,17 @@ export default function VacantesAuditor({ token, onStatsChange }: VacantesAudito
                       icon={isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                     >
                       {isExpanded ? 'Ocultar Ficha' : 'Ver Ficha Completa'}
+                    </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={isProcessing || printingId === v.id}
+                      loading={printingId === v.id}
+                      icon={<Printer className="size-4" />}
+                      onClick={() => handlePrintFormato(v)}
+                    >
+                      Imprimir formato
                     </Button>
 
                     {v.status !== 'aprobada' && (

@@ -583,3 +583,160 @@ class VacantesUnitTestSuite(APITestCase):
             self.assertEqual(res.status_code, status.HTTP_200_OK)
             self.assertNotIn('registrada_manual_por', res.data)
 
+    def test_aprobar_vacante_asigna_folio_fol_automaticamente(self):
+        """#12 / D3: Al aprobar vacante vía cambiar_status se asigna folio_fol consecutivo automáticamente."""
+        vac = Vacante.objects.create(
+            empresa=self.empresa,
+            area_estudio=self.area,
+            titulo="Ingeniero de Calidad",
+            status="pendiente",
+            tipo_contratacion="tiempo_completo",
+            modalidad="presencial",
+            persona_contacto="RH",
+        )
+        self.assertIsNone(vac.folio_fol)
+
+        res = self.client_admin.patch(
+            f'/api/v1/vacantes/{vac.id}/cambiar_status/',
+            {'status': 'aprobada'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        vac.refresh_from_db()
+        self.assertEqual(vac.status, 'aprobada')
+        self.assertIsNotNone(vac.folio_fol)
+        self.assertGreaterEqual(vac.folio_fol, 1)
+
+    def test_formato_pdf_vacante_permisos_1_pagina_candidatos_y_sin_typo(self):
+        """#12: GET /vacantes/{id}/formato-pdf/ solo admin_uth/soporte_ti, 1 hoja carta, folios validados y sin typo."""
+        import re
+        import zlib
+        from core.models import Idioma
+        from vacantes.models import RequisitoIdioma
+
+        u_soporte = User.objects.create_user(
+            email="soporte_pdf@uth.edu.mx", password="Pass123!", nombres="Soporte", rol="soporte_ti", is_active=True
+        )
+        client_soporte = APIClient()
+        client_soporte.credentials(HTTP_AUTHORIZATION=f'JWT {RefreshToken.for_user(u_soporte).access_token}')
+
+        client_anon = APIClient()
+
+        texto_largo = "Experiencia y funciones detalladas " * 25
+        vac = Vacante.objects.create(
+            empresa=self.empresa,
+            area_estudio=self.area,
+            titulo="Ingeniero de Procesos Industriales",
+            status="aprobada",
+            tipo_contratacion="tiempo_completo",
+            modalidad="presencial",
+            num_candidatos=2,
+            horario_trabajo="Lunes a Viernes 8:00 a 17:30",
+            edad="25 años en adelante",
+            genero="indistinto",
+            estado_civil="indistinto",
+            experiencia=texto_largo,
+            conocimientos=texto_largo,
+            habilidades=texto_largo,
+            responsabilidades=texto_largo,
+            sueldo_minimo=18000,
+            sueldo_maximo=22000,
+            prestaciones="Prestaciones de ley y vales",
+            incluye_transporte=True,
+            incluye_comedor=True,
+            persona_contacto="Contacto RH",
+            entrevistador="Lic. Rebeca Cortés",
+            observaciones=texto_largo,
+        )
+        idioma, _ = Idioma.objects.get_or_create(nombre="Inglés")
+        RequisitoIdioma.objects.create(vacante=vac, idioma=idioma, nivel="B1", obligatorio=True)
+
+        # Crear 17 egresados validados + 1 en revision_uth + 1 rechazada_uth
+        folios_validados = []
+        for idx in range(1, 18):
+            folio = 5100 + idx
+            u = User.objects.create_user(
+                email=f"egr_pdf_{idx}@uth.edu.mx",
+                password="Pass123!",
+                nombres=f"Cand{idx}",
+                rol="egresado",
+                is_active=True,
+            )
+            eg = Egresado.objects.create(
+                user=u,
+                matricula=f"352211{idx:04d}",
+                curp=f"CURP000000HDFR{idx:04d}"[:18],
+                carrera=self.carrera,
+                folio_bolsa=folio,
+                es_verificado_padron=True,
+            )
+            estado = 'enviada_empresa' if idx <= 15 else ('Aceptada' if idx == 16 else 'Rechazada')
+            Postulacion.objects.create(vacante=vac, egresado=eg, estado=estado)
+            folios_validados.append(str(folio))
+
+        # No validados: no deben aparecer en la cuadrícula
+        u_rev = User.objects.create_user(email="egr_rev_pdf@uth.edu.mx", password="Pass123!", rol="egresado", is_active=True)
+        eg_rev = Egresado.objects.create(
+            user=u_rev, matricula="3522990001", curp="CURPREV00000000001", carrera=self.carrera, folio_bolsa=9876
+        )
+        Postulacion.objects.create(vacante=vac, egresado=eg_rev, estado='revision_uth')
+
+        u_rech = User.objects.create_user(email="egr_rech_pdf@uth.edu.mx", password="Pass123!", rol="egresado", is_active=True)
+        eg_rech = Egresado.objects.create(
+            user=u_rech, matricula="3522990002", curp="CURPRECH0000000002", carrera=self.carrera, folio_bolsa=9877
+        )
+        Postulacion.objects.create(vacante=vac, egresado=eg_rech, estado='rechazada_uth')
+
+        url = f'/api/v1/vacantes/{vac.id}/formato-pdf/'
+
+        # Permisos: anónimo 401, egresado 403, empresa 403
+        self.assertEqual(client_anon.get(url).status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(self.client_egresado.get(url).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client_empresa.get(url).status_code, status.HTTP_403_FORBIDDEN)
+
+        # Admin UTH y Soporte TI -> 200 PDF
+        res_soporte = client_soporte.get(url)
+        self.assertEqual(res_soporte.status_code, status.HTTP_200_OK)
+
+        res = self.client_admin.get(url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res['Content-Type'], 'application/pdf')
+        self.assertIn(f'Formato_Vacante_{vac.clave_vacante}.pdf', res['Content-Disposition'])
+
+        pdf_bytes = res.content
+        self.assertTrue(pdf_bytes.startswith(b'%PDF-'))
+
+        # Estrictamente 1 página
+        paginas = re.findall(rb'/Type\s*/Page(?!s)\b', pdf_bytes)
+        self.assertEqual(len(paginas), 1)
+
+        # Extraer texto descomprimiendo streams ASCII85 + Flate de ReportLab
+        import base64
+        partes_texto = [pdf_bytes]
+        for raw_stream in re.findall(rb'stream\r?\n(.*?)endstream', pdf_bytes, re.S):
+            limpio = raw_stream.strip()
+            try:
+                con_cabecera = limpio if limpio.startswith(b'<~') else (b'<~' + limpio)
+                dec = base64.a85decode(con_cabecera, adobe=True)
+                partes_texto.append(zlib.decompress(dec))
+            except Exception:
+                try:
+                    partes_texto.append(zlib.decompress(raw_stream))
+                except Exception:
+                    pass
+        texto_pdf = b'\n'.join(partes_texto).decode('latin-1', errors='ignore')
+
+        self.assertIn('Transporte:', texto_pdf)
+        self.assertNotIn('Transpoorte', texto_pdf)
+        self.assertIn('UTH-VN-DDE-F-DSBT/02', texto_pdf)
+        self.assertIn('REVISI', texto_pdf)
+        self.assertIn(vac.clave_vacante, texto_pdf)
+
+        # Primeros 15 folios validados incluidos; los no validados excluidos
+        for folio in folios_validados[:15]:
+            self.assertIn(folio, texto_pdf)
+        self.assertNotIn('9876', texto_pdf)
+        self.assertNotIn('9877', texto_pdf)
+        self.assertIn('+ 2 adicionales', texto_pdf)
+
+

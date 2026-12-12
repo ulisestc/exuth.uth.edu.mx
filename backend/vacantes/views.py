@@ -78,9 +78,34 @@ class VacanteViewSet(viewsets.ModelViewSet):
         
         # validar y guardar los cambios
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        vacante = serializer.save()
+        if vacante.status == 'aprobada' and vacante.folio_fol is None:
+            vacante.asignar_folio_fol()
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        detail=True,
+        methods=['get'],
+        url_path='formato-pdf',
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def formato_pdf(self, request, pk=None):
+        """Genera el formato oficial imprimible en PDF (solo admin_uth y soporte_ti)."""
+        if request.user.rol not in ['admin_uth', 'soporte_ti'] and not request.user.is_superuser:
+            raise PermissionDenied("Solo el personal administrativo de la UTH puede imprimir el formato oficial de vacante.")
+
+        from django.http import HttpResponse
+        from .pdf_formato import generar_pdf_formato_vacante
+
+        vacante = self.get_object()
+        if vacante.status == 'aprobada' and vacante.folio_fol is None:
+            vacante.asignar_folio_fol()
+
+        pdf_bytes = generar_pdf_formato_vacante(vacante)
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'inline; filename="Formato_Vacante_{vacante.clave_vacante}.pdf"'
+        return response
 
     @action(detail=False, methods=['get'], url_path='mis-vacantes', permission_classes=[permissions.IsAuthenticated])
     def mis_vacantes(self, request):
