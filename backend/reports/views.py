@@ -357,3 +357,140 @@ class ReporteEmpresasView(BaseAdminReportView):
             for em, f in zip(qs, filas)
         ]
         return Response(data, status=status.HTTP_200_OK)
+
+
+def _parse_anio_origen(request):
+    anio_raw = request.query_params.get('anio')
+    if anio_raw in (None, ''):
+        anio = timezone.localtime(timezone.now()).year
+    else:
+        try:
+            anio = int(anio_raw)
+        except (TypeError, ValueError):
+            raise exceptions.ValidationError({'anio': "El año debe ser un número entero válido."})
+        if anio < 2000 or anio > 2100:
+            raise exceptions.ValidationError({'anio': "El año debe estar entre 2000 y 2100."})
+
+    origen = (request.query_params.get('origen') or 'todos').strip().lower()
+    if origen not in ('todos', 'bolsa', 'evento'):
+        raise exceptions.ValidationError({'origen': "El origen debe ser 'todos', 'bolsa' o 'evento'."})
+    return anio, origen
+
+
+class ResumenBtAnualView(BaseAdminReportView):
+    """Matriz mensual oficial de Bolsa de Trabajo UTH por año y origen (todos | bolsa | evento)."""
+
+    def get(self, request):
+        from .metrics import calcular_resumen_bt_anual
+
+        anio, origen = _parse_anio_origen(request)
+        resumen = calcular_resumen_bt_anual(anio=anio, origen=origen)
+        return Response(resumen, status=status.HTTP_200_OK)
+
+
+class ExcelColocadosAnualView(BaseAdminReportView):
+    """Descarga el libro Excel oficial anual COLOCADOS BT (.xlsx)."""
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from .excel_bt_anual import generar_excel_bt_anual
+
+        anio, origen = _parse_anio_origen(request)
+        excel_bytes = generar_excel_bt_anual(anio=anio, origen=origen)
+
+        sufijo_origen = '' if origen == 'todos' else f'_{origen.upper()}'
+        filename = f"COLOCADOS_BT_DE_{anio}{sufijo_origen}.xlsx"
+        response = HttpResponse(
+            excel_bytes,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
+
+
+class MetasColocacionView(BaseAdminReportView):
+    """Consulta y actualización anual de metas mensuales de colocación (1..12)."""
+
+    def _serialize_metas(self, anio: int):
+        from .models import MetaColocacionMensual
+
+        existentes = {
+            m.mes: m.meta
+            for m in MetaColocacionMensual.objects.filter(anio=anio)
+        }
+        metas = [{'mes': mes, 'meta': existentes.get(mes, 0)} for mes in range(1, 13)]
+        return {
+            'anio': anio,
+            'metas': metas,
+            'meta_anual': sum(item['meta'] for item in metas),
+        }
+
+    def get(self, request):
+        anio, _ = _parse_anio_origen(request)
+        return Response(self._serialize_metas(anio), status=status.HTTP_200_OK)
+
+    def put(self, request):
+        from django.db import transaction
+        from .models import MetaColocacionMensual
+
+        anio_q, _ = _parse_anio_origen(request)
+        data = request.data if isinstance(request.data, dict) else {}
+        anio_body = data.get('anio')
+        if anio_body not in (None, ''):
+            try:
+                anio = int(anio_body)
+            except (TypeError, ValueError):
+                raise exceptions.ValidationError({'anio': "El año debe ser un número entero válido."})
+            if anio < 2000 or anio > 2100:
+                raise exceptions.ValidationError({'anio': "El año debe estar entre 2000 y 2100."})
+        else:
+            anio = anio_q
+
+        metas_raw = data.get('metas')
+        pares_validados = []
+
+        if isinstance(metas_raw, list):
+            for idx, item in enumerate(metas_raw):
+                if isinstance(item, dict):
+                    mes_raw = item.get('mes')
+                    val_raw = item.get('meta')
+                else:
+                    mes_raw = idx + 1
+                    val_raw = item
+                try:
+                    mes = int(mes_raw)
+                    meta_val = int(val_raw)
+                except (TypeError, ValueError):
+                    raise exceptions.ValidationError({'metas': "Cada mes y meta debe ser un número entero."})
+                if mes < 1 or mes > 12:
+                    raise exceptions.ValidationError({'metas': "El mes debe estar entre 1 y 12."})
+                if meta_val < 0:
+                    raise exceptions.ValidationError({'metas': "La meta mensual no puede ser negativa."})
+                pares_validados.append((mes, meta_val))
+        elif isinstance(metas_raw, dict):
+            for mes_key, val_raw in metas_raw.items():
+                try:
+                    mes = int(mes_key)
+                    meta_val = int(val_raw)
+                except (TypeError, ValueError):
+                    raise exceptions.ValidationError({'metas': "Cada mes y meta debe ser un número entero."})
+                if mes < 1 or mes > 12:
+                    raise exceptions.ValidationError({'metas': "El mes debe estar entre 1 y 12."})
+                if meta_val < 0:
+                    raise exceptions.ValidationError({'metas': "La meta mensual no puede ser negativa."})
+                pares_validados.append((mes, meta_val))
+        else:
+            raise exceptions.ValidationError({'metas': "Se esperaba una lista o diccionario de metas mensuales."})
+
+        if not pares_validados:
+            raise exceptions.ValidationError({'metas': "Debes enviar al menos una meta mensual."})
+
+        with transaction.atomic():
+            for mes, meta_val in pares_validados:
+                MetaColocacionMensual.objects.update_or_create(
+                    anio=anio,
+                    mes=mes,
+                    defaults={'meta': meta_val},
+                )
+
+        return Response(self._serialize_metas(anio), status=status.HTTP_200_OK)

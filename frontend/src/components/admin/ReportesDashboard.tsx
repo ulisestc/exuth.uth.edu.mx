@@ -17,6 +17,7 @@ import {
   fetchReportsDashboard,
   descargarReporteInstitucional,
 } from '@/lib/api';
+import MatrizBtAnualCard from '@/components/admin/MatrizBtAnualCard';
 import {
   Card,
   Button,
@@ -339,6 +340,9 @@ export default function ReportesDashboard({ token }: ReportesDashboardProps) {
           )}
         </Card>
       </div>
+
+      {/* Matriz Mensual Oficial BT, Metas y Excel Anual (#19) */}
+      <MatrizBtAnualCard token={token} />
 
       {/* Centro de Descargas de Auditoría Oficial */}
       <Card padding="md" className="space-y-5">

@@ -403,3 +403,183 @@ export async function confirmarContratadoEvento(
     return { success: false, error: error instanceof Error ? error.message : 'Error de conexión.' };
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+ * Reportes Oficiales BT y Metas Mensuales (#19)
+ * ──────────────────────────────────────────────────────────── */
+
+export type OrigenBt = 'todos' | 'bolsa' | 'evento';
+
+export interface IndicadoresNivelBt {
+  vacantes_registradas: number[];
+  vacantes_nuevas: number[];
+  postulantes: number[];
+  colocados: number[];
+}
+
+export interface ResumenBtAnual {
+  anio: number;
+  origen: OrigenBt;
+  meses: string[];
+  meses_largos: string[];
+  indicadores: {
+    MTRIA: IndicadoresNivelBt;
+    TSU: IndicadoresNivelBt;
+    ING_LIC: IndicadoresNivelBt;
+  };
+  totales: {
+    colocados_mes: number[];
+    colocados_anual: number;
+    metas_mes: number[];
+    meta_anual: number;
+    avance_mes: number[];
+    avance_anual: number;
+  };
+}
+
+export interface MetaMesItem {
+  mes: number;
+  meta: number;
+}
+
+export interface MetasAnioResponse {
+  anio: number;
+  metas: MetaMesItem[];
+  meta_anual: number;
+}
+
+export async function fetchResumenBtAnual(
+  accessToken: string,
+  anio: number,
+  origen: OrigenBt
+): Promise<{ success: boolean; data?: ResumenBtAnual; error?: string }> {
+  try {
+    const params = new URLSearchParams({
+      anio: String(anio),
+      origen,
+    });
+    const res = await fetch(`${API_BASE_URL}/reports/resumen-bt/?${params.toString()}`, {
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        success: false,
+        error: extractApiError(data, 'No se pudo cargar la matriz mensual oficial BT.'),
+      };
+    }
+    return { success: true, data: data as ResumenBtAnual };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error de conexión al cargar resumen BT.',
+    };
+  }
+}
+
+export async function descargarExcelBtAnual(
+  accessToken: string,
+  anio: number,
+  origen: OrigenBt
+): Promise<{ success: boolean; filename?: string; error?: string }> {
+  try {
+    const params = new URLSearchParams({
+      anio: String(anio),
+      origen,
+    });
+    const res = await fetch(`${API_BASE_URL}/reports/colocados-anual-excel/?${params.toString()}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => null);
+      return {
+        success: false,
+        error: extractApiError(errData, 'No se pudo generar el Excel oficial BT.'),
+      };
+    }
+    const blob = await res.blob();
+    const contentDisposition = res.headers.get('content-disposition');
+    let filename = `COLOCADOS_BT_DE_${anio}.xlsx`;
+    if (contentDisposition && contentDisposition.includes('filename=')) {
+      const match = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (match && match[1]) filename = match[1];
+    }
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(downloadUrl);
+    return { success: true, filename };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error de conexión al descargar el Excel.',
+    };
+  }
+}
+
+export async function fetchMetasColocacion(
+  accessToken: string,
+  anio: number
+): Promise<{ success: boolean; data?: MetasAnioResponse; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/reports/metas/?anio=${anio}`, {
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        success: false,
+        error: extractApiError(data, 'No se pudieron consultar las metas mensuales.'),
+      };
+    }
+    return { success: true, data: data as MetasAnioResponse };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error de conexión al consultar metas.',
+    };
+  }
+}
+
+export async function guardarMetasColocacion(
+  accessToken: string,
+  anio: number,
+  metas: MetaMesItem[]
+): Promise<{ success: boolean; data?: MetasAnioResponse; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/reports/metas/?anio=${anio}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ anio, metas }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        success: false,
+        error: extractApiError(data, 'No se pudieron guardar las metas mensuales.'),
+      };
+    }
+    return { success: true, data: data as MetasAnioResponse };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error de conexión al guardar metas.',
+    };
+  }
+}
